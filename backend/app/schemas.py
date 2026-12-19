@@ -1,4 +1,5 @@
 from datetime import date as Date
+from datetime import datetime, timedelta, timezone
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -14,6 +15,21 @@ def check_category(v: str | None) -> str | None:
 def check_payment(v: str | None) -> str | None:
     if v is not None and v not in PAYMENT_MODES:
         raise ValueError(f"payment_mode must be one of: {', '.join(PAYMENT_MODES)}")
+    return v
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+EARLIEST_DATE = Date(2000, 1, 1)
+
+
+def check_date(v: Date | None) -> Date | None:
+    """An expense date between 2000-01-01 and tomorrow in India (B8). Tomorrow, not today, so an expense
+    entered just after midnight IST from a device whose clock is a little ahead still saves."""
+    if v is None:
+        return v
+    latest = datetime.now(IST).date() + timedelta(days=1)
+    if not EARLIEST_DATE <= v <= latest:
+        raise ValueError(f"date must be between 2000-01-01 and {latest.isoformat()}")
     return v
 
 
@@ -37,6 +53,7 @@ class ExpenseIn(BaseModel):
 
     _cat = field_validator("category", "suggested_category")(lambda v: check_category(v))
     _pm = field_validator("payment_mode")(lambda v: check_payment(v))
+    _date = field_validator("date")(lambda v: check_date(v))
 
     @field_validator("merchant", "notes")
     @classmethod
@@ -56,6 +73,7 @@ class ExpensePatch(BaseModel):
 
     _cat = field_validator("category")(lambda v: check_category(v))
     _pm = field_validator("payment_mode")(lambda v: check_payment(v))
+    _date = field_validator("date")(lambda v: check_date(v))
 
 
 class BudgetIn(BaseModel):
