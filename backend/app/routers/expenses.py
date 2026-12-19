@@ -112,6 +112,17 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
     return public(doc)
 
 
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(value) -> str:
+    """Spreadsheet apps run a cell that starts with = + - @ (or a tab / carriage return before one) as a
+    formula. Merchant names can come from OCR of someone else's receipt, so a leading ' makes Excel and
+    Sheets show the text instead of running it (B9, OWASP "CSV injection")."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(FORMULA_START) else text
+
+
 @router.get("/export")
 async def export_csv(month: str = Query(default_factory=current_month, pattern=r"^\d{4}-\d{2}$"),
                      user: dict = Depends(current_user)):
@@ -124,10 +135,10 @@ async def export_csv(month: str = Query(default_factory=current_month, pattern=r
         buf.write("﻿")  # BOM so Excel on Windows opens UTF-8 (₹, names) correctly
         w.writerow(["Date", "Merchant", "Category", "Amount (INR)", "Tax (INR)", "Payment mode", "Items", "Notes", "Source"])
         async for e in cursor:
-            w.writerow([e["date"].date().isoformat(), e["merchant"], e["category"], f"{e['amount']:.2f}",
-                        f"{e.get('tax', 0):.2f}", e.get("payment_mode", ""),
-                        "; ".join(f"{i['name']} x{i['qty']:g}" for i in e.get("items", [])),
-                        e.get("notes", ""), e.get("source", "")])
+            w.writerow([e["date"].date().isoformat(), csv_safe(e["merchant"]), csv_safe(e["category"]),
+                        f"{e['amount']:.2f}", f"{e.get('tax', 0):.2f}", csv_safe(e.get("payment_mode", "")),
+                        csv_safe("; ".join(f"{i['name']} x{i['qty']:g}" for i in e.get("items", []))),
+                        csv_safe(e.get("notes", "")), csv_safe(e.get("source", ""))])
             yield buf.getvalue()
             buf.seek(0); buf.truncate()
         yield buf.getvalue()
