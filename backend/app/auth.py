@@ -1,13 +1,12 @@
-import time
-from collections import defaultdict, deque
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from pymongo.errors import DuplicateKeyError
 
-from .config import get_settings
+from . import ratelimit
 from .db import get_db
+from .ratelimit import client_ip
 from .security import check_new_password, create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -31,7 +30,9 @@ def public_user(u: dict) -> dict:
 
 
 @router.post("/register", status_code=201)
-async def register(body: RegisterIn):
+async def register(body: RegisterIn, request: Request):
+    ratelimit.enforce(ratelimit.register_per_ip, client_ip(request),
+                      "Too many new accounts from this network. Try again in an hour.")
     doc = {
         "name": body.name.strip(),
         "email": body.email.lower(),
@@ -46,34 +47,25 @@ async def register(body: RegisterIn):
     return {"token": create_token(str(res.inserted_id)), "user": public_user(doc)}
 
 
-# Failed-login limiter: in-process sliding window per (email, client IP). Good enough for a single
-# worker; a multi-worker deployment would keep this in Redis.
-_failures: dict[tuple[str, str], deque] = defaultdict(deque)
-
-
-def _recent_failures(key: tuple[str, str]) -> deque:
-    window = get_settings().login_window_seconds
-    q = _failures[key]
-    now = time.monotonic()
-    while q and now - q[0] > window:
-        q.popleft()
-    return q
-
-
 @router.post("/login")
 async def login(body: LoginIn, request: Request):
-    s = get_settings()
-    key = (body.email.lower(), request.client.host if request.client else "?")
-    q = _recent_failures(key)
-    if len(q) >= s.login_max_attempts:
-        retry = int(s.login_window_seconds - (time.monotonic() - q[0])) + 1
-        raise HTTPException(429, f"Too many failed sign-ins. Try again in {retry // 60 + 1} min.",
-                            headers={"Retry-After": str(retry)})
-    u = await get_db().users.find_one({"email": body.email.lower()})
+    email = body.email.lower()
+    pair = (email, client_ip(request))
+    # 1) this address has failed too often for this email: block the address, not the account (A6)
+    retry = ratelimit.login_failures.retry_after(pair)
+    if retry:
+        raise ratelimit.too_many(retry, f"Too many failed sign-ins from this network. Try again in {ratelimit.wait_text(retry)}.")
+    # 2) this email has failed from many addresses: a short, growing delay, capped (A6)
+    retry = ratelimit.login_backoff.retry_after(email)
+    if retry:
+        raise ratelimit.too_many(retry, f"Several wrong passwords for this account. Wait {ratelimit.wait_text(retry)} and try again.")
+    u = await get_db().users.find_one({"email": email})
     if not u or not verify_password(body.password, u["password_hash"]):
-        q.append(time.monotonic())
+        ratelimit.login_failures.hit(pair)
+        ratelimit.login_backoff.hit(email)
         raise HTTPException(401, "Incorrect email or password")
-    _failures.pop(key, None)
+    ratelimit.login_failures.reset(pair)
+    ratelimit.login_backoff.reset(email)
     return {"token": create_token(str(u["_id"])), "user": public_user(u)}
 
 

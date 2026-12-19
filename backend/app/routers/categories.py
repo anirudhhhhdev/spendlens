@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
+from .. import ratelimit
 from ..categories import CATEGORIES, MODEL_CATEGORIES, PAYMENT_MODES, UNCATEGORISED
 from ..config import get_settings
 from ..db import get_db
@@ -27,7 +28,11 @@ async def list_categories():
 
 
 @router.post("/suggest")
-async def suggest(body: SuggestIn, user: dict = Depends(current_user)):
+async def suggest(body: SuggestIn, request: Request, user: dict = Depends(current_user)):
+    ratelimit.enforce(ratelimit.suggest_per_user, str(user["_id"]),
+                      "Too many category suggestions in the last hour. Pick the category yourself for now.")
+    ratelimit.enforce(ratelimit.suggest_per_ip, ratelimit.client_ip(request),
+                      "Too many category suggestions from this network. Try again later.")
     return await classifier.suggest(get_db(), user["_id"], body.merchant, body.items)
 
 

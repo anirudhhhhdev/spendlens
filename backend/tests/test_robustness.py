@@ -142,15 +142,21 @@ def test_model_endpoint(client):
     assert m["anomaly_rule"]["z_threshold"] == 3.5
 
 
-def test_login_rate_limit(client):
+def test_login_rate_limit(client, monkeypatch):
+    """10 failures from one address lock that address out of that account (the per-email delay is
+    stepped over by moving the clock; it is tested in test_rate_limits.py)."""
+    from app import ratelimit
+    clock = {"t": 1000.0}
+    monkeypatch.setattr(ratelimit, "now", lambda: clock["t"])
     body = {"name": "RL", "email": "ratelimit@example.com", "password": "secret123"}
     client.post("/api/auth/register", json=body)
     from app.config import get_settings
     for _ in range(get_settings().login_max_attempts):
         assert client.post("/api/auth/login", json={"email": body["email"], "password": "nope"}).status_code == 401
+        clock["t"] += 20
     r = client.post("/api/auth/login", json={"email": body["email"], "password": "nope"})
     assert r.status_code == 429 and "Retry-After" in r.headers
-    # even the right password is refused while locked out
+    # even the right password is refused from this address while it is locked out
     assert client.post("/api/auth/login", json={"email": body["email"], "password": "secret123"}).status_code == 429
 
 

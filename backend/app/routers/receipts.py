@@ -7,10 +7,11 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
+from .. import ratelimit
 from ..categories import UNCATEGORISED
 from ..config import get_settings
 from ..db import get_bucket, get_db
@@ -64,8 +65,13 @@ def _process(data: bytes, ocr_on: bool) -> tuple[bytes, dict | None]:
 
 
 @router.post("/scan", status_code=201)
-async def scan(file: UploadFile = File(...), user: dict = Depends(current_user)):
+async def scan(request: Request, file: UploadFile = File(...), user: dict = Depends(current_user)):
     s = get_settings()
+    # OCR is the heaviest thing this API does; limit it per account and per address (A8)
+    ratelimit.enforce(ratelimit.scan_per_user, str(user["_id"]),
+                      "You have scanned a lot of receipts in the last hour. Try again later, or add this one by hand.")
+    ratelimit.enforce(ratelimit.scan_per_ip, ratelimit.client_ip(request),
+                      "Too many scans from this network in the last hour. Try again later.")
     data, kind = await read_image_upload(file, s.max_upload_mb * 1024 * 1024)
     status = ocr_status()
     try:
