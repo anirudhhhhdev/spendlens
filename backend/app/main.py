@@ -76,7 +76,7 @@ app = FastAPI(title=settings.app_name, lifespan=lifespan,
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
-    allow_credentials=True,
+    allow_credentials=False,  # the app sends a bearer token, never cookies (B10)
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
     expose_headers=["Content-Disposition"],
