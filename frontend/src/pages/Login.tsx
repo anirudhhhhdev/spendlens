@@ -62,9 +62,9 @@ export default function Login() {
               <input className="input" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </label>
             <label className="field">
-              <span>Password {mode === "register" && <span className="conf">6+ characters</span>}</span>
+              <span>Password {mode === "register" && <span className="conf">8–72 characters</span>}</span>
               <input className="input" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+                required minLength={mode === "register" ? 8 : 1} maxLength={mode === "register" ? 72 : 1024} autoComplete={mode === "login" ? "current-password" : "new-password"} />
             </label>
             {error && <div className="notice error" role="alert"><AlertTriangle aria-hidden />{error}</div>}
             <button className="btn btn-primary" type="submit" disabled={busy}>

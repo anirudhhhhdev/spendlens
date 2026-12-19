@@ -3,12 +3,12 @@ from collections import defaultdict, deque
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from pymongo.errors import DuplicateKeyError
 
 from .config import get_settings
 from .db import get_db
-from .security import create_token, current_user, hash_password, verify_password
+from .security import check_new_password, create_token, current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -16,12 +16,14 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 class RegisterIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     email: EmailStr
-    password: str = Field(min_length=6, max_length=128)
+    password: str
+
+    _pw = field_validator("password")(lambda v: check_new_password(v))
 
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=1024)  # wrong-but-long passwords just fail; this only bounds the body
 
 
 def public_user(u: dict) -> dict:
