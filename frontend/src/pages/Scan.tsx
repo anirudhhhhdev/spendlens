@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Camera, Check, CheckCircle2, FileImage, Loader2, PenLine, RotateCcw, ScanLine } from "lucide-react";
 import { api } from "../lib/api";
-import type { Expense, Health, ScanResult } from "../lib/types";
+import type { Expense, ScanResult, ServerStatus } from "../lib/types";
 import { ExpenseForm, emptyDraft, preselect, type Draft, type SubmitBody } from "../components/ExpenseForm";
 import { Checks } from "../components/Checks";
 import { OcrOverlay } from "../components/OcrOverlay";
@@ -21,7 +21,7 @@ type Stage =
 
 export default function Scan() {
   const [stage, setStage] = useState<Stage>({ kind: "idle" });
-  const [health, setHealth] = useState<Health | null>(null);
+  const [server, setServer] = useState<ServerStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const [step, setStep] = useState(0);
@@ -29,7 +29,7 @@ export default function Scan() {
   const camRef = useRef<HTMLInputElement>(null);
   const { notify } = useToast();
 
-  useEffect(() => { api<Health>("/api/health").then(setHealth).catch(() => undefined); }, []);
+  useEffect(() => { api<ServerStatus>("/api/status").then(setServer).catch(() => undefined); }, []);
   useEffect(() => {
     if (stage.kind !== "reading") return;
     setStep(0);
@@ -37,7 +37,7 @@ export default function Scan() {
     return () => window.clearInterval(t);
   }, [stage.kind]);
 
-  const ocrOff = health && !health.ocr.available;
+  const ocrOff = server && !server.ocr_available;
 
   async function handleFile(file: File | undefined) {
     if (!file) return;

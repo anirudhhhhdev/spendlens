@@ -22,7 +22,6 @@ def test_health_reports_ocr(client):
     body = client.get("/api/health").json()
     assert body["db"] == "connected"
     assert set(body["ocr"]) >= {"available", "version"}
-    assert body["classifier"] is True
     assert body["model"]["status"] == "ready" and body["status"] in ("ok", "degraded")
 
 

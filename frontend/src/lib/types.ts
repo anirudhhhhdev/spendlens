@@ -99,9 +99,13 @@ export type Overview = {
   budgets: BudgetRow[];
 };
 
-export type Health = { status: string; db: string; classifier: boolean; degraded?: string[];
-  ocr: { available: boolean; version: string | null; cmd: string | null };
-  model?: { status: string; version: string | null; error: string | null } };
+/** GET /api/health: public part is only the status; details appear in development or for an admin. */
+export type Health = { status: "ok" | "degraded"; degraded?: string[]; db?: string;
+  ocr?: { available: boolean; version: string | null };
+  model?: { status: string; version: string | null } };
+
+/** GET /api/status (signed in). */
+export type ServerStatus = { ocr_available: boolean };
 
 export type ReceiptEval = { run_id: string | null; dataset: string; synthetic: boolean; n: number;
   merchant_exact: number | null; date_exact: number | null; total_exact: number | null; cer: number | null;
@@ -125,7 +129,7 @@ export type ModelCard = {
 export type ModelInfo = {
   category_model: { status: string; error: string | null; version: string | null; kind: string | null;
     threshold: number | null; temperature: number | null; feedback_rows: number | null; card: ModelCard | null };
-  receipt_pipeline: { ocr: Health["ocr"]; preprocess_version: string; parser_version: string;
+  receipt_pipeline: { ocr: { available: boolean; version: string | null }; preprocess_version: string; parser_version: string;
     review_threshold: number; method: string };
   anomaly_rule: { z_threshold: number; min_ratio: number; min_history: number; window_days: number };
   evaluations: { receipts_real_sroie: ReceiptEval; receipts_real_sroie_dev?: ReceiptEval; receipts_real_cord: ReceiptEval;

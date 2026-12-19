@@ -13,7 +13,7 @@ from ..pipeline.ocr import ocr_status
 from ..pipeline.preprocess import PREPROCESS_VERSION
 from ..pipeline.receipt import PARSER_VERSION
 from ..schemas import SuggestIn
-from ..security import current_user
+from ..security import current_user, is_admin
 from ..services import anomaly, classifier
 
 router = APIRouter(prefix="/api/categories", tags=["categories"])
@@ -40,11 +40,6 @@ async def suggest(body: SuggestIn, request: Request, user: dict = Depends(curren
 async def overrides(user: dict = Depends(current_user)):
     rows = await get_db().merchant_overrides.find({"user_id": user["_id"]}).sort("updated_at", -1).to_list(200)
     return [{"merchant": r["merchant"], "category": r["category"]} for r in rows]
-
-
-def is_admin(user: dict) -> bool:
-    admins = {e.strip().lower() for e in get_settings().admin_emails.split(",") if e.strip()}
-    return user.get("email", "").lower() in admins
 
 
 @router.post("/retrain")
@@ -93,7 +88,7 @@ async def model_info():
     return {
         "category_model": m.info(),
         "receipt_pipeline": {
-            "ocr": ocr_status(), "preprocess_version": PREPROCESS_VERSION, "parser_version": PARSER_VERSION,
+            "ocr": {k: v for k, v in ocr_status().items() if k != "cmd"}, "preprocess_version": PREPROCESS_VERSION, "parser_version": PARSER_VERSION,
             "review_threshold": REVIEW_THRESHOLD, "method": "OpenCV preprocessing + Tesseract 5 + rule-based extraction",
         },
         "anomaly_rule": anomaly.RULE.__dict__,

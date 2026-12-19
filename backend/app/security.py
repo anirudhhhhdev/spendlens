@@ -3,8 +3,10 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 import jwt
 from bson import ObjectId
+from bson.errors import InvalidId
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pymongo.errors import PyMongoError
 
 from .config import get_settings
 from .db import get_db
@@ -45,14 +47,40 @@ def create_token(user_id: str) -> str:
     return jwt.encode({"sub": user_id, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 
+def _bad_session() -> HTTPException:
+    return HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session")
+
+
 async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+    """401 only when the token itself is missing, invalid or no longer valid. A database outage is a
+    503: the frontend signs the user out on 401, which is the wrong reaction to a server problem."""
     if creds is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     try:
         payload = jwt.decode(creds.credentials, get_settings().jwt_secret, algorithms=["HS256"])
-        user = await get_db().users.find_one({"_id": ObjectId(payload["sub"])})
-    except Exception:
-        user = None
+        user_id = ObjectId(payload["sub"])
+    except (jwt.PyJWTError, KeyError, TypeError, InvalidId):
+        raise _bad_session()
+    try:
+        user = await get_db().users.find_one({"_id": user_id})
+    except PyMongoError:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The database is not reachable right now. Try again in a minute.",
+                            headers={"Retry-After": "30"})
     if not user:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session")
+        raise _bad_session()
     return user
+
+
+async def optional_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict | None:
+    """The signed-in user, or None (no token, bad token, database down). Never raises."""
+    if creds is None:
+        return None
+    try:
+        return await current_user(creds)
+    except HTTPException:
+        return None
+
+
+def is_admin(user: dict | None) -> bool:
+    admins = {e.strip().lower() for e in get_settings().admin_emails.split(",") if e.strip()}
+    return bool(user) and user.get("email", "").lower() in admins

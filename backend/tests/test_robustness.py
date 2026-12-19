@@ -102,7 +102,7 @@ def test_api_reports_unavailable_model(client, new_user, monkeypatch, tmp_path):
     broken = classifier.CategoryModel(str(tmp_path / "missing.joblib"), auto_rebuild=False)
     monkeypatch.setattr(classifier, "_model", broken)
     h = client.get("/api/health").json()
-    assert h["status"] == "degraded" and "category_model" in h["degraded"] and h["classifier"] is False
+    assert h["status"] == "degraded" and "category_model" in h["degraded"] and h["model"]["status"] != "ready"
     s = client.post("/api/categories/suggest", json={"merchant": "DMart"}, headers=new_user).json()
     assert s["status"] == "unavailable" and s["category"] == "Uncategorised" and s["abstained"]
     e = client.post("/api/expenses", json={"merchant": "DMart", "amount": 50, "date": "2026-01-03"},
