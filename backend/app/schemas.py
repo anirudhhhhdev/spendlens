@@ -1,9 +1,10 @@
 from datetime import date as Date
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 from pydantic import BaseModel, Field, field_validator
 
 from .categories import CATEGORIES, MODEL_CATEGORIES, PAYMENT_MODES
+from .utils import today
 
 
 def check_category(v: str | None) -> str | None:
@@ -18,7 +19,6 @@ def check_payment(v: str | None) -> str | None:
     return v
 
 
-IST = timezone(timedelta(hours=5, minutes=30))
 EARLIEST_DATE = Date(2000, 1, 1)
 
 
@@ -27,7 +27,7 @@ def check_date(v: Date | None) -> Date | None:
     entered just after midnight IST from a device whose clock is a little ahead still saves."""
     if v is None:
         return v
-    latest = datetime.now(IST).date() + timedelta(days=1)
+    latest = today() + timedelta(days=1)
     if not EARLIEST_DATE <= v <= latest:
         raise ValueError(f"date must be between 2000-01-01 and {latest.isoformat()}")
     return v

@@ -5,10 +5,10 @@ import pytest
 from PIL import Image
 
 from app.pipeline.ocr import tesseract_version
-from app.utils import current_month
+from app.utils import current_month, today
 from ml.receipts_synth import generate
 
-TODAY = date.today()
+TODAY = today()  # the date in India, like the app
 
 
 def expense(client, headers, **kw):

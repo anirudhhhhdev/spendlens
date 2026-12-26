@@ -1,10 +1,19 @@
 import re
 from calendar import monthrange
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def today() -> date:
+    """The current date in India. With UTC, an expense entered between midnight and 5:30 am would count
+    as "tomorrow", and on the 1st the app would still show last month."""
+    return datetime.now(IST).date()
 
 
 def oid(value: str) -> ObjectId:
@@ -37,7 +46,7 @@ def shift_month(month: str, delta: int) -> str:
 
 
 def current_month() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m")
+    return today().strftime("%Y-%m")
 
 
 def days_in_month(month: str) -> int:

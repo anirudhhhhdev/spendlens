@@ -161,6 +161,13 @@ def enforce(limiter: SlidingWindow, key, message: str, limit=None) -> None:
     limiter.hit(key)
 
 
+def count_demo_write(user: dict) -> None:
+    """Anyone can use the demo account, so what it can create per hour is limited (A2)."""
+    if user.get("is_demo"):
+        enforce(demo_writes, "demo", "The demo account has reached its limit for this hour. "
+                "Sign up for a free account to keep adding expenses.")
+
+
 def wait_text(seconds: int) -> str:
     return f"{seconds} s" if seconds < 90 else f"{math.ceil(seconds / 60)} min"
 
@@ -176,5 +183,7 @@ login_backoff = Backoff(free=lambda: _s().login_backoff_free, cap=lambda: _s().l
 register_per_ip = SlidingWindow(window=3600, limit=lambda: _s().register_per_ip_per_hour)
 scan_per_user = SlidingWindow(window=3600, limit=lambda: _s().scan_per_user_per_hour)
 scan_per_ip = SlidingWindow(window=3600, limit=lambda: _s().scan_per_ip_per_hour)
+demo_writes = SlidingWindow(window=3600, limit=lambda: _s().demo_writes_per_hour)
+demo_logins_per_ip = SlidingWindow(window=3600, limit=lambda: 120)
 suggest_per_user = SlidingWindow(window=3600, limit=lambda: _s().suggest_per_user_per_hour)
 suggest_per_ip = SlidingWindow(window=3600, limit=lambda: _s().suggest_per_ip_per_hour)

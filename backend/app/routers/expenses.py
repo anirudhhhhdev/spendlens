@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
+from .. import ratelimit
 from ..categories import CATEGORIES
 from ..db import get_bucket, get_db
 from ..money import WITH_PAISE, items_to_api, items_to_db, paise_of, to_paise, to_rupees
@@ -87,6 +88,7 @@ async def _check_receipt(db, user_id, receipt_id: str | None):
 
 @router.post("", status_code=201)
 async def create(body: ExpenseIn, user: dict = Depends(current_user)):
+    ratelimit.count_demo_write(user)
     db = get_db()
     uid = user["_id"]
     item_names = [i.name for i in body.items]
@@ -97,7 +99,8 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
         suggested = s["category"] if s["status"] != "unavailable" else None
         category = classifier.resolved_category(s)
     elif suggested and suggested != category:
-        await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested)
+        await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested,
+                                           demo=bool(user.get("is_demo")))
     now = datetime.now(timezone.utc)
     doc = {
         "user_id": uid, "merchant": body.merchant, "merchant_key": merchant_key(body.merchant),
@@ -107,6 +110,8 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
         "receipt_id": await _check_receipt(db, uid, body.receipt_id),
         "source": "scan" if body.receipt_id else "manual", "created_at": now, "updated_at": now,
     }
+    if user.get("is_demo"):
+        doc["demo"] = True
     res = await db.expenses.insert_one(doc)
     doc["_id"] = res.inserted_id
     if doc["receipt_id"]:
@@ -180,7 +185,7 @@ async def update(expense_id: str, body: ExpensePatch, user: dict = Depends(curre
     if "category" in changes and changes["category"] != e["category"]:
         items = [i["name"] for i in changes.get("items", e.get("items", []))]
         await classifier.record_correction(db, user["_id"], changes.get("merchant", e["merchant"]), items,
-                                           changes["category"], e["category"])
+                                           changes["category"], e["category"], demo=bool(user.get("is_demo")))
     changes["updated_at"] = datetime.now(timezone.utc)
     updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, {"$set": changes} | ({"$unset": replaced} if replaced else {}),
                                                     return_document=True)

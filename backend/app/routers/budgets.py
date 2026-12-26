@@ -7,7 +7,7 @@ from ..db import get_db
 from ..money import WITH_PAISE, paise_of, to_paise, to_rupees
 from ..schemas import BudgetIn
 from ..security import current_user
-from ..utils import current_month, days_in_month, month_bounds
+from ..utils import current_month, days_in_month, month_bounds, today
 
 router = APIRouter(prefix="/api/budgets", tags=["budgets"])
 
@@ -20,7 +20,7 @@ def month_progress(month: str) -> tuple[int, int]:
         return dim, dim
     if month > cur:
         return 0, dim
-    return datetime.now(timezone.utc).day, dim
+    return today().day, dim
 
 
 def project(spent: float, elapsed: int, dim: int) -> float:

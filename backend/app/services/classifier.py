@@ -211,9 +211,11 @@ def resolved_category(s: dict) -> str:
     return UNCATEGORISED if s.get("abstained") else s["category"]
 
 
-async def record_correction(db, user_id, merchant: str, items: list[str], category: str, suggested: str | None) -> None:
+async def record_correction(db, user_id, merchant: str, items: list[str], category: str, suggested: str | None,
+                            demo: bool = False) -> None:
     """User picked a category different from the suggestion: remember it for this merchant and keep
-    the example so an admin retrain can fold it into the global model."""
+    the example for later (offline) retraining. Corrections made in the public demo account only change
+    that account's own suggestions and are never kept as training examples (A2)."""
     if category not in MODEL_CATEGORIES:
         return
     key = merchant_key(merchant)
@@ -225,6 +227,8 @@ async def record_correction(db, user_id, merchant: str, items: list[str], catego
              "$setOnInsert": {"created_at": now}},
             upsert=True,
         )
+    if demo:
+        return
     await db.category_feedback.insert_one({
         "user_id": user_id, "text": build_text(merchant, items), "merchant": merchant,
         "category": category, "suggested": suggested, "created_at": now,

@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     # Proxies in front of the API that append to X-Forwarded-For (Render = 1). None = 1 in production,
     # 0 (ignore forwarded headers) in development.
     trusted_proxy_hops: int | None = None
+    demo_reset_hours: float = 12           # the shared demo account is rebuilt when older than this
+    demo_writes_per_hour: int = 30        # new expenses + scans in the demo account, all visitors together
+    demo_max_photos: int = 10             # uploaded photos kept in the demo account
     orphan_receipt_hours: int = 24        # unsaved scans older than this are deleted
     model_path: str = str(BACKEND_DIR / "ml" / "artifacts" / "category_model.joblib")
 

@@ -19,7 +19,7 @@ from ..pipeline.ocr import ocr_status, run_ocr
 from ..pipeline.preprocess import decode, quality_issues
 from ..pipeline.receipt import parse_lines
 from ..security import current_user
-from ..services import classifier
+from ..services import classifier, demo
 from ..services.images import shrink_jpeg
 from ..services.uploads import read_image_upload
 from ..utils import oid
@@ -67,6 +67,7 @@ def _process(data: bytes, ocr_on: bool) -> tuple[bytes, dict | None]:
 @router.post("/scan", status_code=201)
 async def scan(request: Request, file: UploadFile = File(...), user: dict = Depends(current_user)):
     s = get_settings()
+    ratelimit.count_demo_write(user)
     # OCR is the heaviest thing this API does; limit it per account and per address (A8)
     ratelimit.enforce(ratelimit.scan_per_user, str(user["_id"]),
                       "You have scanned a lot of receipts in the last hour. Try again later, or add this one by hand.")
@@ -88,6 +89,8 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
         metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
                   "original_bytes": len(data), "uploaded_at": now, "status": "pending"},
     )
+    if user.get("is_demo"):
+        await demo.trim_photos(get_db(), user)
     fields = parsed["fields"] if parsed else _empty_fields()
     items = parsed["items"] if parsed else []
     suggestion = await classifier.suggest(get_db(), user["_id"], fields["merchant"]["value"] or "",

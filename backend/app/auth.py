@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import Response
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -14,7 +14,7 @@ from . import ratelimit
 from .db import get_db
 from .ratelimit import client_ip
 from .security import check_new_password, create_token, current_user, hash_password, verify_password
-from .services import account
+from .services import account, demo
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -56,7 +56,7 @@ async def register(body: RegisterIn, request: Request):
 
 
 @router.post("/login")
-async def login(body: LoginIn, request: Request):
+async def login(body: LoginIn, request: Request, background: BackgroundTasks):
     email = body.email.lower()
     pair = (email, client_ip(request))
     # 1) this address has failed too often for this email: block the address, not the account (A6)
@@ -74,6 +74,16 @@ async def login(body: LoginIn, request: Request):
         raise HTTPException(401, "Incorrect email or password")
     ratelimit.login_failures.reset(pair)
     ratelimit.login_backoff.reset(email)
+    if u.get("is_demo"):
+        u = await demo.enter(background)
+    return {"token": create_token(u), "user": public_user(u)}
+
+
+@router.post("/demo")
+async def demo_login(request: Request, background: BackgroundTasks):
+    """"Try the demo": signs in to the shared demo account without typing anything (A4)."""
+    ratelimit.enforce(ratelimit.demo_logins_per_ip, client_ip(request), "Too many demo sign-ins. Try again in a while.")
+    u = await demo.enter(background)
     return {"token": create_token(u), "user": public_user(u)}
 
 

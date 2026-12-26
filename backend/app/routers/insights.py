@@ -1,12 +1,10 @@
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, Query
 
 from ..db import get_db
 from ..money import WITH_PAISE, to_rupees
 from ..security import current_user
 from ..services import anomaly
-from ..utils import current_month, days_in_month, month_bounds, shift_month
+from ..utils import current_month, days_in_month, month_bounds, shift_month, today
 from .budgets import budget_status
 from .expenses import public
 
@@ -66,7 +64,7 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
     prev_daily = cumulative(f["prev_daily"], days_in_month(prev))
     # a month in progress is compared with the same days of last month, not the whole of it
     in_progress = month == current_month()
-    upto = min(datetime.now(timezone.utc).day, len(prev_daily)) if in_progress else len(prev_daily)
+    upto = min(today().day, len(prev_daily)) if in_progress else len(prev_daily)
     prev_to_date = prev_daily[upto - 1]["cumulative"] if prev_daily else 0.0
 
     stats = await anomaly.category_stats(db, uid)
