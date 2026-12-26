@@ -9,12 +9,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import tempfile
 from pathlib import Path
 
 from app.categories import MODEL_CATEGORIES
 from app.pipeline.lexicon import known_merchants
 from app.services.classifier import CategoryModel, build_text
 from app.utils import merchant_key
+from ml.evaluate_classifier import save_production_model
 
 from . import ROOT
 
@@ -45,11 +47,23 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--label", required=True)
+    ap.add_argument("--set", choices=["first", "blind"], default="first")
+    ap.add_argument("--without-overlap", action="store_true",
+                    help="retrain the model's recipe without any December 2026 lexicon entry that also appears in the "
+                         "scored rows, and score that instead (the honest number; the first lexicon is kept)")
     a = ap.parse_args()
+    data = DATA if a.set == "first" else DATA.with_name("category_handwritten_blind.csv")
+    rows = list(csv.DictReader(open(data, encoding="utf-8")))
     model = CategoryModel(a.model, auto_rebuild=False)
     if not model.ready:
         raise SystemExit(f"model not usable: {model.error}")
-    rows = list(csv.DictReader(open(DATA, encoding="utf-8")))
+    if a.without_overlap:
+        phrases = [p.strip() for r in rows for p in [r["merchant"], *r["items"].split(";")] if p.strip()]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "m.joblib"
+            save_production_model(model.card["run_config"] | {"exclude": phrases}, {}, model.bundle["kind"],
+                                  model.bundle["temperature"], model.threshold, path=path)
+            model = CategoryModel(str(path), auto_rebuild=False)
     # "known" is judged by the lexicon as it was when this set was written, so before/after groups match
     known_file = DATA.with_name("lexicon_merchants_2026-12-26.txt")
     if not known_file.exists():
@@ -58,7 +72,10 @@ def main() -> None:
     metrics, scored = evaluate(model, rows, known)
     out = ROOT / "experiments" / "results" / f"category_handwritten-{a.label}"
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"dataset": "hand-written (not real transactions), 150 rows", "model_version": model.bundle["version"],
+    meta = {"dataset": f"hand-written (not real transactions), {data.name}, {len(rows)} rows",
+            "lexicon_entries_overlapping_these_rows":
+            "removed before training" if a.without_overlap else "kept",
+            "model_version": model.bundle["version"],
             "threshold": model.threshold, "kind": model.bundle["kind"]}
     (out / "metrics.json").write_text(json.dumps(meta | metrics, indent=2) + "\n")
     with open(out / "errors.csv", "w", newline="", encoding="utf-8") as f:

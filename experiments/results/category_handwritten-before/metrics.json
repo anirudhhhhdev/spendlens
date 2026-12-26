@@ -1,5 +1,6 @@
 {
-  "dataset": "hand-written (not real transactions), 150 rows",
+  "dataset": "hand-written (not real transactions), category_handwritten.csv, 150 rows",
+  "lexicon_entries_overlapping_these_rows": "kept",
   "model_version": "cat-20260916-140536",
   "threshold": 0.65,
   "kind": "complement_nb",

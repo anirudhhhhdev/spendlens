@@ -1,0 +1,5 @@
+merchant,items,category,predicted,confidence,suggested,correct,in_top2,known
+Redtaxi,Airport Drop,Transport & Fuel,Travel,0.673,True,False,True,False
+Mobile Point,Tempered Glass; Data Cable,Shopping,Bills & Utilities,0.463,False,False,True,False
+Play Arena,Go Karting,Entertainment,Bills & Utilities,0.352,False,False,True,False
+Crunchyroll,Mega Fan Subscription,Entertainment,Education,0.448,False,False,True,False

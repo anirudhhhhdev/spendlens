@@ -102,7 +102,7 @@ def score(y: list[str], probs: np.ndarray, kinds: list[str]) -> dict:
 def run(cfg: dict, run_dir: Path) -> dict:
     seed = cfg.get("seed", 7)
     sp = dataset.build_splits(seed=seed, per_merchant=cfg.get("per_merchant", 30),
-                              holdout_items=cfg.get("holdout_items", True))
+                              holdout_items=cfg.get("holdout_items", True), extra=cfg.get("extra_lexicon", False))
     tr, va, te = sp["train"], sp["val"], sp["test"]
     out: dict = {
         "dataset": {"name": "synthetic-indian-merchants", "synthetic": True,
@@ -227,7 +227,7 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
     """Refit the selected model on all synthetic merchants (+ optional user corrections) and write the
     artifact and its model card. Temperature and threshold come from the validation split of the
     evaluation run and are reused - the card says so."""
-    X, y = dataset.build_full(seed=cfg.get("seed", 7))
+    X, y = dataset.build_full(seed=cfg.get("seed", 7), extra=cfg.get("extra_lexicon", False), exclude=cfg.get("exclude", ()))
     if extra_X:
         X, y = X + list(extra_X), y + list(extra_y)
     t = time.perf_counter()
@@ -254,7 +254,8 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
         },
         "calibration": {"method": "temperature scaling", "temperature": round(T, 4),
                         "fitted_on": "validation split of the evaluation run (train-split model); reused for this refit"},
-        "run_config": {k: cfg.get(k) for k in ("name", "seed", "per_merchant", "holdout_items", "target_accuracy")},
+        "run_config": {k: cfg.get(k) for k in ("name", "seed", "per_merchant", "holdout_items", "target_accuracy",
+                                               "extra_lexicon")},
         "abstention": {"threshold": tau, "rule": "suggest 'Uncategorised' when calibrated top probability < threshold",
                        "chosen_for": f"validation accuracy >= {cfg.get('target_accuracy', 0.9)} on accepted predictions"},
         "evaluation": evaluation,

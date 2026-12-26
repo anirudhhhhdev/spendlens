@@ -1,0 +1,12 @@
+# B2 (December 2026): same held-out validation and test rows as category_main, but the training part also gets
+# the extended lexicon (EXTRA), minus every entry that overlaps the validation or test merchants and item words.
+name: category_b2
+task: category_classifier
+seed: 7
+per_merchant: 30
+holdout_items: true
+extra_lexicon: true
+models: [majority, keyword_rules, complement_nb, logreg]
+selected: auto
+target_accuracy: 0.8
+save_model: false
