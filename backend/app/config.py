@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     app_name: str = "SpendLens"
     mongo_uri: str = "mongodb://127.0.0.1:27017"
     mongo_db: str = "spendlens"
-    jwt_secret: str = "change-me-in-production"
+    jwt_secret: str = "change-me-in-production"  # noqa: S105 - a placeholder that production refuses
     jwt_expire_minutes: int = 60 * 24 * 7
     jwt_ephemeral: bool = False  # set at startup when a random development secret is in use
     cors_origins: str = "http://localhost:5174,http://127.0.0.1:5174"

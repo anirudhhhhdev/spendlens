@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
@@ -219,7 +219,7 @@ async def record_correction(db, user_id, merchant: str, items: list[str], catego
     if category not in MODEL_CATEGORIES:
         return
     key = merchant_key(merchant)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if key:
         await db.merchant_overrides.update_one(
             {"user_id": user_id, "merchant_key": key},

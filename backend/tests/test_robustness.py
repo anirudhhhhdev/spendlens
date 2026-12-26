@@ -1,11 +1,10 @@
 """Robustness: bad uploads, degraded model, abstention, auth hardening, orphan cleanup."""
 import io
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from PIL import Image
-
 from app.config import InsecureSecretError, Settings, check_jwt_secret
+from PIL import Image
 
 
 def png(w, h, color=(255, 255, 255)) -> bytes:
@@ -23,6 +22,7 @@ def test_empty_upload(client, auth_headers):
     assert r.status_code == 422 and r.json()["detail"] == "The file is empty"
 
 
+@pytest.mark.filterwarnings("ignore::PIL.Image.DecompressionBombWarning")  # the point of the test
 def test_decompression_bomb_is_refused(client, auth_headers):
     data = png(8000, 8000)  # 64 MP of white compresses to a few hundred KB
     assert len(data) < 1_000_000
@@ -57,8 +57,8 @@ def test_webp_upload(client, new_user):
 
 
 def test_discard_and_orphan_cleanup(client, new_user):
-    from app.config import get_settings
     import pymongo
+    from app.config import get_settings
     r1 = scan(client, new_user, png(300, 400)).json()
     r2 = scan(client, new_user, png(300, 400)).json()
     # discard: only pending scans
@@ -72,7 +72,7 @@ def test_discard_and_orphan_cleanup(client, new_user):
     s = get_settings()
     files = pymongo.MongoClient(s.mongo_uri)[s.mongo_db]["receipts.files"]
     from bson import ObjectId
-    old = datetime.now(timezone.utc) - timedelta(hours=s.orphan_receipt_hours + 1)
+    old = datetime.now(UTC) - timedelta(hours=s.orphan_receipt_hours + 1)
     files.update_many({"_id": {"$in": [ObjectId(r2["receipt_id"]), ObjectId(r3["receipt_id"])]}},
                       {"$set": {"metadata.uploaded_at": old}})
     from app.routers.receipts import cleanup_orphans

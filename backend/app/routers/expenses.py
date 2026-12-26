@@ -2,7 +2,7 @@ import csv
 import io
 import math
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -101,7 +101,7 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
     elif suggested and suggested != category:
         await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested,
                                            demo=bool(user.get("is_demo")))
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     doc = {
         "user_id": uid, "merchant": body.merchant, "merchant_key": merchant_key(body.merchant),
         "amount_paise": to_paise(body.amount), "tax_paise": to_paise(body.tax), "date": to_utc_midnight(body.date),
@@ -144,7 +144,8 @@ async def export_csv(month: str = Query(default_factory=current_month, pattern=r
         w.writerow(["Date", "Merchant", "Category", "Amount (INR)", "Tax (INR)", "Payment mode", "Items", "Notes", "Source"])
         async for e in cursor:
             w.writerow([e["date"].date().isoformat(), csv_safe(e["merchant"]), csv_safe(e["category"]),
-                        f"{to_rupees(paise_of(e, 'amount')):.2f}", f"{to_rupees(paise_of(e, 'tax')):.2f}", csv_safe(e.get("payment_mode", "")),
+                        f"{to_rupees(paise_of(e, 'amount')):.2f}", f"{to_rupees(paise_of(e, 'tax')):.2f}",
+                        csv_safe(e.get("payment_mode", "")),
                         csv_safe("; ".join(f"{i['name']} x{i['qty']:g}" for i in e.get("items", []))),
                         csv_safe(e.get("notes", "")), csv_safe(e.get("source", ""))])
             yield buf.getvalue()
@@ -186,8 +187,9 @@ async def update(expense_id: str, body: ExpensePatch, user: dict = Depends(curre
         items = [i["name"] for i in changes.get("items", e.get("items", []))]
         await classifier.record_correction(db, user["_id"], changes.get("merchant", e["merchant"]), items,
                                            changes["category"], e["category"], demo=bool(user.get("is_demo")))
-    changes["updated_at"] = datetime.now(timezone.utc)
-    updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, {"$set": changes} | ({"$unset": replaced} if replaced else {}),
+    changes["updated_at"] = datetime.now(UTC)
+    change = {"$set": changes} | ({"$unset": replaced} if replaced else {})
+    updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, change,
                                                     return_document=True)
     return public(updated)
 

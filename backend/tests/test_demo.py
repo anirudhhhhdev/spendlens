@@ -1,14 +1,13 @@
 """A1/A2: the demo account always has data around today, resets itself, and cannot be abused."""
 import io
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pymongo
 import pytest
-from PIL import Image
-
 from app import ratelimit
 from app.config import get_settings
 from app.services import demo
+from PIL import Image
 
 
 def _db():
@@ -30,7 +29,7 @@ def _png(shade=255):
 
 def _age(hours):
     _db().users.update_one({"email": demo.EMAIL},
-                           {"$set": {"demo_seeded_at": datetime.now(timezone.utc) - timedelta(hours=hours)}})
+                           {"$set": {"demo_seeded_at": datetime.now(UTC) - timedelta(hours=hours)}})
 
 
 @pytest.fixture
@@ -54,7 +53,7 @@ def test_every_screen_has_something_to_show(client, h):
 def test_data_is_good_on_any_calendar_day(day):
     from datetime import date
     today = date.fromisoformat(day)
-    rows = demo.build_expenses("uid", today, datetime.now(timezone.utc))
+    rows = demo.build_expenses("uid", today, datetime.now(UTC))
     dates = [r["date"].date() for r in rows]
     assert max(dates) == today and min(dates) >= today - timedelta(days=95)
     assert sum(d.strftime("%Y-%m") == day[:7] for d in dates) >= 5  # even on the 1st
@@ -72,7 +71,7 @@ def test_old_data_is_replaced_on_login(client, h):
     assert r.status_code == 200
     assert client.get("/api/expenses?q=VANDAL", headers=h).json()["total"] == 0
     u = _db().users.find_one({"email": demo.EMAIL})
-    assert datetime.now(timezone.utc) - u["demo_seeded_at"] < timedelta(minutes=1)
+    assert datetime.now(UTC) - u["demo_seeded_at"] < timedelta(minutes=1)
 
 
 def test_two_logins_at_once_seed_only_once(client, h):
@@ -112,7 +111,8 @@ def test_normal_accounts_are_not_capped_like_the_demo(client, new_user, monkeypa
 def test_demo_scans_cannot_fill_the_storage(client, h, monkeypatch):
     monkeypatch.setattr(get_settings(), "demo_max_photos", 2)
     uid = _db().users.find_one({"email": demo.EMAIL})["_id"]
-    ids = [client.post("/api/receipts/scan", files={"file": ("a.png", _png(200 + i), "image/png")}, headers=h).json()["receipt_id"]
+    ids = [client.post("/api/receipts/scan", files={"file": ("a.png", _png(200 + i), "image/png")},
+                       headers=h).json()["receipt_id"]
            for i in range(4)]
     assert _db()["receipts.files"].count_documents({"metadata.user_id": uid, "metadata.synthetic": {"$ne": True}}) == 2
     assert client.get(f"/api/receipts/{ids[-1]}/image", headers=h).status_code == 200  # newest kept

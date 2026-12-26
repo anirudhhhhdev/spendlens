@@ -1,10 +1,9 @@
 from datetime import date
 
 import pytest
-
-from app.pipeline.ocr import OcrLine
 from app.pipeline.extract import match_known_merchant
 from app.pipeline.normalise import amounts_in, find_dates
+from app.pipeline.ocr import OcrLine
 from app.pipeline.receipt import parse_lines as parse_receipt
 
 

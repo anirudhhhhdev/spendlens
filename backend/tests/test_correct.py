@@ -1,6 +1,5 @@
 """OCR-error correction (app/pipeline/correct.py): fix confusions, never invent digits or rename shops."""
 import pytest
-
 from app.pipeline.correct import correct_lines, correct_text
 from app.pipeline.ocr import OcrLine
 from app.pipeline.receipt import parse_lines

@@ -18,16 +18,16 @@ import csv
 import json
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
 import numpy as np
 import sklearn
+from app.categories import MODEL_CATEGORIES as CATEGORIES
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score, log_loss
 
-from app.categories import MODEL_CATEGORIES as CATEGORIES
 from ml import dataset
 from ml.baselines import KeywordRules
 from ml.calibration import brier, fit_temperature, pick_threshold, reliability, softmax, threshold_reaches
@@ -232,7 +232,7 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
         X, y = X + list(extra_X), y + list(extra_y)
     t = time.perf_counter()
     model = FACTORIES[kind]().fit(X, y)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     version = now.strftime("cat-%Y%m%d-%H%M%S")
     params = model.named_steps["clf"].get_params()
     card = {

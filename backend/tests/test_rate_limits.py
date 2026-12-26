@@ -3,7 +3,6 @@ and limits on sign-up and the heavy endpoints."""
 import uuid
 
 import pytest
-
 from app import ratelimit
 from app.config import get_settings
 

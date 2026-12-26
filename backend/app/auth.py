@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from bson import ObjectId
@@ -45,7 +45,7 @@ async def register(body: RegisterIn, request: Request):
         "email": body.email.lower(),
         "password_hash": hash_password(body.password),
         "token_version": 0,
-        "created_at": datetime.now(timezone.utc),
+        "created_at": datetime.now(UTC),
     }
     try:
         res = await get_db().users.insert_one(doc)
@@ -66,7 +66,8 @@ async def login(body: LoginIn, request: Request, background: BackgroundTasks):
     # 2) this email has failed from many addresses: a short, growing delay, capped (A6)
     retry = ratelimit.login_backoff.retry_after(email)
     if retry:
-        raise ratelimit.too_many(retry, f"Several wrong passwords for this account. Wait {ratelimit.wait_text(retry)} and try again.")
+        raise ratelimit.too_many(
+            retry, f"Several wrong passwords for this account. Wait {ratelimit.wait_text(retry)} and try again.")
     u = await get_db().users.find_one({"email": email})
     if not u or not verify_password(body.password, u["password_hash"]):
         ratelimit.login_failures.hit(pair)

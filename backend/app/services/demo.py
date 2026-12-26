@@ -14,7 +14,7 @@ import io
 import logging
 import random
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from ..config import get_settings
 from ..db import get_bucket, get_db
@@ -25,7 +25,7 @@ from .images import shrink_jpeg
 
 log = logging.getLogger(__name__)
 EMAIL = "demo@spendlens.app"
-PASSWORD = "demo1234"
+PASSWORD = "demo1234"  # noqa: S105 - public on purpose, shown on the sign-in page
 
 # merchant, category, amount range, payment modes, typical items, times per week
 PATTERNS = [
@@ -104,14 +104,14 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
 
 def is_stale(user: dict, now: datetime | None = None) -> bool:
     seeded = user.get("demo_seeded_at")
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     return seeded is None or now - seeded > timedelta(hours=get_settings().demo_reset_hours)
 
 
 async def claim_reset(db, user: dict) -> bool:
     """True for exactly one of several logins that arrive together. A claim left behind by a crash
     expires after five minutes."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     res = await db.users.update_one(
         {"_id": user["_id"], "demo_seeded_at": user.get("demo_seeded_at"),
          "$or": [{"demo_reset_started": None}, {"demo_reset_started": {"$lt": now - timedelta(minutes=5)}}]},
@@ -121,7 +121,7 @@ async def claim_reset(db, user: dict) -> bool:
 
 async def reset(db, user: dict) -> list:
     """Replace everything in the demo account. Returns the photos that belonged to the old data."""
-    uid, now, batch = user["_id"], datetime.now(timezone.utc), uuid.uuid4().hex
+    uid, now, batch = user["_id"], datetime.now(UTC), uuid.uuid4().hex
     old_photos = [f["_id"] async for f in db["receipts.files"].find({"metadata.user_id": uid}, {"_id": 1})]
     await db.expenses.insert_many([d | {"demo_batch": batch} for d in build_expenses(uid, today(), now)])
     for coll, key, rows in (
@@ -155,7 +155,7 @@ def _draw_receipts() -> list[tuple[bytes, object]]:
 
 async def add_receipts(db, user_id, old_photos: list) -> None:
     """Runs after the response: two scanned (computer-generated) receipts, then the old photos go."""
-    now, bucket = datetime.now(timezone.utc), get_bucket()
+    now, bucket = datetime.now(UTC), get_bucket()
     try:
         for jpeg, t in await asyncio.to_thread(_draw_receipts):
             rid = await bucket.upload_from_stream("receipt.jpg", jpeg, metadata={
@@ -186,7 +186,7 @@ async def delete_photos(db, ids: list) -> None:
 
 async def enter(background) -> dict:
     """The demo user, created if missing and refreshed if its data is old."""
-    db, now = get_db(), datetime.now(timezone.utc)
+    db, now = get_db(), datetime.now(UTC)
     await db.users.update_one({"email": EMAIL}, {"$setOnInsert": {
         "name": "Demo User", "password_hash": hash_password(PASSWORD), "is_demo": True, "token_version": 0,
         "created_at": now}}, upsert=True)

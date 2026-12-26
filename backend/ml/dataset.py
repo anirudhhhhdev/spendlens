@@ -98,7 +98,7 @@ def build_splits(seed: int = 7, per_merchant: int = 30, holdout_items: bool = Tr
             a, b = round(len(vs) * 0.6), round(len(vs) * 0.8)
             by_split_v = {"train": vs[:a], "val": vs[a:b], "test": vs[b:]}
         else:
-            by_split_v = {k: vs for k in splits}
+            by_split_v = dict.fromkeys(splits, vs)
         for name, mlist in by_split_m.items():
             reps = per_merchant if name == "train" else per_merchant // 2
             for m in mlist:

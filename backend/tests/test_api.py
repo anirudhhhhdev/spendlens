@@ -1,12 +1,11 @@
 import io
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
-from PIL import Image
-
 from app.pipeline.ocr import tesseract_version
 from app.utils import current_month, today
 from ml.receipts_synth import generate
+from PIL import Image
 
 TODAY = today()  # the date in India, like the app
 

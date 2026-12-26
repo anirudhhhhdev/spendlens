@@ -1,7 +1,7 @@
 """Everything stored for one user: delete it, or export it (A10). Also used by the demo reset (A1)."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from gridfs.errors import NoFile
 
@@ -49,7 +49,7 @@ async def export_user_data(db, user: dict) -> dict:
 
     return {
         "format": "spendlens-export-1",
-        "exported_at": datetime.now(timezone.utc),
+        "exported_at": datetime.now(UTC),
         "user": {"name": user["name"], "email": user["email"], "created_at": user.get("created_at")},
         "expenses": await rows("expenses", "date"),
         "budgets": await rows("budgets"),

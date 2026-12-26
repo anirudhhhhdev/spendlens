@@ -4,7 +4,7 @@ saving an expense with that receipt_id marks it "attached". Pending scans are di
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
@@ -83,7 +83,7 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
         log.warning("OCR failed: %s", e)
         raise HTTPException(503, "Reading the receipt took too long. Try a smaller or sharper photo.")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     receipt_id = await get_bucket().upload_from_stream(
         "receipt.jpg", stored,  # never the client's file name
         metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
@@ -147,7 +147,7 @@ async def mark_attached(receipt_oid) -> None:
 async def cleanup_orphans(hours: int | None = None) -> int:
     """Delete pending scans older than `hours`. Returns how many were removed."""
     hours = get_settings().orphan_receipt_hours if hours is None else hours
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     bucket = get_bucket()
     removed = 0
     async for doc in get_db()["receipts.files"].find(

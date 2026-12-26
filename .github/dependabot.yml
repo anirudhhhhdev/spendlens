@@ -1,0 +1,19 @@
+# Weekly, grouped, so a week is one pull request per ecosystem instead of a dozen.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+    groups: {npm: {patterns: ["*"]}}
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: {interval: weekly}
+    groups: {python: {patterns: ["*"]}}
+    ignore:
+      # the committed model file only loads with the scikit-learn minor version that saved it
+      - {dependency-name: scikit-learn, update-types: ["version-update:semver-minor", "version-update:semver-major"]}
+      - {dependency-name: opencv-python-headless, update-types: ["version-update:semver-major"]}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups: {actions: {patterns: ["*"]}}

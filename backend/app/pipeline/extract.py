@@ -210,7 +210,8 @@ def extract_payment(lines) -> Field:
 ITEM_FULL = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{1,40}?)\s+[=:|]?\s*(?P<qty>\d{1,3}(?:\.\d{1,3})?)[)\]|]?"
                        r"(?:\s+|\s*[x×*]\s*)[=:|]?\s*(?P<rate>\d[\d,]*[.,]\d{2})\s+[=:|]?\s*(?P<amt>\d[\d,]*[.,]\d{2})\s*$")
 ITEM_QTY_AMT = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{1,40}?)\s+(?P<qty>\d{1,2})\s+(?P<amt>\d[\d,]*[.,]\d{2})\s*$")
-ITEM_AMT = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{2,40}?)\s+[=:|]?\s*(?:rs\.?\s*)?(?P<amt>\d[\d,]*[.,]\d{2})\s*$", re.I)
+ITEM_AMT = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{2,40}?)\s+[=:|]?\s*(?:rs\.?\s*)?"
+                      r"(?P<amt>\d[\d,]*[.,]\d{2})\s*$", re.I)
 
 
 def _fuel_item(lines) -> list[dict]:

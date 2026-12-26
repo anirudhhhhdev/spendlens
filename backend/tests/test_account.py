@@ -5,10 +5,9 @@ import uuid
 import jwt
 import pymongo
 import pytest
+from app.config import get_settings
 from bson import ObjectId
 from PIL import Image
-
-from app.config import get_settings
 
 
 def _db():

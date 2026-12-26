@@ -21,7 +21,7 @@ Only large, unusual *amounts* are detected - not duplicates, not frequency chang
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 
@@ -78,7 +78,7 @@ def explain(category: str, amount: float, stats: tuple[float, float], rule: Anom
 
 
 async def category_stats(db, user_id, days: int = RULE.window_days) -> dict[str, tuple[float, float]]:
-    since = datetime.now(timezone.utc) - timedelta(days=days)
+    since = datetime.now(UTC) - timedelta(days=days)
     rows = db.expenses.aggregate([
         {"$match": {"user_id": user_id, "date": {"$gte": since}}},
         WITH_PAISE,

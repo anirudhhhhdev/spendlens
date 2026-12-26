@@ -1,12 +1,10 @@
 """A11: the public health check says only ok/degraded, survives a database outage, the app starts
 without the database, and a database outage is a 503, not a sign-out."""
 import pytest
-from fastapi.testclient import TestClient
-from pymongo.errors import ServerSelectionTimeoutError
-
-from app import db as dbmod
 from app import main
 from app.config import get_settings
+from fastapi.testclient import TestClient
+from pymongo.errors import ServerSelectionTimeoutError
 
 
 class _DeadDB:

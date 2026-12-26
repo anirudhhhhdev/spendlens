@@ -2,14 +2,13 @@
 written before the change (float rupees) are read correctly before and after the migration."""
 import csv
 import io
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pymongo
 import pytest
-from bson import ObjectId
-
 from app.config import get_settings
 from app.money import to_paise, to_rupees
+from bson import ObjectId
 
 
 def _db():
@@ -74,9 +73,9 @@ def test_patch_and_get_use_rupees(client, new_user):
 
 
 def _legacy(uid, amount, **kw):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return {"user_id": uid, "merchant": "Old Shop", "merchant_key": "old shop", "amount": amount, "tax": 1.25,
-            "date": datetime(2026, 11, 5, tzinfo=timezone.utc), "category": "Groceries", "payment_mode": "UPI",
+            "date": datetime(2026, 11, 5, tzinfo=UTC), "category": "Groceries", "payment_mode": "UPI",
             "items": [{"name": "Rice", "qty": 1.0, "price": 45.5}], "created_at": now, "updated_at": now} | kw
 
 

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -45,7 +45,7 @@ def create_token(user: dict) -> str:
     """`ver` is the user's token_version when the token was issued. Raising the version in the database
     (log out everywhere, password change) makes every older token invalid at once (A10)."""
     s = get_settings()
-    exp = datetime.now(timezone.utc) + timedelta(minutes=s.jwt_expire_minutes)
+    exp = datetime.now(UTC) + timedelta(minutes=s.jwt_expire_minutes)
     return jwt.encode({"sub": str(user["_id"]), "ver": user.get("token_version", 0), "exp": exp},
                       s.jwt_secret, algorithm="HS256")
 
@@ -67,7 +67,8 @@ async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bear
     try:
         user = await get_db().users.find_one({"_id": user_id})
     except PyMongoError:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The database is not reachable right now. Try again in a minute.",
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "The database is not reachable right now. Try again in a minute.",
                             headers={"Retry-After": "30"})
     # tokens issued before versions existed have no "ver" and users without the field are at version 0
     if not user or payload.get("ver", 0) != user.get("token_version", 0):

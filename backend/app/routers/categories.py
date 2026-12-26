@@ -6,7 +6,6 @@ from fastapi.concurrency import run_in_threadpool
 
 from .. import ratelimit
 from ..categories import CATEGORIES, MODEL_CATEGORIES, PAYMENT_MODES, UNCATEGORISED
-from ..config import get_settings
 from ..db import get_db
 from ..pipeline.confidence import REVIEW_THRESHOLD
 from ..pipeline.ocr import ocr_status
@@ -88,7 +87,8 @@ async def model_info():
     return {
         "category_model": m.info(),
         "receipt_pipeline": {
-            "ocr": {k: v for k, v in ocr_status().items() if k != "cmd"}, "preprocess_version": PREPROCESS_VERSION, "parser_version": PARSER_VERSION,
+            "ocr": {k: v for k, v in ocr_status().items() if k != "cmd"},
+            "preprocess_version": PREPROCESS_VERSION, "parser_version": PARSER_VERSION,
             "review_threshold": REVIEW_THRESHOLD, "method": "OpenCV preprocessing + Tesseract 5 + rule-based extraction",
         },
         "anomaly_rule": anomaly.RULE.__dict__,

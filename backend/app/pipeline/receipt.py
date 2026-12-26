@@ -9,8 +9,7 @@ from datetime import date, datetime
 
 from .confidence import REVIEW_THRESHOLD
 from .correct import correct_lines
-from .extract import (extract_date, extract_items, extract_merchant, extract_payment, extract_tax,
-                      extract_total)
+from .extract import extract_date, extract_items, extract_merchant, extract_payment, extract_tax, extract_total
 from .validate import run_checks
 
 PARSER_VERSION = "1.3"  # 1.2: tax-inclusive total lines are total candidates

@@ -4,7 +4,6 @@
 The running API picks the new model up via POST /api/categories/retrain (or on restart).
 """
 import pymongo
-
 from app.config import get_settings
 from app.services.classifier import retrain_with_feedback
 

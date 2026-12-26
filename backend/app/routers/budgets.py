@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -66,7 +66,7 @@ async def list_budgets(month: str = Query(default_factory=current_month, pattern
 async def upsert(body: BudgetIn, user: dict = Depends(current_user)):
     await get_db().budgets.update_one(
         {"user_id": user["_id"], "category": body.category},
-        {"$set": {"amount_paise": to_paise(body.amount), "updated_at": datetime.now(timezone.utc)},
+        {"$set": {"amount_paise": to_paise(body.amount), "updated_at": datetime.now(UTC)},
          "$unset": {"amount": ""}},
         upsert=True,
     )

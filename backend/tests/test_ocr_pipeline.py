@@ -2,8 +2,8 @@
 import cv2
 import numpy as np
 import pytest
-
-from app.pipeline.ocr import run_ocr as ocr_image, tesseract_version
+from app.pipeline.ocr import run_ocr as ocr_image
+from app.pipeline.ocr import tesseract_version
 from app.pipeline.preprocess import decode, estimate_skew, find_document, rotate
 from app.pipeline.receipt import parse_lines as parse_receipt
 from app.utils import merchant_key

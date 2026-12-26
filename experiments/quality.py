@@ -174,6 +174,7 @@ def rescore(run_dir) -> dict:
 def run_quality(cfg: dict, run_dir, load_records) -> dict:
     """Task `image_quality` (see experiments/configs/quality_*.yaml)."""
     import json
+
     from .receipts_eval import evaluate
     records, info = load_records(cfg)
     workers = int(cfg.get("workers", 2))

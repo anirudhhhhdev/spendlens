@@ -1,11 +1,10 @@
 import re
 from calendar import monthrange
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
-
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -32,10 +31,10 @@ def month_bounds(month: str) -> tuple[datetime, datetime]:
     """'2026-09' -> [2026-09-01, 2026-10-01) as UTC datetimes."""
     try:
         y, m = (int(p) for p in month.split("-"))
-        start = datetime(y, m, 1, tzinfo=timezone.utc)
+        start = datetime(y, m, 1, tzinfo=UTC)
     except (ValueError, TypeError):
         raise HTTPException(422, "month must look like YYYY-MM")
-    end = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=timezone.utc)
+    end = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=UTC)
     return start, end
 
 
@@ -55,4 +54,4 @@ def days_in_month(month: str) -> int:
 
 
 def to_utc_midnight(d: date) -> datetime:
-    return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
+    return datetime(d.year, d.month, d.day, tzinfo=UTC)

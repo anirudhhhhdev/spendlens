@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 
 import pymongo
-
 from app.config import get_settings
 from app.money import items_to_db, paise_of
 

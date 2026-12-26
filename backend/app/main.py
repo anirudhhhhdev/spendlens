@@ -14,8 +14,8 @@ from .config import get_settings
 from .db import close_client, ensure_indexes, get_db
 from .pipeline.ocr import ocr_status, tesseract_version
 from .ratelimit import client_ip
-from .security import current_user, is_admin, optional_user
 from .routers import budgets, categories, expenses, insights, receipts
+from .security import current_user, is_admin, optional_user
 from .services.classifier import get_model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
