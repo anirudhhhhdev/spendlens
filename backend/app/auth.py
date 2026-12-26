@@ -33,7 +33,8 @@ class LoginIn(BaseModel):
 
 
 def public_user(u: dict) -> dict:
-    return {"id": str(u["_id"]), "name": u["name"], "email": u["email"], "is_demo": bool(u.get("is_demo"))}
+    return {"id": str(u["_id"]), "name": u["name"], "email": u["email"], "is_demo": bool(u.get("is_demo")),
+            "keep_photos": u.get("keep_photos", True)}
 
 
 @router.post("/register", status_code=201)
@@ -98,6 +99,19 @@ async def me(user: dict = Depends(current_user)):
 def _not_demo(user: dict, what: str) -> None:
     if user.get("is_demo"):
         raise HTTPException(403, f"The demo account is shared, so you can't {what}. Sign up for your own account.")
+
+
+class SettingsIn(BaseModel):
+    keep_photos: bool
+
+
+@router.patch("/me")
+async def update_settings(body: SettingsIn, user: dict = Depends(current_user)):
+    """`keep_photos` false: the receipt photo is deleted as soon as its expense is saved (B4)."""
+    _not_demo(user, "change its settings")
+    u = await get_db().users.find_one_and_update({"_id": user["_id"]}, {"$set": {"keep_photos": body.keep_photos}},
+                                                 return_document=ReturnDocument.AFTER)
+    return public_user(u)
 
 
 class ChangePasswordIn(BaseModel):

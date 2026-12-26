@@ -116,7 +116,12 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
     doc["_id"] = res.inserted_id
     if doc["receipt_id"]:
         from .receipts import mark_attached
-        await mark_attached(doc["receipt_id"])
+        if user.get("keep_photos", True):
+            await mark_attached(doc["receipt_id"])
+        else:
+            await get_bucket().delete(doc["receipt_id"])
+            await db.expenses.update_one({"_id": doc["_id"]}, {"$set": {"receipt_id": None}})
+            doc["receipt_id"] = None
     return public(doc)
 
 

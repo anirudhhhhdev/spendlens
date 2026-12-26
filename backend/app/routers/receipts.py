@@ -28,6 +28,11 @@ router = APIRouter(prefix="/api/receipts", tags=["receipts"])
 log = logging.getLogger(__name__)
 
 
+STORAGE_FULL = {"id": "storage_full", "status": "warn", "field": "image",
+                "message": "Your photo storage is full, so this photo will not be kept. The details are saved as usual. "
+                           "Delete old receipts to make room."}
+
+
 def _empty_fields() -> dict:
     return {k: {"value": v, "confidence": 0.0, "source": "none"} for k, v in
             {"merchant": "", "date": None, "total": None, "tax": 0.0, "payment_mode": "Unknown"}.items()}
@@ -84,11 +89,13 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
         raise HTTPException(503, "Reading the receipt took too long. Try a smaller or sharper photo.")
 
     now = datetime.now(UTC)
-    receipt_id = await get_bucket().upload_from_stream(
-        "receipt.jpg", stored,  # never the client's file name
-        metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
-                  "original_bytes": len(data), "uploaded_at": now, "status": "pending"},
-    )
+    receipt_id, full = None, (await photo_usage(user["_id"]))["bytes"] + len(stored) > s.photo_quota_mb * 1024 * 1024
+    if not full:
+        receipt_id = await get_bucket().upload_from_stream(
+            "receipt.jpg", stored,  # never the client's file name
+            metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
+                      "original_bytes": len(data), "uploaded_at": now, "status": "pending"},
+        )
     if user.get("is_demo"):
         await demo.trim_photos(get_db(), user)
     fields = parsed["fields"] if parsed else _empty_fields()
@@ -101,18 +108,31 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
     log.info("scan stored=%dB ocr=%s fields=%s", len(stored), status["available"],
              {k: v["confidence"] for k, v in fields.items()})
     return {
-        "receipt_id": str(receipt_id),
+        "receipt_id": str(receipt_id) if receipt_id else None,
         "ocr_available": status["available"],
         "fields": fields,
         "items": items,
         "category": suggestion,
-        "checks": parsed["checks"] if parsed else [],
+        "checks": ([STORAGE_FULL] if full else []) + (parsed["checks"] if parsed else []),
         "review_threshold": parsed["review_threshold"] if parsed else 0.6,
         "parser_version": parsed["parser_version"] if parsed else None,
         "ocr": parsed["ocr"] if parsed else None,
-        "stored_bytes": len(stored),
+        "stored_bytes": 0 if full else len(stored),
         "expires_hours": s.orphan_receipt_hours,
     }
+
+
+async def photo_usage(user_id) -> dict:
+    rows = await get_db()["receipts.files"].aggregate([
+        {"$match": {"metadata.user_id": user_id}},
+        {"$group": {"_id": None, "bytes": {"$sum": "$length"}, "photos": {"$sum": 1}}}]).to_list(1)
+    return {"bytes": rows[0]["bytes"], "photos": rows[0]["photos"]} if rows else {"bytes": 0, "photos": 0}
+
+
+@router.get("/usage")
+async def usage(user: dict = Depends(current_user)):
+    """How much photo storage this account uses, for the meter in the UI."""
+    return await photo_usage(user["_id"]) | {"quota_bytes": get_settings().photo_quota_mb * 1024 * 1024}
 
 
 async def _owned(receipt_id: str, user) -> dict:

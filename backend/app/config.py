@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 8
     # rebuild the category model in the background when the saved one can't be loaded
     auto_rebuild_model: bool = True
-    # comma-separated emails allowed to call POST /api/categories/retrain
+    # comma-separated emails that see the details of GET /api/health
     admin_emails: str = ""
     # development | production. Production refuses to start with a placeholder JWT secret.
     env: str = "development"
@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     # Proxies in front of the API that append to X-Forwarded-For (Render = 1). None = 1 in production,
     # 0 (ignore forwarded headers) in development.
     trusted_proxy_hops: int | None = None
+    photo_quota_mb: int = 50              # receipt photos per account; scans still work when it is full
     demo_reset_hours: float = 12           # the shared demo account is rebuilt when older than this
     demo_writes_per_hour: int = 30        # new expenses + scans in the demo account, all visitors together
     demo_max_photos: int = 10             # uploaded photos kept in the demo account
