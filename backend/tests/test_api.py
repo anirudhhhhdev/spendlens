@@ -221,19 +221,5 @@ def test_export_csv(client, new_user):
     assert "Dosa x2" in lines[1]
 
 
-def test_retrain_is_admin_only_and_folds_in_feedback(client, new_user, monkeypatch):
-    e = expense(client, new_user, merchant="Kumar Tiffin Centre", amount=90, category="Food & Dining",
-                suggested_category="Other")
-    assert e["category"] == "Food & Dining"
-    r = client.post("/api/categories/retrain", headers=new_user)
-    assert r.status_code == 403
-    me = client.get("/api/auth/me", headers=new_user).json()
-    from app.config import get_settings
-    monkeypatch.setattr(get_settings(), "admin_emails", me["email"])
-    r = client.post("/api/categories/retrain", headers=new_user)
-    assert r.status_code == 200, r.text
-    assert r.json()["feedback_rows"] >= 1
-    card = client.get("/api/model").json()["category_model"]["card"]
-    assert card["training_data"]["synthetic"] is True
-    assert card["training_data"]["user_corrections"] >= 1
-    assert "not been re-evaluated" in card["evaluation"]["note"]
+def test_there_is_no_online_retraining(client, new_user):
+    assert client.post("/api/categories/retrain", headers=new_user).status_code in (404, 405)

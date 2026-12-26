@@ -233,24 +233,3 @@ async def record_correction(db, user_id, merchant: str, items: list[str], catego
         "user_id": user_id, "text": build_text(merchant, items), "merchant": merchant,
         "category": category, "suggested": suggested, "created_at": now,
     })
-
-
-def retrain_with_feedback(feedback: list[dict]) -> dict:
-    """Refit on the synthetic base set + user corrections (each repeated 5x). Keeps the calibration
-    temperature and threshold of the evaluated model (the card says so). CPU-bound: call in a thread."""
-    from ml.evaluate_classifier import save_production_model
-    model = get_model()
-    card = model.card or {}
-    fb = [(f["text"], f["category"]) for f in feedback if f.get("text") and f.get("category") in MODEL_CATEGORIES]
-    X = [t for t, _ in fb for _ in range(5)]
-    y = [c for _, c in fb for _ in range(5)]
-    evaluation = dict(card.get("evaluation") or {})
-    evaluation["note"] = ("Metrics describe the evaluated model before user corrections were added; "
-                          "the retrained model has not been re-evaluated.")
-    kind = (model.bundle or {}).get("kind") or card.get("kind", "logreg")
-    res = save_production_model(card.get("run_config") or {"seed": 7}, evaluation, kind,
-                                (model.bundle or {}).get("temperature", 1.0), model.threshold,
-                                extra_X=X, extra_y=y, feedback_rows=len(fb), path=model.path)
-    model.load(auto_rebuild=False)
-    return {"trained_on": model.bundle.get("trained_on") if model.bundle else None, "feedback_rows": len(fb),
-            "kind": kind, "version": res["version"]}

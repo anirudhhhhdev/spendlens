@@ -1,8 +1,7 @@
 import json
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.concurrency import run_in_threadpool
+from fastapi import APIRouter, Depends, Request
 
 from .. import ratelimit
 from ..categories import CATEGORIES, MODEL_CATEGORIES, PAYMENT_MODES, UNCATEGORISED
@@ -12,7 +11,7 @@ from ..pipeline.ocr import ocr_status
 from ..pipeline.preprocess import PREPROCESS_VERSION
 from ..pipeline.receipt import PARSER_VERSION
 from ..schemas import SuggestIn
-from ..security import current_user, is_admin
+from ..security import current_user
 from ..services import anomaly, classifier
 
 router = APIRouter(prefix="/api/categories", tags=["categories"])
@@ -39,16 +38,6 @@ async def suggest(body: SuggestIn, request: Request, user: dict = Depends(curren
 async def overrides(user: dict = Depends(current_user)):
     rows = await get_db().merchant_overrides.find({"user_id": user["_id"]}).sort("updated_at", -1).to_list(200)
     return [{"merchant": r["merchant"], "category": r["category"]} for r in rows]
-
-
-@router.post("/retrain")
-async def retrain(user: dict = Depends(current_user)):
-    """Refit the shared model with everyone's corrections. Admin only: a retrain changes suggestions
-    for all users, so it must not be triggerable by any account (data poisoning)."""
-    if not is_admin(user):
-        raise HTTPException(403, "Only an admin can retrain the shared model (set ADMIN_EMAILS)")
-    rows = await get_db().category_feedback.find({}, {"text": 1, "category": 1}).to_list(50_000)
-    return await run_in_threadpool(classifier.retrain_with_feedback, rows)
 
 
 def _latest(prefix: str) -> dict | None:
