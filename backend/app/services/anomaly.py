@@ -25,6 +25,8 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
+from ..money import WITH_PAISE, paise_of, to_rupees
+
 
 @dataclass(frozen=True)
 class AnomalyRule:
@@ -79,11 +81,12 @@ async def category_stats(db, user_id, days: int = RULE.window_days) -> dict[str,
     since = datetime.now(timezone.utc) - timedelta(days=days)
     rows = db.expenses.aggregate([
         {"$match": {"user_id": user_id, "date": {"$gte": since}}},
-        {"$group": {"_id": "$category", "amounts": {"$push": "$amount"}}},
+        WITH_PAISE,
+        {"$group": {"_id": "$category", "amounts": {"$push": "$_amount"}}},
     ])
     out = {}
     async for r in rows:
-        st = robust_stats(r["amounts"])
+        st = robust_stats([to_rupees(a) for a in r["amounts"]])
         if st:
             out[r["_id"]] = st
     return out
@@ -93,6 +96,7 @@ def annotate(expenses: list[dict], stats: dict) -> list[dict]:
     """Adds an 'anomaly' dict to expenses that are unusual for their category (None otherwise)."""
     for e in expenses:
         st = stats.get(e["category"])
-        flag, _, _ = is_anomaly(e["amount"], st)
-        e["anomaly"] = explain(e["category"], e["amount"], st) if flag else None
+        amount = to_rupees(paise_of(e, "amount"))
+        flag, _, _ = is_anomaly(amount, st)
+        e["anomaly"] = explain(e["category"], amount, st) if flag else None
     return expenses

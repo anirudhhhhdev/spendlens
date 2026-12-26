@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from gridfs.errors import NoFile
 
 from ..db import get_bucket
+from ..money import items_to_api, paise_of, to_rupees
 
 # collections whose documents carry a plain user_id; receipt photos live in GridFS (metadata.user_id)
 USER_COLLECTIONS = ("expenses", "budgets", "merchant_overrides", "category_feedback")
@@ -28,7 +29,15 @@ async def delete_user_data(db, user_id) -> dict:
 
 
 def _clean(doc: dict) -> dict:
-    return {("id" if k == "_id" else k): v for k, v in doc.items() if k != "user_id"}
+    """Without the internal owner id, and with money in rupees like everywhere else in the API."""
+    out = {("id" if k == "_id" else k): v for k, v in doc.items() if k != "user_id"}
+    for field in ("amount", "tax"):
+        if field in doc or f"{field}_paise" in doc:
+            out[field] = to_rupees(paise_of(doc, field))
+            out.pop(f"{field}_paise", None)
+    if "items" in doc:
+        out["items"] = items_to_api(doc["items"])
+    return out
 
 
 async def export_user_data(db, user: dict) -> dict:

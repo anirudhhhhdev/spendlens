@@ -9,6 +9,7 @@ from fastapi.responses import StreamingResponse
 
 from ..categories import CATEGORIES
 from ..db import get_bucket, get_db
+from ..money import WITH_PAISE, items_to_api, items_to_db, paise_of, to_paise, to_rupees
 from ..schemas import ExpenseIn, ExpensePatch
 from ..security import current_user
 from ..services import anomaly, classifier
@@ -19,9 +20,10 @@ router = APIRouter(prefix="/api/expenses", tags=["expenses"])
 
 def public(e: dict) -> dict:
     return {
-        "id": str(e["_id"]), "merchant": e["merchant"], "amount": e["amount"], "tax": e.get("tax", 0),
+        "id": str(e["_id"]), "merchant": e["merchant"], "amount": to_rupees(paise_of(e, "amount")),
+        "tax": to_rupees(paise_of(e, "tax")),
         "date": e["date"].date().isoformat(), "category": e["category"],
-        "payment_mode": e.get("payment_mode", "Unknown"), "items": e.get("items", []),
+        "payment_mode": e.get("payment_mode", "Unknown"), "items": items_to_api(e.get("items")),
         "notes": e.get("notes", ""), "source": e.get("source", "manual"),
         "receipt_id": str(e["receipt_id"]) if e.get("receipt_id") else None,
         "suggested_category": e.get("suggested_category"),
@@ -60,16 +62,17 @@ async def list_expenses(
     # one round trip: page of rows + count + sum
     res = await db.expenses.aggregate([
         {"$match": f},
+        WITH_PAISE,
         {"$facet": {
             "rows": [{"$sort": {"date": -1, "_id": -1}}, {"$skip": (page - 1) * limit}, {"$limit": limit}],
-            "meta": [{"$group": {"_id": None, "count": {"$sum": 1}, "sum": {"$sum": "$amount"}}}],
+            "meta": [{"$group": {"_id": None, "count": {"$sum": 1}, "sum": {"$sum": "$_amount"}}}],
         }},
     ]).to_list(1)
     rows = res[0]["rows"]
     meta = res[0]["meta"][0] if res[0]["meta"] else {"count": 0, "sum": 0}
     stats = await anomaly.category_stats(db, user["_id"])
     anomaly.annotate(rows, stats)
-    return {"items": [public(r) for r in rows], "total": meta["count"], "sum": round(meta["sum"], 2),
+    return {"items": [public(r) for r in rows], "total": meta["count"], "sum": to_rupees(meta["sum"]),
             "page": page, "pages": max(1, math.ceil(meta["count"] / limit)), "limit": limit}
 
 
@@ -98,9 +101,9 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
     now = datetime.now(timezone.utc)
     doc = {
         "user_id": uid, "merchant": body.merchant, "merchant_key": merchant_key(body.merchant),
-        "amount": round(body.amount, 2), "tax": round(body.tax, 2), "date": to_utc_midnight(body.date),
+        "amount_paise": to_paise(body.amount), "tax_paise": to_paise(body.tax), "date": to_utc_midnight(body.date),
         "category": category, "suggested_category": suggested, "payment_mode": body.payment_mode,
-        "items": [i.model_dump() for i in body.items], "notes": body.notes,
+        "items": items_to_db([i.model_dump() for i in body.items]), "notes": body.notes,
         "receipt_id": await _check_receipt(db, uid, body.receipt_id),
         "source": "scan" if body.receipt_id else "manual", "created_at": now, "updated_at": now,
     }
@@ -136,7 +139,7 @@ async def export_csv(month: str = Query(default_factory=current_month, pattern=r
         w.writerow(["Date", "Merchant", "Category", "Amount (INR)", "Tax (INR)", "Payment mode", "Items", "Notes", "Source"])
         async for e in cursor:
             w.writerow([e["date"].date().isoformat(), csv_safe(e["merchant"]), csv_safe(e["category"]),
-                        f"{e['amount']:.2f}", f"{e.get('tax', 0):.2f}", csv_safe(e.get("payment_mode", "")),
+                        f"{to_rupees(paise_of(e, 'amount')):.2f}", f"{to_rupees(paise_of(e, 'tax')):.2f}", csv_safe(e.get("payment_mode", "")),
                         csv_safe("; ".join(f"{i['name']} x{i['qty']:g}" for i in e.get("items", []))),
                         csv_safe(e.get("notes", "")), csv_safe(e.get("source", ""))])
             yield buf.getvalue()
@@ -167,15 +170,19 @@ async def update(expense_id: str, body: ExpensePatch, user: dict = Depends(curre
     if "merchant" in changes:
         changes["merchant"] = changes["merchant"].strip()
         changes["merchant_key"] = merchant_key(changes["merchant"])
+    replaced = {}  # old float fields this edit supersedes
     for k in ("amount", "tax"):
         if k in changes:
-            changes[k] = round(changes[k], 2)
+            changes[f"{k}_paise"] = to_paise(changes.pop(k))
+            replaced[k] = ""
+    if "items" in changes:
+        changes["items"] = items_to_db(changes["items"])
     if "category" in changes and changes["category"] != e["category"]:
         items = [i["name"] for i in changes.get("items", e.get("items", []))]
         await classifier.record_correction(db, user["_id"], changes.get("merchant", e["merchant"]), items,
                                            changes["category"], e["category"])
     changes["updated_at"] = datetime.now(timezone.utc)
-    updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, {"$set": changes},
+    updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, {"$set": changes} | ({"$unset": replaced} if replaced else {}),
                                                     return_document=True)
     return public(updated)
 

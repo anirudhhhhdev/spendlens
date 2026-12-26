@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Query
 
 from ..db import get_db
+from ..money import WITH_PAISE, to_rupees
 from ..security import current_user
 from ..services import anomaly
 from ..utils import current_month, days_in_month, month_bounds, shift_month
@@ -23,41 +24,42 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
 
     facet = await db.expenses.aggregate([
         {"$match": {"user_id": uid, "date": {"$gte": pstart, "$lt": end}}},
+        WITH_PAISE,
         {"$facet": {
             "prev": [{"$match": {"date": {"$lt": pend}}},
-                     {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}],
+                     {"$group": {"_id": None, "total": {"$sum": "$_amount"}, "count": {"$sum": 1}}}],
             "totals": [{"$match": {"date": {"$gte": start}}},
-                       {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1},
-                                   "tax": {"$sum": "$tax"}}}],
+                       {"$group": {"_id": None, "total": {"$sum": "$_amount"}, "count": {"$sum": 1},
+                                   "tax": {"$sum": "$_tax"}}}],
             "by_category": [{"$match": {"date": {"$gte": start}}},
-                            {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+                            {"$group": {"_id": "$category", "total": {"$sum": "$_amount"}, "count": {"$sum": 1}}},
                             {"$sort": {"total": -1}}],
             "prev_by_category": [{"$match": {"date": {"$lt": pend}}},
-                                 {"$group": {"_id": "$category", "total": {"$sum": "$amount"}}}],
+                                 {"$group": {"_id": "$category", "total": {"$sum": "$_amount"}}}],
             "daily": [{"$match": {"date": {"$gte": start}}},
-                      {"$group": {"_id": {"$dayOfMonth": "$date"}, "total": {"$sum": "$amount"}}}],
+                      {"$group": {"_id": {"$dayOfMonth": "$date"}, "total": {"$sum": "$_amount"}}}],
             "prev_daily": [{"$match": {"date": {"$lt": pend}}},
-                           {"$group": {"_id": {"$dayOfMonth": "$date"}, "total": {"$sum": "$amount"}}}],
+                           {"$group": {"_id": {"$dayOfMonth": "$date"}, "total": {"$sum": "$_amount"}}}],
             "merchants": [{"$match": {"date": {"$gte": start}}},
                           {"$group": {"_id": "$merchant_key", "merchant": {"$first": "$merchant"},
                                       "category": {"$first": "$category"},
-                                      "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+                                      "total": {"$sum": "$_amount"}, "count": {"$sum": 1}}},
                           {"$sort": {"total": -1}}, {"$limit": 6}],
-            "month_rows": [{"$match": {"date": {"$gte": start}}}, {"$sort": {"amount": -1}}, {"$limit": 200}],
+            "month_rows": [{"$match": {"date": {"$gte": start}}}, {"$sort": {"_amount": -1}}, {"$limit": 200}],
         }},
     ]).to_list(1)
     f = facet[0]
-    total = round(f["totals"][0]["total"], 2) if f["totals"] else 0.0
+    total = to_rupees(f["totals"][0]["total"]) if f["totals"] else 0.0
     count = f["totals"][0]["count"] if f["totals"] else 0
-    prev_total = round(f["prev"][0]["total"], 2) if f["prev"] else 0.0
+    prev_total = to_rupees(f["prev"][0]["total"]) if f["prev"] else 0.0
 
     # cumulative daily series for this month and last month, so the line shows pace, not noise
     def cumulative(rows, n):
         per_day = {r["_id"]: r["total"] for r in rows}
-        out, run = [], 0.0
+        out, run = [], 0
         for d in range(1, n + 1):
-            run += per_day.get(d, 0.0)
-            out.append({"day": d, "amount": round(per_day.get(d, 0.0), 2), "cumulative": round(run, 2)})
+            run += per_day.get(d, 0)
+            out.append({"day": d, "amount": to_rupees(per_day.get(d, 0)), "cumulative": to_rupees(run)})
         return out
 
     daily = cumulative(f["daily"], days_in_month(month))
@@ -76,17 +78,17 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
         "month": month,
         "total": total,
         "count": count,
-        "tax": round(f["totals"][0]["tax"], 2) if f["totals"] else 0.0,
+        "tax": to_rupees(f["totals"][0]["tax"]) if f["totals"] else 0.0,
         "previous_month": prev,
         "previous_total": prev_total,
         "previous_to_date": prev_to_date,
         "compared_days": upto if in_progress else None,
         "change_pct": round(100 * (total - prev_to_date) / prev_to_date, 1) if prev_to_date else None,
-        "by_category": [{"category": r["_id"], "total": round(r["total"], 2), "count": r["count"],
-                         "previous": round(prev_cat.get(r["_id"], 0.0), 2)} for r in f["by_category"]],
+        "by_category": [{"category": r["_id"], "total": to_rupees(r["total"]), "count": r["count"],
+                         "previous": to_rupees(prev_cat.get(r["_id"], 0))} for r in f["by_category"]],
         "daily": daily,
         "previous_daily": prev_daily,
-        "top_merchants": [{"merchant": r["merchant"], "category": r["category"], "total": round(r["total"], 2),
+        "top_merchants": [{"merchant": r["merchant"], "category": r["category"], "total": to_rupees(r["total"]),
                            "count": r["count"]} for r in f["merchants"]],
         "anomalies": anomalies,
         "budgets": await budget_status(db, uid, month),

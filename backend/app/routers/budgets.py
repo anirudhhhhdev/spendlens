@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..categories import CATEGORIES
 from ..db import get_db
+from ..money import WITH_PAISE, paise_of, to_paise, to_rupees
 from ..schemas import BudgetIn
 from ..security import current_user
 from ..utils import current_month, days_in_month, month_bounds
@@ -37,18 +38,19 @@ async def budget_status(db, user_id, month: str) -> list[dict]:
     spent_rows = await db.expenses.aggregate([
         {"$match": {"user_id": user_id, "date": {"$gte": start, "$lt": end},
                     "category": {"$in": [b["category"] for b in budgets]}}},
-        {"$group": {"_id": "$category", "spent": {"$sum": "$amount"}}},
+        WITH_PAISE,
+        {"$group": {"_id": "$category", "spent": {"$sum": "$_amount"}}},
     ]).to_list(None)
     spent = {r["_id"]: r["spent"] for r in spent_rows}
     elapsed, dim = month_progress(month)
     out = []
     for b in sorted(budgets, key=lambda b: CATEGORIES.index(b["category"])):
-        s = round(spent.get(b["category"], 0.0), 2)
-        proj = round(project(s, elapsed, dim), 2)
-        status = "over" if s > b["amount"] else "at_risk" if proj > b["amount"] else "ok"
-        out.append({"category": b["category"], "budget": b["amount"], "spent": s, "projected": proj,
-                    "pct": round(100 * s / b["amount"], 1), "status": status,
-                    "remaining": round(b["amount"] - s, 2)})
+        limit, s = paise_of(b, "amount"), spent.get(b["category"], 0)  # whole paise, so == and > are exact
+        proj = round(project(s, elapsed, dim))
+        status = "over" if s > limit else "at_risk" if proj > limit else "ok"
+        out.append({"category": b["category"], "budget": to_rupees(limit), "spent": to_rupees(s),
+                    "projected": to_rupees(proj), "pct": round(100 * s / limit, 1) if limit else 0.0,
+                    "status": status, "remaining": to_rupees(limit - s)})
     return out
 
 
@@ -64,10 +66,11 @@ async def list_budgets(month: str = Query(default_factory=current_month, pattern
 async def upsert(body: BudgetIn, user: dict = Depends(current_user)):
     await get_db().budgets.update_one(
         {"user_id": user["_id"], "category": body.category},
-        {"$set": {"amount": round(body.amount, 2), "updated_at": datetime.now(timezone.utc)}},
+        {"$set": {"amount_paise": to_paise(body.amount), "updated_at": datetime.now(timezone.utc)},
+         "$unset": {"amount": ""}},
         upsert=True,
     )
-    return {"category": body.category, "amount": round(body.amount, 2)}
+    return {"category": body.category, "amount": to_rupees(to_paise(body.amount))}
 
 
 @router.delete("/{category}", status_code=204)
