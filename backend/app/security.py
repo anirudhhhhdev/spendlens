@@ -41,10 +41,13 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 
-def create_token(user_id: str) -> str:
+def create_token(user: dict) -> str:
+    """`ver` is the user's token_version when the token was issued. Raising the version in the database
+    (log out everywhere, password change) makes every older token invalid at once (A10)."""
     s = get_settings()
     exp = datetime.now(timezone.utc) + timedelta(minutes=s.jwt_expire_minutes)
-    return jwt.encode({"sub": user_id, "exp": exp}, s.jwt_secret, algorithm="HS256")
+    return jwt.encode({"sub": str(user["_id"]), "ver": user.get("token_version", 0), "exp": exp},
+                      s.jwt_secret, algorithm="HS256")
 
 
 def _bad_session() -> HTTPException:
@@ -66,7 +69,8 @@ async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bear
     except PyMongoError:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The database is not reachable right now. Try again in a minute.",
                             headers={"Retry-After": "30"})
-    if not user:
+    # tokens issued before versions existed have no "ver" and users without the field are at version 0
+    if not user or payload.get("ver", 0) != user.get("token_version", 0):
         raise _bad_session()
     return user
 

@@ -1,13 +1,20 @@
+import json
 from datetime import datetime, timezone
+from typing import Literal
 
+from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import Response
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from . import ratelimit
 from .db import get_db
 from .ratelimit import client_ip
 from .security import check_new_password, create_token, current_user, hash_password, verify_password
+from .services import account
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -37,6 +44,7 @@ async def register(body: RegisterIn, request: Request):
         "name": body.name.strip(),
         "email": body.email.lower(),
         "password_hash": hash_password(body.password),
+        "token_version": 0,
         "created_at": datetime.now(timezone.utc),
     }
     try:
@@ -44,7 +52,7 @@ async def register(body: RegisterIn, request: Request):
     except DuplicateKeyError:
         raise HTTPException(409, "An account with this email already exists")
     doc["_id"] = res.inserted_id
-    return {"token": create_token(str(res.inserted_id)), "user": public_user(doc)}
+    return {"token": create_token(doc), "user": public_user(doc)}
 
 
 @router.post("/login")
@@ -66,9 +74,71 @@ async def login(body: LoginIn, request: Request):
         raise HTTPException(401, "Incorrect email or password")
     ratelimit.login_failures.reset(pair)
     ratelimit.login_backoff.reset(email)
-    return {"token": create_token(str(u["_id"])), "user": public_user(u)}
+    return {"token": create_token(u), "user": public_user(u)}
 
 
 @router.get("/me")
 async def me(user: dict = Depends(current_user)):
     return public_user(user)
+
+
+# ---------- account basics (A10) ----------
+
+def _not_demo(user: dict, what: str) -> None:
+    if user.get("is_demo"):
+        raise HTTPException(403, f"The demo account is shared, so you can't {what}. Sign up for your own account.")
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=1024)
+    new_password: str
+
+    _pw = field_validator("new_password")(lambda v: check_new_password(v))
+
+
+@router.post("/change-password")
+async def change_password(body: ChangePasswordIn, user: dict = Depends(current_user)):
+    """Signs out every other device; the caller gets a fresh token."""
+    _not_demo(user, "change its password")
+    if not verify_password(body.current_password, user["password_hash"]):
+        raise HTTPException(403, "Your current password is not right")
+    u = await get_db().users.find_one_and_update(
+        {"_id": user["_id"]},
+        {"$set": {"password_hash": hash_password(body.new_password)}, "$inc": {"token_version": 1}},
+        return_document=ReturnDocument.AFTER)
+    return {"token": create_token(u), "user": public_user(u)}
+
+
+@router.post("/logout-all")
+async def logout_all(user: dict = Depends(current_user)):
+    """Every token issued so far stops working, including the one used for this call."""
+    _not_demo(user, "sign it out everywhere")
+    await get_db().users.update_one({"_id": user["_id"]}, {"$inc": {"token_version": 1}})
+    return {"ok": True}
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(max_length=1024)
+    confirm: Literal["DELETE"]  # typed by the user in the dialog
+
+
+@router.delete("/me")
+async def delete_me(body: DeleteAccountIn, user: dict = Depends(current_user)):
+    """Delete the account and everything in it. Cannot be undone."""
+    _not_demo(user, "delete it")
+    if not verify_password(body.password, user["password_hash"]):
+        raise HTTPException(403, "Your password is not right")
+    db = get_db()
+    # end every session first, so no other device writes while the data is being removed
+    await db.users.update_one({"_id": user["_id"]}, {"$inc": {"token_version": 1}})
+    removed = await account.delete_user_data(db, user["_id"])
+    await db.users.delete_one({"_id": user["_id"]})
+    return {"deleted": True, "removed": removed}
+
+
+@router.get("/export")
+async def export_all(user: dict = Depends(current_user)):
+    data = await account.export_user_data(get_db(), user)
+    body = json.dumps(jsonable_encoder(data, custom_encoder={ObjectId: str}), ensure_ascii=False, indent=1)
+    return Response(body, media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="spendlens-export.json"'})
