@@ -1,33 +1,15 @@
 # Task tracker
 
-| item | what | state |
+One row per item with state and evidence: `docs/CLEANUP_2026-12.md`. Open work only:
+
+| item | what is left | needs |
 |---|---|---|
-| A1 | Demo data relative to today, auto-reset | todo |
-| A2 | Demo write caps, banner | todo |
-| A3 | Cold-start banner and retry | todo |
-| A4 | Landing page, one-click demo, /app routes | todo |
-| A5 | Spoof-proof client IP | done 4a56a40 |
-| A6 | No account lockout | done 4a56a40 |
-| A7 | Bounded limiter memory | done 4a56a40 |
-| A8 | Limits on sign-up, scan, suggest | done 4a56a40 |
-| A9 | Password length rules | done 9f10284 |
-| A10 | Account basics | API done cad00d4; screens + /privacy todo; email reset blocked (key) |
-| A11 | Health and startup | done aa27276 |
-| A12 | Locked requirements | todo |
-| A13 | npm audit clean, Dependabot | todo |
-| A14 | CI: oxlint, ruff, docker build | todo |
-| A15 | Atlas least-privilege steps | todo |
-| A16 | One GitHub account in all links | todo |
-| A17 | Screenshots, meta tags, PWA, README restructure, a11y | todo; real photo blocked |
-| A18 | docs/HOW_IT_WORKS.md | todo |
-| B1 | Real-receipt accuracy | todo; Indian test set blocked (photos) |
-| B2 | Category model coverage | todo |
-| B3 | Quick add, SMS, CSV import, PDF | todo |
-| B4 | Smaller photos, quota | todo |
-| B5 | OCR speed | todo |
-| B6 | Remove online retraining, offline script | todo |
-| B7 | Money as integer paise | todo; live migration needs approval |
-| B8 | Date limits | done a46fd6f |
-| B9 | CSV formula injection | done 01f7555 |
-| B10 | Minor issues | CORS done cb4a2cb, start-up clean-up done aa27276; UI labels todo |
-| B11 | README honesty | todo |
+| P0 | live API down, Atlas refuses the password | owner: steps in docs/DEPLOYMENT.md |
+| Release | merge `cleanup-2026-12` into `main` | owner's go-ahead |
+| B5 | live latency before/after | API up |
+| B1 | accuracy on real Indian bills | 30-50 photos, docs/REAL_RECEIPTS.md |
+| B7 | convert live amounts to paise | owner's go-ahead, after the release |
+| A15 | least-privilege database user | owner, docs/DEPLOYMENT.md |
+| A10 | password reset by email | owner chooses a provider |
+| A17 | real bill photo in the README | one photo |
+| B3 | recurring expenses (optional) | nothing, not started |

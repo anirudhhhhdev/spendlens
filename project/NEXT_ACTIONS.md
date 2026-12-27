@@ -1,6 +1,8 @@
 # Next actions, in order
 
-1. A1/A2: move the seeding from `backend/scripts/seed.py` into `backend/app/services/demo.py`, dates relative to today, auto-reset when older than 12 h, write caps.
-2. B7: amounts as integer paise + `backend/scripts/migrate_money.py` (dry run by default).
-3. A12-A14: lock file, npm audit, CI.
-4. B4-B6, then B2, B1, then the frontend phase.
+1. Owner: put a working `MONGO_URI` into Render (docs/DEPLOYMENT.md, first section).
+2. Measure the live scan time of the old version: `python -m experiments.live_latency --api https://spendlens-api-kcqz.onrender.com --label before`.
+3. Owner's go-ahead: merge `cleanup-2026-12` into `main`. Watch the Render deploy and check `/api/health`, the demo, one scan, one import.
+4. `live_latency ... --label after`; put both numbers into docs/EVALUATION.md.
+5. Owner's go-ahead: `scripts/migrate_money.py`, dry run first.
+6. Real bills (docs/REAL_RECEIPTS.md), then improve the largest error group on the development half.

@@ -1,8 +1,9 @@
-# Testing status
+# Testing status (branch `cleanup-2026-12`)
 
 | when (UTC) | suite | result |
 |---|---|---|
-| 2026-12-26 | backend, `python -m pytest -q -n 4` (MongoDB 8.0.4, Tesseract, Python 3.13) | 176 passed |
-| 2026-12-19 | frontend, `npx vitest run` | 16 passed |
-| 2026-12-19 | `npx oxlint` | 6 warnings (A14) |
-| 2026-12-19 | `npm audit` | 7 issues, 1 critical (A13) |
+| 2026-12-27 | backend, `python -m pytest -q` (MongoDB 8.0.4, Tesseract, Python 3.13) | 257 passed |
+| 2026-12-27 | frontend, `npx vitest run`; `npx oxlint --deny-warnings`; build | 27 passed; 0 warnings; ok |
+| 2026-12-27 | browser journeys, `e2e/test_e2e.py` | 5 passed |
+| 2026-12-27 | CI on `84ad505`: backend (Python 3.11), frontend, docker | passed |
+| – | live site | not possible: API down |
