@@ -1,0 +1,10 @@
+# Parser 1.4 (merchant by scored header lines, extended lexicon) with the conditional second OCR read, frozen on
+# the SROIE train split first. Same receipts as synthetic_main_parser13 / synthetic_test_parser13, which used parser 1.3 and always two reads.
+name: synthetic_main_parser14
+task: receipt_extraction
+dataset: synthetic
+n: 60
+seed: 1234
+variants:
+  - {name: parser_1_4, ocr: {preprocess: true, dual: auto, psm: 6}}
+  - {name: parser_1_3_same_ocr, ocr: {preprocess: true, dual: auto, psm: 6}, parser: {version: "1.3"}}

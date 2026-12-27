@@ -1,0 +1,13 @@
+{
+  "n_errors": 6,
+  "by_field_and_cause": {
+    "tax": {
+      "wrong_keyword_line": 3,
+      "not_found": 2,
+      "ocr_digit": 1
+    }
+  },
+  "confidently_wrong_(conf>=0.6)": {
+    "tax": 4
+  }
+}

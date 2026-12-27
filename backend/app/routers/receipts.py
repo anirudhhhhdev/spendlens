@@ -53,16 +53,16 @@ def quality_checks(quality: dict, corrections: list[dict], mean_conf: float | No
     return out
 
 
-def _process(data: bytes, ocr_on: bool) -> tuple[bytes, dict | None]:
+def _process(data: bytes, ocr_on: bool, saved_merchants: list[str]) -> tuple[bytes, dict | None]:
     decode(data)  # validates the image (format, pixel limit) before any work, raises ValueError
     stored = shrink_jpeg(data)
     if not ocr_on:
         return stored, None
     ocr = run_ocr(data, want_preview=True)
-    parsed = parse_lines(ocr["lines"])
+    parsed = parse_lines(ocr["lines"], saved_merchants=saved_merchants)
     parsed["checks"] = quality_checks(ocr["quality"], parsed["corrections"], ocr["mean_conf"]) + parsed["checks"]
     parsed["ocr"] = {"mean_conf": ocr["mean_conf"], "skew": ocr["skew"], "cropped": ocr["cropped"],
-                     "variant": ocr["variant"], "ms": ocr["ms"], "timing_ms": ocr["timing_ms"],
+                     "variant": ocr["variant"], "reads": ocr["reads"], "ms": ocr["ms"], "timing_ms": ocr["timing_ms"],
                      "quality": ocr["quality"], "corrections": parsed["corrections"],
                      "lines": [{"text": l.text, "conf": l.conf} for l in ocr["lines"]],
                      "preview": ocr.get("preview")}
@@ -80,8 +80,10 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
                       "Too many scans from this network in the last hour. Try again later.")
     data, kind = await read_image_upload(file, s.max_upload_mb * 1024 * 1024)
     status = ocr_status()
+    # shops this user has saved before are the best guess for a new receipt (B1)
+    saved = (await get_db().expenses.distinct("merchant", {"user_id": user["_id"]}))[:500]
     try:
-        stored, parsed = await run_in_threadpool(_process, data, status["available"])
+        stored, parsed = await run_in_threadpool(_process, data, status["available"], saved)
     except ValueError as e:
         raise HTTPException(422, str(e))
     except RuntimeError as e:  # tesseract timeout / crash

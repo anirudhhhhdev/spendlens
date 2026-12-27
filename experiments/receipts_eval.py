@@ -103,7 +103,8 @@ OCR_DEFAULTS = {"oem": 1, "threshold": "adaptive_gaussian", "denoise": "nlmeans"
 
 
 def ocr_key(ocr_cfg: dict) -> str:
-    key = f"pre{int(ocr_cfg.get('preprocess', True))}-dual{int(ocr_cfg.get('dual', True))}-psm{ocr_cfg.get('psm', 6)}"
+    dual = ocr_cfg.get("dual", True)
+    key = f"pre{int(ocr_cfg.get('preprocess', True))}-dual{dual if dual == 'auto' else int(dual)}-psm{ocr_cfg.get('psm', 6)}"
     for k, default in OCR_DEFAULTS.items():  # only non-default settings, so old cache paths stay valid
         if k in ocr_cfg and ocr_cfg[k] != default:
             key += f"-{k}{ocr_cfg[k] if not isinstance(ocr_cfg[k], bool) else int(ocr_cfg[k])}"
@@ -129,7 +130,7 @@ def cached_ocr(dataset: str, rec: dict, ocr_cfg: dict, tag: str = ""):
         t = time.perf_counter()
         try:
             r = run_ocr(rec["image"], **ocr_kwargs(ocr_cfg))
-            d = {"lines": [{"text": l.text, "conf": l.conf} for l in r["lines"]], "mean_conf": r["mean_conf"],
+            d = {"lines": [{"text": l.text, "conf": l.conf, "h": l.height} for l in r["lines"]], "mean_conf": r["mean_conf"],
                  "variant": r["variant"], "skew": r["skew"], "cropped": r["cropped"],
                  "seconds": round(time.perf_counter() - t, 2), "timing_ms": r["timing_ms"],
                  "quality": {k: v for k, v in r["quality"].items() if k != "issues"} |
@@ -141,8 +142,9 @@ def cached_ocr(dataset: str, rec: dict, ocr_cfg: dict, tag: str = ""):
                  "error": str(e)[:200]}
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(d))
-    d["lines_obj"] = [OcrLine(l["text"], l["conf"], []) for l in d["lines"]]
-    _ = OcrWord  # boxes are not needed for scoring
+    # one stand-in word per line carries the text height, which the merchant rule uses (parser 1.4)
+    d["lines_obj"] = [OcrLine(l["text"], l["conf"], [OcrWord(l["text"], l["conf"], 0, 0, 0, l["h"])] if l.get("h") else [])
+                      for l in d["lines"]]
     return d
 
 

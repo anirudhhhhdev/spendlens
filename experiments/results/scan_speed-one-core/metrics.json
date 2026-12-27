@@ -1,0 +1,19 @@
+{
+  "dataset": "sroie_train",
+  "n": 20,
+  "cpu_cores": 1,
+  "variants": {
+    "always_two_reads": {
+      "mean_s": 2.18,
+      "p50_s": 2.16,
+      "p95_s": 2.88,
+      "mean_reads": 2.0
+    },
+    "second_read_when_unsure": {
+      "mean_s": 1.93,
+      "p50_s": 1.85,
+      "p95_s": 2.6,
+      "mean_reads": 1.6
+    }
+  }
+}

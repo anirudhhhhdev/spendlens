@@ -1,0 +1,168 @@
+{
+  "dataset": "sroie_train",
+  "n": 120,
+  "seed": 3,
+  "note": "tesseract_s: mean Tesseract time per receipt if the reads run one after the other, 4 receipts at a time on 4 CPUs",
+  "rules": [
+    {
+      "first": "binary",
+      "second_read_below": 0,
+      "second_reads": 0.0,
+      "tesseract_s": 0.553,
+      "cer": 0.2104,
+      "merchant": 0.275,
+      "date": 0.7899,
+      "total": 0.65
+    },
+    {
+      "first": "binary",
+      "second_read_below": 60,
+      "second_reads": 0.1333,
+      "tesseract_s": 0.632,
+      "cer": 0.2089,
+      "merchant": 0.2833,
+      "date": 0.7899,
+      "total": 0.6917
+    },
+    {
+      "first": "binary",
+      "second_read_below": 65,
+      "second_reads": 0.225,
+      "tesseract_s": 0.679,
+      "cer": 0.2036,
+      "merchant": 0.2667,
+      "date": 0.7983,
+      "total": 0.7
+    },
+    {
+      "first": "binary",
+      "second_read_below": 70,
+      "second_reads": 0.4167,
+      "tesseract_s": 0.787,
+      "cer": 0.1909,
+      "merchant": 0.2583,
+      "date": 0.8067,
+      "total": 0.7333
+    },
+    {
+      "first": "binary",
+      "second_read_below": 75,
+      "second_reads": 0.5833,
+      "tesseract_s": 0.896,
+      "cer": 0.1877,
+      "merchant": 0.25,
+      "date": 0.8151,
+      "total": 0.7417
+    },
+    {
+      "first": "binary",
+      "second_read_below": 80,
+      "second_reads": 0.7917,
+      "tesseract_s": 1.028,
+      "cer": 0.1853,
+      "merchant": 0.2417,
+      "date": 0.8151,
+      "total": 0.7583
+    },
+    {
+      "first": "binary",
+      "second_read_below": 85,
+      "second_reads": 0.925,
+      "tesseract_s": 1.099,
+      "cer": 0.1847,
+      "merchant": 0.2417,
+      "date": 0.8151,
+      "total": 0.75
+    },
+    {
+      "first": "binary",
+      "second_read_below": 101,
+      "second_reads": 1.0,
+      "tesseract_s": 1.144,
+      "cer": 0.1847,
+      "merchant": 0.25,
+      "date": 0.8151,
+      "total": 0.75
+    },
+    {
+      "first": "gray",
+      "second_read_below": 0,
+      "second_reads": 0.0,
+      "tesseract_s": 0.591,
+      "cer": 0.1948,
+      "merchant": 0.2583,
+      "date": 0.7983,
+      "total": 0.75
+    },
+    {
+      "first": "gray",
+      "second_read_below": 60,
+      "second_reads": 0.1,
+      "tesseract_s": 0.653,
+      "cer": 0.187,
+      "merchant": 0.2583,
+      "date": 0.7983,
+      "total": 0.7417
+    },
+    {
+      "first": "gray",
+      "second_read_below": 65,
+      "second_reads": 0.1417,
+      "tesseract_s": 0.676,
+      "cer": 0.187,
+      "merchant": 0.2583,
+      "date": 0.7983,
+      "total": 0.7417
+    },
+    {
+      "first": "gray",
+      "second_read_below": 70,
+      "second_reads": 0.2,
+      "tesseract_s": 0.706,
+      "cer": 0.187,
+      "merchant": 0.2583,
+      "date": 0.7983,
+      "total": 0.7417
+    },
+    {
+      "first": "gray",
+      "second_read_below": 75,
+      "second_reads": 0.375,
+      "tesseract_s": 0.81,
+      "cer": 0.1861,
+      "merchant": 0.25,
+      "date": 0.8151,
+      "total": 0.75
+    },
+    {
+      "first": "gray",
+      "second_read_below": 80,
+      "second_reads": 0.6667,
+      "tesseract_s": 0.979,
+      "cer": 0.185,
+      "merchant": 0.25,
+      "date": 0.8151,
+      "total": 0.7583
+    },
+    {
+      "first": "gray",
+      "second_read_below": 85,
+      "second_reads": 0.8833,
+      "tesseract_s": 1.087,
+      "cer": 0.1848,
+      "merchant": 0.25,
+      "date": 0.8151,
+      "total": 0.75
+    },
+    {
+      "first": "gray",
+      "second_read_below": 101,
+      "second_reads": 1.0,
+      "tesseract_s": 1.144,
+      "cer": 0.1847,
+      "merchant": 0.25,
+      "date": 0.8151,
+      "total": 0.75
+    }
+  ]
+}
