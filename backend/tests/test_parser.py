@@ -190,10 +190,10 @@ def test_merchants_saved_before_are_recognised_despite_ocr_errors():
 
 
 def test_total_candidates_for_one_tap_correction():
-    lines = L("SHOP", "Item A 120.00", "Sub Total 250.00", "CGST 6.25", "Total 262.50", "Cash 500.00")
+    lines = L("SHOP", "Item A 120.00", "Sub Total 250.00", "CGST 6.25", "Total 262.50", "Total Qty: 9", "Cash 500.00")
     f = parse_receipt(lines)["fields"]["total"]
     values = [c["value"] for c in f["candidates"]]
-    assert values[0] == f["value"] == 262.5 and 250.0 in values and len(values) == 3
+    assert values[0] == f["value"] == 262.5 and 250.0 in values and 9.0 not in values and len(values) == 3
     assert all(isinstance(c["line"], int) for c in f["candidates"])
 
 

@@ -89,5 +89,6 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
         "top_merchants": [{"merchant": r["merchant"], "category": r["category"], "total": to_rupees(r["total"]),
                            "count": r["count"]} for r in f["merchants"]],
         "anomalies": anomalies,
+        "anomalies_ready": bool(stats),  # False until some category has enough past expenses to compare with
         "budgets": await budget_status(db, uid, month),
     }

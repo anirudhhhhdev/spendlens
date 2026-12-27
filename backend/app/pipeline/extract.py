@@ -231,6 +231,8 @@ def total_candidates(lines, chosen, k: int = 3) -> list[dict]:
     add(chosen.value, chosen.line)
     rest = []
     for i, ln in enumerate(lines):
+        if re.search(r"\b(qty|quantity|items?|pcs|nos)\b", ln.text, re.I) and not decimal_amounts(ln.text):
+            continue  # "Total Qty: 9"
         likely = any(re.search(rx, ln.text, re.I) for rx, _ in TOTAL_KEYS)
         for v in amounts_in(ln.text) if likely else decimal_amounts(ln.text):
             if 0 < v < 1e6:
