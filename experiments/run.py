@@ -91,7 +91,7 @@ def run_receipts(cfg: dict, run_dir: Path) -> dict:
             write_errors(run_dir, errors, f"{cfg['name']} / {var['name']}")
             from .analyse_errors import main as breakdown
             breakdown(str(run_dir))
-            with open(run_dir / "per_receipt.jsonl", "w") as f:
+            with open(run_dir / "per_receipt.jsonl", "w", encoding="utf-8") as f:
                 for r in rows:
                     f.write(json.dumps(r) + "\n")
     return out
@@ -116,7 +116,7 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     a = ap.parse_args()
     cfg_path = Path(a.config)
-    cfg = yaml.safe_load(cfg_path.read_text())
+    cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     run_id = f"{cfg['name']}-{datetime.now().strftime('%Y%m%d')}"
     n = 2
     while (RESULTS / run_id).exists():  # never overwrite an earlier run from the same day
@@ -126,13 +126,13 @@ def main() -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(cfg_path, run_dir / "config.yaml")
     env = env_info()
-    (run_dir / "env.json").write_text(json.dumps(env, indent=2) + "\n")
+    (run_dir / "env.json").write_text(json.dumps(env, indent=2) + "\n", encoding="utf-8")
     print(f"run {run_id} (commit {env['git_commit']}{' dirty' if env['git_dirty'] else ''})")
     t = time.time()
     metrics = TASKS[cfg["task"]](cfg, run_dir)
     metrics["run_id"] = run_id
     metrics["seconds"] = round(time.time() - t, 1)
-    (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {run_dir.relative_to(ROOT)}")
 
 

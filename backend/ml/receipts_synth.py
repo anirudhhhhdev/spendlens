@@ -259,7 +259,7 @@ def main() -> None:
         lines, truth = make_receipt(rng, shop)
         name = f"receipt_{truth.merchant.lower().replace(' ', '_').replace(chr(39), '')}.jpg"
         render(lines, rng).save(out / name, "JPEG", quality=88)
-        (out / name.replace(".jpg", ".json")).write_text(json.dumps(asdict(truth), indent=2))
+        (out / name.replace(".jpg", ".json")).write_text(json.dumps(asdict(truth), indent=2), encoding="utf-8")
         print("wrote", out / name, truth.total, truth.date)
 
 

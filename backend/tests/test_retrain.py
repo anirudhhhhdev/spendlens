@@ -42,7 +42,7 @@ ROWS = [_c("a", "Zorba Yoga Studio", "Health"), _c("b", "Zorba Yoga Studio", "He
 def test_ships_a_new_version_when_not_worse(model_copy, tmp_path, monkeypatch):
     monkeypatch.setattr(rt, "compare", lambda *a: {"before": {"macro_f1": 0.7}, "after": {"macro_f1": 0.7}})
     r = rt.retrain(ROWS, model_path=model_copy, results=tmp_path / "res")
-    card = json.loads((tmp_path / "category_model.card.json").read_text())
+    card = json.loads((tmp_path / "category_model.card.json").read_text(encoding="utf-8"))
     assert r["shipped"] and card["version"] == r["new_version"] != r["previous_version"]
     assert list((tmp_path / "res").glob("*/metrics.json"))
 
@@ -55,5 +55,5 @@ def test_refuses_a_worse_model(model_copy, tmp_path, monkeypatch):
 
 
 def test_real_comparison_runs():
-    r = rt.compare(rt.aggregate(ROWS), json.loads(CARD.read_text()))
+    r = rt.compare(rt.aggregate(ROWS), json.loads(CARD.read_text(encoding="utf-8")))
     assert r["held_out_rows"] > 2000 and 0.5 < r["before"]["macro_f1"] <= 1 and r["corrections_compared"] == 1

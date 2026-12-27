@@ -34,7 +34,7 @@ def _ensure_compatible_model() -> None:
         return
     from ml.evaluate_classifier import save_production_model
     card_path = _tmp / "model.card.json"
-    card = json.loads(card_path.read_text()) if card_path.exists() else {}
+    card = json.loads(card_path.read_text(encoding="utf-8")) if card_path.exists() else {}
     save_production_model(card.get("run_config") or {"seed": 7}, card.get("evaluation") or {}, card.get("kind", "logreg"),
                           (card.get("calibration") or {}).get("temperature", 1.0),
                           (card.get("abstention") or {}).get("threshold", 0.5), path=path)

@@ -59,7 +59,7 @@ def load_annotated(name: str, include_unverified: bool = False):
     if not d.exists():
         raise FileNotFoundError(f"No annotation set at {d}. Create one with `python -m experiments.annotations draft`.")
     for f in sorted(d.glob("*.json")):
-        a = json.loads(f.read_text())
+        a = json.loads(f.read_text(encoding="utf-8"))
         if not a.get("verified") and not include_unverified:
             continue
         flds = a.get("fields") or {}
@@ -77,7 +77,7 @@ def set_info(name: str) -> dict:
     synth, verified = 0, 0
     for f in files:
         h.update(f.read_bytes())
-        a = json.loads(f.read_text())
+        a = json.loads(f.read_text(encoding="utf-8"))
         synth += bool(a.get("synthetic_image"))
         verified += bool(a.get("verified"))
     return {"name": f"annotated:{name}", "title": f"Manually annotated set '{name}' (data/annotations/{name})",
@@ -120,7 +120,7 @@ def draft(images: Path, name: str) -> None:
              "annotator": "DRAFT pre-filled by OCR - correct every field and every line against the photo",
              "annotated_on": date.today().isoformat(), "verified": False}
         a["draft_fingerprint"] = _fingerprint(a)
-        dest.write_text(json.dumps(a, indent=2, ensure_ascii=False) + "\n")
+        dest.write_text(json.dumps(a, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"draft {dest.relative_to(ROOT)}")
 
 
@@ -131,7 +131,7 @@ def check(name: str) -> int:
     for f in sorted(set_dir(name).glob("*.json")):
         n += 1
         try:
-            a = json.loads(f.read_text())
+            a = json.loads(f.read_text(encoding="utf-8"))
         except ValueError as e:
             problems.append(f"{f.name}: not valid JSON ({e})"); continue
         verified += bool(a.get("verified"))

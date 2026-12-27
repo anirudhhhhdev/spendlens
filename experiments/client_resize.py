@@ -42,7 +42,7 @@ def main() -> None:
                                  "mean_upload_kb": round(sum(len(r["image"]) for r in recs) / len(recs) / 1024)}
     d = ROOT / "experiments" / "results" / "client_resize-sroie_train"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "metrics.json").write_text(json.dumps(res, indent=2) + "\n")
+    (d / "metrics.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(res))
 
 

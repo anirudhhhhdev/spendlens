@@ -29,7 +29,7 @@ PUBLIC = ROOT / "frontend" / "public"
 
 
 def icons(browser) -> None:
-    svg = (PUBLIC / "favicon.svg").read_text()
+    svg = (PUBLIC / "favicon.svg").read_text(encoding="utf-8")
     for name, size, pad in (("icon-192", 192, 0), ("icon-512", 512, 0), ("icon-maskable-512", 512, 0.14)):
         page = browser.new_page(viewport={"width": size, "height": size})
         bg = "#1f4d3a" if pad else "transparent"

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # Full path to tesseract.exe on Windows if it is not on PATH,
     # e.g. C:\Program Files\Tesseract-OCR\tesseract.exe
     tesseract_cmd: str = ""
+    ocr_timeout_s: float = 30             # per Tesseract run
     max_upload_mb: int = 8
     # rebuild the category model in the background when the saved one can't be loaded
     auto_rebuild_model: bool = True

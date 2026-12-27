@@ -41,7 +41,7 @@ def main() -> None:
                                  "mean_reads": round(sum(reads) / len(reads), 2)}
     d = ROOT / "experiments" / "results" / "scan_speed-one-core"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "metrics.json").write_text(json.dumps(out, indent=2) + "\n")
+    (d / "metrics.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(out["variants"]))
 
 

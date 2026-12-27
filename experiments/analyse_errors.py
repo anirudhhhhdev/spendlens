@@ -57,14 +57,14 @@ def cause(e: dict) -> str:
 
 def main(run_dir: str) -> None:
     d = Path(run_dir)
-    errors = [json.loads(line) for line in open(d / "errors.jsonl")]
+    errors = [json.loads(line) for line in open(d / "errors.jsonl", encoding="utf-8")]
     by = {}
     for e in errors:
         by.setdefault(e["field"], Counter())[cause(e)] += 1
     confident = Counter(e["field"] for e in errors if (e.get("confidence") or 0) >= 0.6)
     out = {"n_errors": len(errors), "by_field_and_cause": {k: dict(v.most_common()) for k, v in by.items()},
            "confidently_wrong_(conf>=0.6)": dict(confident)}
-    (d / "errors_breakdown.json").write_text(json.dumps(out, indent=2) + "\n")
+    (d / "errors_breakdown.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=2))
 
 

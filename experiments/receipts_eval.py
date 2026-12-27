@@ -123,7 +123,7 @@ def cached_ocr(dataset: str, rec: dict, ocr_cfg: dict, tag: str = ""):
     d = None
     if path.exists():
         try:
-            d = json.loads(path.read_text())
+            d = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:  # half-written by an interrupted run: recompute
             d = None
     if d is None:
@@ -141,7 +141,7 @@ def cached_ocr(dataset: str, rec: dict, ocr_cfg: dict, tag: str = ""):
                  "seconds": round(time.perf_counter() - t, 2), "timing_ms": None, "quality": None,
                  "error": str(e)[:200]}
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(d))
+        path.write_text(json.dumps(d), encoding="utf-8")
     # one stand-in word per line carries the text height, which the merchant rule uses (parser 1.4)
     d["lines_obj"] = [OcrLine(l["text"], l["conf"], [OcrWord(l["text"], l["conf"], 0, 0, 0, l["h"])] if l.get("h") else [])
                       for l in d["lines"]]
@@ -396,7 +396,7 @@ def ids_hash(records: list[dict]) -> str:
 def write_errors(run_dir: Path, errors: list[dict], title: str, limit: int = 40) -> None:
     """Worst first: confidently wrong beats unsure-and-wrong (those are the ones the UI won't flag)."""
     errors = sorted(errors, key=lambda e: -(e.get("confidence") or 0))
-    with open(run_dir / "errors.jsonl", "w") as f:
+    with open(run_dir / "errors.jsonl", "w", encoding="utf-8") as f:
         for e in errors:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
     by_field = Counter(e["field"] for e in errors)
@@ -408,4 +408,4 @@ def write_errors(run_dir: Path, errors: list[dict], title: str, limit: int = 40)
     for e in errors[:limit]:
         lines.append(f"| {e['id']} | {e['field']} | {esc(e['expected'])} | {esc(e['got'])} | "
                      f"{e['confidence']:.2f} | {esc(e.get('source'))} | {esc(e['ocr_snippet'])[:140]} |")
-    (run_dir / "errors.md").write_text("\n".join(lines) + "\n")
+    (run_dir / "errors.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

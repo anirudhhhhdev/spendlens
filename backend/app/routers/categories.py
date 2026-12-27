@@ -52,7 +52,7 @@ async def model_info():
             "review_threshold": REVIEW_THRESHOLD, "method": "OpenCV preprocessing + Tesseract 5 + rule-based extraction",
         },
         "anomaly_rule": anomaly.RULE.__dict__,
-        "evaluations": json.loads(EVALUATIONS.read_text()),
+        "evaluations": json.loads(EVALUATIONS.read_text(encoding="utf-8")),
         "notes": [
             "The category model is trained and evaluated on SYNTHETIC data only.",
             "Receipt extraction is evaluated on real Malaysian (SROIE) and Indonesian (CORD) receipts and on "

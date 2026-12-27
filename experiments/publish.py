@@ -24,7 +24,7 @@ RUNS = {
 def build() -> dict:
     out = {}
     for key, (run, variant, note) in RUNS.items():
-        m = json.loads((ROOT / "experiments" / "results" / run / "metrics.json").read_text())
+        m = json.loads((ROOT / "experiments" / "results" / run / "metrics.json").read_text(encoding="utf-8"))
         v, ds = m["variants"][variant], m["dataset"]
         out[key] = {
             "run_id": m["run_id"], "dataset": ds.get("title") or ds.get("name"), "synthetic": ds.get("synthetic"),
@@ -36,5 +36,5 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
-    OUT.write_text(json.dumps(build(), indent=2) + "\n")
-    print(OUT.read_text())
+    OUT.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
+    print(OUT.read_text(encoding="utf-8"))

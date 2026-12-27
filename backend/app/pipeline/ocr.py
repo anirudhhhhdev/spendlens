@@ -37,7 +37,7 @@ DEFAULT_OEM = 1
 SECOND_READ_BELOW = 75.0
 # Per Tesseract call; a pathological image must not hang a worker. Raise it on slow shared
 # CPUs (Render's free instance needs more than 30 s for a full-size photo).
-OCR_TIMEOUT_S = float(os.getenv("OCR_TIMEOUT_S", "30"))
+OCR_TIMEOUT_S = get_settings().ocr_timeout_s
 # Tesseract uses OpenMP and starts one busy-waiting thread per core. run_ocr() already runs two tesseract
 # processes in parallel, so on small machines (2-CPU CI runners, shared cloud instances) the threads starve
 # each other and calls hit the timeout. One thread per process is also faster for page-sized images.

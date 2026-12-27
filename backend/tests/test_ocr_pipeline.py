@@ -54,3 +54,12 @@ def test_parse_accuracy_on_generated_receipts():
         hits["total"] += out["total"]["value"] is not None and abs(out["total"]["value"] - truth.total) < 0.01
     # tolerance: allow one miss per field out of six
     assert all(v >= 5 for v in hits.values()), hits
+
+
+def test_ocr_timeout_can_be_set_in_the_env_file(tmp_path):
+    """It used to be read with os.getenv, so OCR_TIMEOUT_S in backend/.env did nothing."""
+    from app.config import Settings
+    env = tmp_path / ".env"
+    env.write_text("OCR_TIMEOUT_S=120\n", encoding="utf-8")
+    assert Settings(_env_file=env).ocr_timeout_s == 120
+    assert Settings(_env_file=None).ocr_timeout_s == 30

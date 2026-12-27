@@ -78,7 +78,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps({"dataset": a.dataset, "n": len(recs), "seed": a.seed, "note":
         "tesseract_s: mean Tesseract time per receipt if the reads run one after the other, 4 receipts at a time on 4 CPUs",
-        "rules": table}, indent=2) + "\n")
+        "rules": table}, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

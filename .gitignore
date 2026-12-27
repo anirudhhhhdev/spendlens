@@ -12,6 +12,8 @@ test-results/
 # downloaded datasets are never committed (see data/README.md)
 data/raw/
 data/cache/
+# photos of real bills stay on your computer
+data/private/
 .vite/
 coverage/
 *.tsbuildinfo

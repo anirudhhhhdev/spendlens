@@ -167,7 +167,7 @@ def rescore(run_dir) -> dict:
     """Recompute quality_vs_errors for a finished run from per_image.jsonl (e.g. after changing the limits)."""
     import json
     from pathlib import Path
-    rows = [json.loads(line) for line in open(Path(run_dir) / "per_image.jsonl")]
+    rows = [json.loads(line) for line in open(Path(run_dir) / "per_image.jsonl", encoding="utf-8")]
     return {v: quality_correlations([r for r in rows if r["variant"] == v]) for v in dict.fromkeys(r["variant"] for r in rows)}
 
 
@@ -210,7 +210,7 @@ def run_quality(cfg: dict, run_dir, load_records) -> dict:
         out["variants"][var["name"]] = {"ocr_settings": var["ocr"], "curves": curves}
     out["quality_vs_errors"] = {v["name"]: quality_correlations([r for r in all_rows if r["variant"] == v["name"]])
                                 for v in cfg["variants"]}
-    with open(run_dir / "per_image.jsonl", "w") as f:
+    with open(run_dir / "per_image.jsonl", "w", encoding="utf-8") as f:
         for r in all_rows:
             f.write(json.dumps(r) + "\n")
     return out

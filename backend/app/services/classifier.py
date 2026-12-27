@@ -58,7 +58,7 @@ class CategoryModel:
                 raise RuntimeError(f"model was saved with scikit-learn {bundle.get('sklearn')}, "
                                    f"this environment has {sklearn.__version__}")
             names = bundle["model"].named_steps["tfidf"].get_feature_names_out()
-            card = json.loads(self.card_path.read_text()) if self.card_path.exists() else None
+            card = json.loads(self.card_path.read_text(encoding="utf-8")) if self.card_path.exists() else None
         except Exception as e:  # missing, corrupt, incompatible pickle
             self._degrade(str(e))
             if auto_rebuild:
@@ -81,7 +81,7 @@ class CategoryModel:
             with self._lock:
                 self.status = "rebuilding"
             from ml.evaluate_classifier import save_production_model
-            old = self.card or (json.loads(self.card_path.read_text()) if self.card_path.exists() else {})
+            old = self.card or (json.loads(self.card_path.read_text(encoding="utf-8")) if self.card_path.exists() else {})
             cfg = old.get("run_config") or {"seed": 7, "target_accuracy": 0.9}
             evaluation = dict(old.get("evaluation") or {"note": "Experiment not run in this environment."})
             kind = old.get("kind", "logreg")

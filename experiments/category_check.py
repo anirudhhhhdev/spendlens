@@ -67,8 +67,8 @@ def main() -> None:
     # "known" is judged by the lexicon as it was when this set was written, so before/after groups match
     known_file = DATA.with_name("lexicon_merchants_2026-12-26.txt")
     if not known_file.exists():
-        known_file.write_text("\n".join(sorted({merchant_key(m) for m in known_merchants()})) + "\n")
-    known = set(known_file.read_text().split("\n"))
+        known_file.write_text("\n".join(sorted({merchant_key(m) for m in known_merchants()})) + "\n", encoding="utf-8")
+    known = set(known_file.read_text(encoding="utf-8").split("\n"))
     metrics, scored = evaluate(model, rows, known)
     out = ROOT / "experiments" / "results" / f"category_handwritten-{a.label}"
     out.mkdir(parents=True, exist_ok=True)
@@ -77,7 +77,7 @@ def main() -> None:
             "removed before training" if a.without_overlap else "kept",
             "model_version": model.bundle["version"],
             "threshold": model.threshold, "kind": model.bundle["kind"]}
-    (out / "metrics.json").write_text(json.dumps(meta | metrics, indent=2) + "\n")
+    (out / "metrics.json").write_text(json.dumps(meta | metrics, indent=2) + "\n", encoding="utf-8")
     with open(out / "errors.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(scored[0]))
         w.writeheader()

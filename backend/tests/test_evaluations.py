@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_published_scores_match_the_saved_results(client, auth_headers):
     sys.path.insert(0, str(ROOT))
     from experiments.publish import OUT, build
-    assert json.loads(OUT.read_text()) == build(), "run: python -m experiments.publish"
+    assert json.loads(OUT.read_text(encoding="utf-8")) == build(), "run: python -m experiments.publish"
     assert OUT.is_relative_to(ROOT / "backend")  # the Docker image contains only backend/
     shown = client.get("/api/model", headers=auth_headers).json()["evaluations"]
     assert shown["receipts_real_sroie"]["run_id"] == "sroie_main_parser14-20261227"

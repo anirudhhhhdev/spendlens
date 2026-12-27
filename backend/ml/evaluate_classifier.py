@@ -170,7 +170,7 @@ def run(cfg: dict, run_dir: Path) -> dict:
     # --- confusion matrix + error analysis (test, selected model, calibrated) ---
     pred_te = [CATEGORIES[i] for i in p_te.argmax(1)]
     cm = confusion_matrix(te["y"], pred_te, labels=CATEGORIES)
-    with open(run_dir / "confusion_matrix.csv", "w", newline="") as f:
+    with open(run_dir / "confusion_matrix.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["true \\ predicted"] + CATEGORIES)
         for c, row in zip(CATEGORIES, cm):
@@ -179,7 +179,7 @@ def run(cfg: dict, run_dir: Path) -> dict:
     out["top_confusions"] = [{"true": t, "predicted": p, "count": n} for (t, p), n in pairs.most_common(8)]
     wrong = [i for i in range(len(pred_te)) if pred_te[i] != te["y"][i]]
     wrong.sort(key=lambda i: -conf_te[i])
-    with open(run_dir / "errors.jsonl", "w") as f:
+    with open(run_dir / "errors.jsonl", "w", encoding="utf-8") as f:
         for i in wrong:
             f.write(json.dumps({"text": te["X"][i], "true": te["y"][i], "predicted": pred_te[i],
                                 "confidence": round(float(conf_te[i]), 3), "kind": te["kind"][i],
@@ -193,7 +193,7 @@ def run(cfg: dict, run_dir: Path) -> dict:
         md.append(f"| {te['X'][i][:70].replace('|', '/')} | {te['y'][i]} | {pred_te[i]} | {conf_te[i]:.2f} | {te['kind'][i]} |")
     md += ["", "## Top confusions", "", "| true | predicted | count |", "|---|---|---|"]
     md += [f"| {c['true']} | {c['predicted']} | {c['count']} |" for c in out["top_confusions"]]
-    (run_dir / "errors.md").write_text("\n".join(md) + "\n")
+    (run_dir / "errors.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     for res in out["models"].values():  # keep metrics.json readable: tables live in the calibration block
         for s in ("val", "test"):
             res[s].pop("_reliability", None)
@@ -280,5 +280,5 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
     tmp.replace(model_path)  # atomic swap: a reader never sees a half-written file
     card["fit_seconds"] = round(time.perf_counter() - t, 2)
     card["artifact_bytes"] = model_path.stat().st_size
-    card_path.write_text(json.dumps(card, indent=2) + "\n")
+    card_path.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
     return {"path": model_path.name, "version": version, "bytes": model_path.stat().st_size}

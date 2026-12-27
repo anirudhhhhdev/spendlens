@@ -54,7 +54,7 @@ def main() -> None:
            "scan_total_s": {"min": totals[0], "median": totals[len(totals) // 2], "max": totals[-1]}}
     d = ROOT / "experiments" / "results" / f"live_latency-{a.label}"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "metrics.json").write_text(json.dumps(out, indent=2) + "\n")
+    (d / "metrics.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(out["first_request_s"], out["scan_total_s"])
 
 

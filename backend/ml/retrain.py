@@ -85,7 +85,7 @@ def compare(agreed: list[dict], card: dict) -> dict:
 
 def retrain(rows: list[dict], dry_run: bool = False, model_path: Path | None = None, results: Path = RESULTS) -> dict:
     card_path = CARD if model_path is None else Path(str(model_path).replace(".joblib", ".card.json"))
-    card = json.loads(card_path.read_text())
+    card = json.loads(card_path.read_text(encoding="utf-8"))
     agreed = aggregate(rows)
     report = {"at": datetime.now(UTC).isoformat(timespec="seconds"), "correction_rows": len(rows),
               "distinct_users": len({str(r["user_id"]) for r in rows}), "min_users": MIN_USERS,
@@ -108,7 +108,7 @@ def retrain(rows: list[dict], dry_run: bool = False, model_path: Path | None = N
         report |= {"shipped": True, "new_version": saved["version"]}
     out = results / f"category_retrain-{datetime.now(UTC):%Y%m%d-%H%M%S}"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
@@ -120,7 +120,7 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     if a.file:
-        rows = json.loads(a.file.read_text())
+        rows = json.loads(a.file.read_text(encoding="utf-8"))
     else:
         import pymongo
         from app.config import get_settings

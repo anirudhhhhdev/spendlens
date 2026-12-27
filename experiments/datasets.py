@@ -106,7 +106,7 @@ def write_manifest() -> None:
     for name, src in SOURCES.items():
         p = path_for(name)
         out[name] = dict(src) | {"bytes": p.stat().st_size if p.exists() else None}
-    MANIFEST.write_text(json.dumps(out, indent=2) + "\n")
+    MANIFEST.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
 
 def require(name: str) -> Path:
