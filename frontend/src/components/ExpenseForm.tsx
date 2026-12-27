@@ -1,38 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
-import { CATEGORIES, PAYMENT_MODES, UNCATEGORISED, type Category, type LineItem, type Suggestion } from "../lib/types";
-import { pct, todayISO } from "../lib/format";
+import { CATEGORIES, PAYMENT_MODES, UNCATEGORISED, type Category, type Suggestion } from "../lib/types";
+import { guessOf, preselect, type Draft, type SubmitBody } from "../lib/draft";
+import { inr, pct, todayISO } from "../lib/format";
 import { ItemsEditor } from "./ItemsEditor";
 import { SuggestionNote } from "./SuggestionNote";
 
-/** What the form should pre-select for a suggestion: nothing is guessed when the model abstains. */
-// eslint-disable-next-line react-refresh/only-export-components
-export function preselect(s: Suggestion | null | undefined): Category | "" {
-  if (!s) return "";
-  if (s.abstained || s.status === "low_confidence" || s.status === "unavailable") return UNCATEGORISED;
-  return s.category;
-}
-
-export type Draft = {
-  merchant: string;
-  amount: string;
-  date: string;
-  category: Category | "";
-  tax: string;
-  payment_mode: string;
-  notes: string;
-  items: LineItem[];
-};
-
-export const emptyDraft = (): Draft => ({
-  merchant: "", amount: "", date: todayISO(), category: "", tax: "0", payment_mode: "UPI", notes: "", items: [],
-});
-
-export type SubmitBody = {
-  merchant: string; amount: number; date: string; category: Category; tax: number;
-  payment_mode: string; notes: string; items: LineItem[]; suggested_category: Category | null;
-};
+export type FormHandle = { fill: (patch: Partial<Draft>) => void };
 
 type Props = {
   initial: Draft;
@@ -44,6 +19,9 @@ type Props = {
   onCancel?: () => void;
   extra?: ReactNode;
   idPrefix?: string;
+  /** Other amounts found on the bill, for a one-tap correction of the total. */
+  otherTotals?: number[];
+  ref?: Ref<FormHandle>;
 };
 
 const LOW = 0.6;
@@ -54,7 +32,7 @@ function FlagNote({ c }: { c?: number }) {
   return <span className="conf">read {pct(c)}</span>;
 }
 
-export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion, autoSuggest, submitLabel, onSubmit, onCancel, extra, idPrefix = "f" }: Props) {
+export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion, autoSuggest, submitLabel, onSubmit, onCancel, extra, idPrefix = "f", otherTotals = [], ref }: Props) {
   const [d, setD] = useState<Draft>(initial);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(initialSuggestion ?? null);
   const [touchedCategory, setTouchedCategory] = useState(Boolean(initial.category) && !initialSuggestion);
@@ -63,6 +41,8 @@ export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion
   const timer = useRef<number | undefined>(undefined);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
+
+  useImperativeHandle(ref, () => ({ fill: (patch) => setD((p) => ({ ...p, ...patch })) }), []);
 
   // live suggestion while typing a merchant (manual entry)
   useEffect(() => {
@@ -98,9 +78,7 @@ export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion
         merchant: d.merchant.trim(), amount, date: d.date, category, tax: Number(d.tax) || 0,
         payment_mode: d.payment_mode, notes: d.notes.trim(),
         items: d.items.filter((i) => i.name.trim()).map((i) => ({ name: i.name.trim(), qty: Number(i.qty) || 0, price: Number(i.price) || 0 })),
-        // the model's best guess (even when it abstained) - a different choice is learned as a correction
-        suggested_category: suggestion && suggestion.status !== "unavailable" && suggestion.category !== UNCATEGORISED
-          ? suggestion.category : null,
+        suggested_category: guessOf(suggestion),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save");
@@ -109,6 +87,7 @@ export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion
     }
   }
 
+  const others = otherTotals.filter((v) => Math.abs(v - Number(d.amount)) >= 0.005);
   const id = (s: string) => `${idPrefix}-${s}`;
 
   return (
@@ -119,18 +98,26 @@ export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion
           <input id={id("merchant")} className="input" value={d.merchant} maxLength={80} autoComplete="off"
             placeholder="e.g. DMart, Swiggy, Indian Oil" onChange={(e) => set("merchant", e.target.value)} />
         </label>
-        <label className={`field${flag("amount")}`} htmlFor={id("amount")}>
-          <span>Total (₹) <FlagNote c={confidence?.amount} /></span>
+        <div className={`field${flag("amount")}`}>
+          <label htmlFor={id("amount")}>Total (₹) <FlagNote c={confidence?.amount} /></label>
           <input id={id("amount")} className="input num" type="number" inputMode="decimal" min={0} step="0.01"
             value={d.amount} onChange={(e) => set("amount", e.target.value)} placeholder="0.00" />
-        </label>
+          {others.length > 0 && (
+            <div className="suggest-line" data-testid="other-totals">
+              <span>Also on the bill:</span>
+              {others.map((v) => (
+                <button type="button" key={v} className="chip num" onClick={() => set("amount", v.toFixed(2))}>{inr(v)}</button>
+              ))}
+            </div>
+          )}
+        </div>
         <label className={`field${flag("date")}`} htmlFor={id("date")}>
           <span>Date <FlagNote c={confidence?.date} /></span>
           <input id={id("date")} className="input" type="date" value={d.date} max={todayISO()}
             onChange={(e) => set("date", e.target.value)} />
         </label>
         <div className={`field wide${d.category === UNCATEGORISED ? " flag" : ""}`}>
-          <label htmlFor={id("category")} style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-2)" }}>Category</label>
+          <label htmlFor={id("category")}>Category</label>
           <select id={id("category")} className="select" value={d.category}
             onChange={(e) => { setTouchedCategory(true); set("category", e.target.value as Category); }}>
             {!d.category && <option value="">Choose…</option>}

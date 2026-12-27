@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SuggestionNote } from "./SuggestionNote";
-import { preselect } from "./ExpenseForm";
+import { preselect } from "../lib/draft";
 import type { Suggestion } from "../lib/types";
 
 const base: Suggestion = {
@@ -31,8 +31,8 @@ describe("SuggestionNote", () => {
     const note = screen.getByTestId("suggestion");
     expect(note).toHaveAttribute("data-status", "low_confidence");
     expect(note).toHaveTextContent("Not sure");
-    expect(note).toHaveTextContent("best guess Shopping at 28%, below the 35% bar");
-    // below 8% is not offered
+    expect(screen.getByRole("button", { name: "Shopping 28%" })).toBeInTheDocument();
+    // only the two best guesses
     expect(screen.queryByRole("button", { name: /Health/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Other 22%" }));
     expect(onPick).toHaveBeenCalledWith("Other");

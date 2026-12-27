@@ -16,7 +16,7 @@ trap cleanup EXIT INT TERM
 
 cd "$ROOT/backend"
 "$PY" -m scripts.seed
-"$PY" -m uvicorn app.main:app --host 127.0.0.1 --port 8002 >"$LOGDIR/backend.log" 2>&1 &
+REGISTER_PER_IP_PER_HOUR=1000 "$PY" -m uvicorn app.main:app --host 127.0.0.1 --port 8002 >"$LOGDIR/backend.log" 2>&1 &
 PIDS+=($!)
 
 cd "$ROOT/frontend"

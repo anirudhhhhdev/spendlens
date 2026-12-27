@@ -66,7 +66,7 @@ export default function Models() {
               </div>
               <ol className="pipeline-steps">
                 <li><b>Clean up the photo</b> — find the paper and flatten it, remove noise, straighten the text, sharpen contrast (OpenCV).</li>
-                <li><b>Read the text</b> — Tesseract {info.receipt_pipeline.ocr.version ?? ""} reads two versions of the image and keeps the one it is surer about.
+                <li><b>Read the text</b> — Tesseract {info.receipt_pipeline.ocr.version ?? ""} reads the greyscale image. If it is unsure, it also reads a black-and-white version and keeps the better one.
                   {info.receipt_pipeline.ocr.available
                     ? <span className="status ok"> <CheckCircle2 aria-hidden />available</span>
                     : <span className="status over"> <AlertTriangle aria-hidden />not installed on this server</span>}</li>

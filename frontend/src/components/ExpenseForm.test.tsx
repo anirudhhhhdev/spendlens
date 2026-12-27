@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ExpenseForm, emptyDraft } from "./ExpenseForm";
+import { ExpenseForm } from "./ExpenseForm";
+import { emptyDraft } from "../lib/draft";
 import type { Suggestion } from "../lib/types";
 
 describe("ExpenseForm", () => {
@@ -23,8 +24,8 @@ describe("ExpenseForm", () => {
     const merchant = screen.getByLabelText(/Merchant/).closest("label")!;
     expect(merchant).toHaveClass("flag");
     expect(merchant).toHaveTextContent("Check this");
-    expect(screen.getByLabelText(/Total/).closest("label")).not.toHaveClass("flag");
-    expect(screen.getByLabelText(/Total/).closest("label")).toHaveTextContent("read 95%");
+    expect(screen.getByLabelText(/Total/).closest(".field")).not.toHaveClass("flag");
+    expect(screen.getByLabelText(/Total/).closest(".field")).toHaveTextContent("read 95%");
   });
 
   it("saves an abstained suggestion as Uncategorised and reports the best guess", async () => {
@@ -46,5 +47,13 @@ describe("ExpenseForm", () => {
       submitLabel="Save" onSubmit={onSubmit} idPrefix="t" />);
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("amount: Input should be greater than 0");
+  });
+
+  it("offers the other amounts on the bill as one-tap corrections", async () => {
+    render(<ExpenseForm initial={{ ...emptyDraft(), merchant: "X", amount: "250.00" }} otherTotals={[250, 262.5, 500]}
+      submitLabel="Save" onSubmit={vi.fn()} idPrefix="t" />);
+    expect(screen.getByTestId("other-totals")).not.toHaveTextContent("₹250.00");
+    await userEvent.click(screen.getByRole("button", { name: "₹262.50" }));
+    expect(screen.getByLabelText(/Total/)).toHaveValue(262.5);
   });
 });

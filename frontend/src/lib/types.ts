@@ -21,7 +21,7 @@ export type Expense = {
   payment_mode: string;
   items: LineItem[];
   notes: string;
-  source: "scan" | "manual";
+  source: "scan" | "manual" | "quick" | "sms" | "csv";
   receipt_id: string | null;
   suggested_category: string | null;
   anomaly: Anomaly | null;
@@ -61,12 +61,13 @@ export type ImageQuality = { width: number; height: number; sharpness: number; c
 export type OcrCorrection = { line: number; from: string; to: string; kind: "number" | "keyword" | "spacing" };
 
 export type ScanResult = {
-  receipt_id: string;
+  receipt_id: string | null;  // null: photo storage is full, the expense can still be saved
+  source_type?: "photo" | "pdf";
   ocr_available: boolean;
   fields: {
     merchant: FieldVal<string>;
     date: FieldVal<string | null>;
-    total: FieldVal<number | null>;
+    total: FieldVal<number | null> & { candidates?: { value: number; line: number | null }[] };
     tax: FieldVal<number>;
     payment_mode: FieldVal<string>;
   };
@@ -96,6 +97,7 @@ export type Overview = {
   previous_daily: { day: number; amount: number; cumulative: number }[];
   top_merchants: { merchant: string; category: Category; total: number; count: number }[];
   anomalies: Expense[];
+  anomalies_ready: boolean;
   budgets: BudgetRow[];
 };
 
@@ -136,3 +138,18 @@ export type ModelInfo = {
     receipts_synthetic_test: ReceiptEval };
   notes: string[];
 };
+
+/** GET /api/receipts/usage */
+export type PhotoUsage = { bytes: number; photos: number; quota_bytes: number };
+
+/** One row from /api/import/sms or /api/import/csv, not saved yet. */
+export type ImportRow = {
+  merchant: string; amount: number; date: string; date_found?: boolean; description?: string; payment_mode?: string;
+  category: Suggestion; duplicate: { id: string; merchant: string; date: string } | null;
+};
+export type CsvField = "date" | "description" | "debit" | "credit" | "amount" | "type";
+export type CsvPreview = {
+  columns: string[]; mapping: Record<CsvField, number | null>; sample: string[][]; rows: ImportRow[];
+  skipped: { credits: number; unreadable: number }; truncated: boolean;
+};
+export type RecentMerchant = { merchant: string; category: Category; payment_mode: string; last_amount: number; count: number };

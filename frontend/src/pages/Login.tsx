@@ -1,28 +1,27 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { Logo } from "../components/Logo";
 
 export default function Login() {
-  const { login, register } = useAuth();
+  const { login, register, demo } = useAuth();
   const nav = useNavigate();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const from = useLocation().state as { mode?: "register"; next?: string } | null;
+  const [mode, setMode] = useState<"login" | "register">(from?.mode ?? "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function run(next: string, action: () => Promise<void>) {
     setError(null);
     setBusy(true);
     try {
-      // App swaps to the signed-in routes as soon as the user is set; /login then redirects to `next`
-      nav("/login", { replace: true, state: { next: mode === "register" ? "/scan" : "/" } });
-      if (mode === "login") await login(email, password);
-      else await register(name, email, password);
+      // as soon as the user is set, /login redirects to `next`
+      nav("/login", { replace: true, state: { next } });
+      await action();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -30,13 +29,19 @@ export default function Login() {
     }
   }
 
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (mode === "login") void run(from?.next ?? "/app", () => login(email, password));
+    else void run("/app/scan", () => register(name, email, password));
+  }
+
   return (
     <div className="auth">
       <aside className="auth-side">
-        <div className="wordmark">
+        <Link to="/" className="wordmark" aria-label="SpendLens home">
           <Logo light />
           <span className="wordmark-text">SpendLens</span>
-        </div>
+        </Link>
         <blockquote>Photograph the bill. Check two numbers. Know where the month went.</blockquote>
         <div className="auth-sample" aria-hidden>
           <div className="line"><span>DMart · Groceries</span><span>₹1,284.00</span></div>
@@ -77,11 +82,13 @@ export default function Login() {
               {mode === "login" ? "New here? Create an account" : "Have an account? Sign in"}
             </button>
             {mode === "login" && (
-              <button className="linklike" type="button" onClick={() => { setEmail("demo@spendlens.app"); setPassword("demo1234"); }}>
-                Use demo account
+              <button className="linklike" type="button" disabled={busy} onClick={() => void run("/app", demo)}>
+                Try the demo
               </button>
             )}
           </div>
+          {mode === "login" && <p className="small muted" style={{ marginTop: 16 }}>There is no password reset by email yet, so keep your password somewhere safe.</p>}
+          {mode === "register" && <p className="small muted" style={{ marginTop: 16 }}>What we store: <Link to="/privacy">privacy</Link>.</p>}
         </div>
       </main>
     </div>

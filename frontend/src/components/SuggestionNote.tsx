@@ -16,7 +16,9 @@ export function SuggestionNote({ suggestion: s, chosen, onPick }: Props) {
   const status = s.status ?? (s.source === "your correction" ? "override" : "confident");
   const corrected = status !== "unavailable" && chosen && chosen !== "Uncategorised" && chosen !== s.category;
   const why = (s.explanation ?? []).map((e) => e.token).filter(Boolean).slice(0, 4);
-  const alts = s.alternatives.filter((a) => a.p >= 0.08 && a.category !== chosen);
+  // unsure: always offer the two best guesses (B2); sure: only alternatives with a real chance
+  const alts = (status === "low_confidence" ? s.alternatives.slice(0, 2) : s.alternatives.filter((a) => a.p >= 0.08))
+    .filter((a) => a.category !== chosen);
 
   if (status === "override") {
     return (
@@ -40,8 +42,7 @@ export function SuggestionNote({ suggestion: s, chosen, onPick }: Props) {
         <>
           <AlertTriangle size={12} aria-hidden />
           <span>
-            <b>Not sure</b> — best guess {s.category} at {pct(s.confidence)}, below the {pct(s.threshold ?? 0.5)} bar.
-            Pick a category or leave it Uncategorised.
+            <b>Not sure.</b> {chosen === "Uncategorised" ? "Is it one of these? You can also leave it Uncategorised." : "Check the category."}
           </span>
         </>
       ) : (
@@ -55,7 +56,7 @@ export function SuggestionNote({ suggestion: s, chosen, onPick }: Props) {
       )}
       {corrected && <span>· you changed it — we'll remember this merchant</span>}
       {!corrected && alts.map((a) => (
-        <button type="button" key={a.category} className="chip" onClick={() => onPick(a.category)}>
+        <button type="button" key={a.category} className={status === "low_confidence" ? "chip chip-lg" : "chip"} onClick={() => onPick(a.category)}>
           {a.category} {pct(a.p)}
         </button>
       ))}
