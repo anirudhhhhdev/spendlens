@@ -75,13 +75,13 @@ export default function Models() {
                 <li><b>Score each field</b> — OCR confidence × how strong the rule was × whether the checks passed. Below {Math.round(info.receipt_pipeline.review_threshold * 100)}% a field is marked for you to check. These scores rank evidence; they are not probabilities.</li>
               </ol>
               <h3 style={{ margin: "20px 0 8px" }}>Measured accuracy (exact match)</h3>
-              <div className="table-scroll">
+              <div className="table-scroll" role="region" aria-label="Measured accuracy table" tabIndex={0}>
                 <table className="ledger" data-testid="receipt-evals">
                   <thead><tr><th>Test set</th><th className="amt">Receipts</th><th className="amt">Merchant</th><th className="amt">Date</th><th className="amt">Total</th><th className="amt">CER</th><th>Notes</th></tr></thead>
                   <tbody>
-                    <EvalRow label="SROIE test" e={info.evaluations.receipts_real_sroie} note="Real Malaysian receipts, scored blind before the total-line fix; merchants aren't in our Indian list." />
+                    <EvalRow label="SROIE test" e={info.evaluations.receipts_real_sroie} note="Real Malaysian receipts, scored once with these rules. One older rule for totals came from an earlier run on them." />
                     {info.evaluations.receipts_real_sroie_dev !== undefined && (
-                      <EvalRow label="SROIE dev" e={info.evaluations.receipts_real_sroie_dev ?? null} note="Different SROIE receipts used to check the fix." />
+                      <EvalRow label="SROIE dev" e={info.evaluations.receipts_real_sroie_dev ?? null} note="Other SROIE receipts, used to write the rules." />
                     )}
                     <EvalRow label="CORD" e={info.evaluations.receipts_real_cord} note="Real Indonesian receipts; totals use '.' for thousands." />
                     <EvalRow label="Generated Indian bills" e={info.evaluations.receipts_synthetic_test} note="Our own generator — easier than real photos." />

@@ -41,7 +41,7 @@ run on the live database.
 | A14 | done | CI: ruff, oxlint without warnings (6 → 0), tests, build, audit, Docker start | CI |
 | A15 | owner | Steps for a least-privilege database user in [DEPLOYMENT.md](DEPLOYMENT.md) | not checked: needs Atlas |
 | A16 | done | All links point to `anirudhhhhdev/spendlens`; steps to check Vercel and Render | link check |
-| A17 | partly | GIF, screenshots, link preview, installable app, short README. **No real bill photo** | screenshots at 1280 and 375 px |
+| A17 | partly | GIF, screenshots, link preview, installable app, short README. **No real bill photo** | axe-core on every page at 1280 and 375 px: 3 kinds of problem → 0 |
 | A18 | done | [HOW_IT_WORKS.md](HOW_IT_WORKS.md) with 36 questions | read against the code |
 | B1 | partly | Shop names 23.5% → 45.5% exact, tap a word to fill, other totals. **No real Indian test set**: [REAL_RECEIPTS.md](REAL_RECEIPTS.md) | `sroie_main_parser14-20261227` |
 | B2 | done | Suggestions for 34.3% → 70.3% of the synthetic test, 89.9% → 93.9% of them right; two best guesses when unsure | `category_b2-20261226` |

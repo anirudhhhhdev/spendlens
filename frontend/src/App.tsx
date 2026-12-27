@@ -39,7 +39,7 @@ function Shell({ children }: { children: ReactNode }) {
             <NavLink to="/app/models"><FlaskConical aria-hidden />Models</NavLink>
           </nav>
           <div className="topbar-user">
-            <Link className="btn btn-ghost btn-sm" to="/app/settings" aria-label="Settings" title="Settings">
+            <Link className="btn btn-ghost btn-sm" to="/app/settings" aria-label={`Settings, ${user?.name ?? ""}`} title="Settings">
               <Gear aria-hidden /> <span className="who">{user?.name}</span>
             </Link>
             <button className="btn btn-ghost btn-sm" onClick={logout} title="Sign out" aria-label="Sign out">

@@ -5,7 +5,8 @@ Every number here comes from a run saved in `experiments/results/<name>/`. [`exp
 ## Current results (parser 1.4, category model of 2026-12-26)
 
 Real and synthetic results are kept apart on purpose. The rules were tuned on the SROIE *train* receipts,
-frozen, and then scored **once** on the 200 test receipts.
+frozen, and then scored **once** on the 200 test receipts. One older rule for totals (parser 1.2) was
+added after looking at mistakes on those test receipts, so the total there is slightly flattered.
 
 ### Reading receipts, before → after (exact match)
 
