@@ -2,7 +2,7 @@ import csv
 import io
 import math
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -11,7 +11,7 @@ from .. import ratelimit
 from ..categories import CATEGORIES
 from ..db import get_bucket, get_db
 from ..money import WITH_PAISE, items_to_api, items_to_db, paise_of, to_paise, to_rupees
-from ..schemas import ExpenseIn, ExpensePatch
+from ..schemas import BulkIn, ExpenseIn, ExpensePatch
 from ..security import current_user
 from ..services import anomaly, classifier
 from ..utils import current_month, merchant_key, month_bounds, oid, to_utc_midnight
@@ -86,21 +86,17 @@ async def _check_receipt(db, user_id, receipt_id: str | None):
     return _id
 
 
-@router.post("", status_code=201)
-async def create(body: ExpenseIn, user: dict = Depends(current_user)):
-    ratelimit.count_demo_write(user)
-    db = get_db()
-    uid = user["_id"]
+async def _new_document(db, user: dict, body: ExpenseIn, learned: dict | None = None) -> dict:
+    """The database document for a new expense; learns from the category if the user changed the suggestion."""
+    uid, demo = user["_id"], bool(user.get("is_demo"))
     item_names = [i.name for i in body.items]
-    suggested = body.suggested_category
-    category = body.category
+    suggested, category = body.suggested_category, body.category
     if category is None:
-        s = await classifier.suggest(db, uid, body.merchant, item_names)
+        s = await classifier.suggest(db, uid, body.merchant, item_names, learned=learned)
         suggested = s["category"] if s["status"] != "unavailable" else None
         category = classifier.resolved_category(s)
     elif suggested and suggested != category:
-        await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested,
-                                           demo=bool(user.get("is_demo")))
+        await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested, demo=demo)
     now = datetime.now(UTC)
     doc = {
         "user_id": uid, "merchant": body.merchant, "merchant_key": merchant_key(body.merchant),
@@ -108,12 +104,17 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
         "category": category, "suggested_category": suggested, "payment_mode": body.payment_mode,
         "items": items_to_db([i.model_dump() for i in body.items]), "notes": body.notes,
         "receipt_id": await _check_receipt(db, uid, body.receipt_id),
-        "source": "scan" if body.receipt_id else "manual", "created_at": now, "updated_at": now,
+        "source": "scan" if body.receipt_id else body.source, "created_at": now, "updated_at": now,
     }
-    if user.get("is_demo"):
-        doc["demo"] = True
-    res = await db.expenses.insert_one(doc)
-    doc["_id"] = res.inserted_id
+    return doc | ({"demo": True} if demo else {})
+
+
+@router.post("", status_code=201)
+async def create(body: ExpenseIn, user: dict = Depends(current_user)):
+    ratelimit.count_demo_write(user)
+    db = get_db()
+    doc = await _new_document(db, user, body)
+    doc["_id"] = (await db.expenses.insert_one(doc)).inserted_id
     if doc["receipt_id"]:
         from .receipts import mark_attached
         if user.get("keep_photos", True):
@@ -123,6 +124,36 @@ async def create(body: ExpenseIn, user: dict = Depends(current_user)):
             await db.expenses.update_one({"_id": doc["_id"]}, {"$set": {"receipt_id": None}})
             doc["receipt_id"] = None
     return public(doc)
+
+
+@router.post("/bulk", status_code=201)
+async def create_many(body: BulkIn, user: dict = Depends(current_user)):
+    """Save checked rows of a statement or several messages. One invalid row refuses all of them."""
+    for _ in body.expenses:
+        ratelimit.count_demo_write(user)
+    db = get_db()
+    learned = {o["merchant_key"]: o["category"] async for o in db.merchant_overrides.find({"user_id": user["_id"]})}
+    docs = [await _new_document(db, user, e.model_copy(update={"source": body.source, "receipt_id": None}), learned)
+            for e in body.expenses]
+    res = await db.expenses.insert_many(docs)
+    return {"saved": len(res.inserted_ids)}
+
+
+@router.get("/recent-merchants")
+async def recent_merchants(user: dict = Depends(current_user)):
+    """For quick add: the shops used most in the last 90 days, with the usual category and the last amount."""
+    since = datetime.now(UTC) - timedelta(days=90)
+    rows = await get_db().expenses.aggregate([
+        {"$match": {"user_id": user["_id"], "date": {"$gte": since}}},
+        WITH_PAISE,
+        {"$sort": {"date": 1, "_id": 1}},
+        {"$group": {"_id": "$merchant_key", "merchant": {"$last": "$merchant"}, "category": {"$last": "$category"},
+                    "payment_mode": {"$last": "$payment_mode"}, "last": {"$last": "$_amount"},
+                    "count": {"$sum": 1}, "latest": {"$max": "$date"}}},
+        {"$sort": {"count": -1, "latest": -1}}, {"$limit": 8},
+    ]).to_list(8)
+    return [{"merchant": r["merchant"], "category": r["category"], "payment_mode": r["payment_mode"],
+             "last_amount": to_rupees(r["last"]), "count": r["count"]} for r in rows]
 
 
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")

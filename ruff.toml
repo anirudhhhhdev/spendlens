@@ -15,4 +15,5 @@ ignore = [
 [lint.per-file-ignores]
 "backend/tests/*" = ["E402", "S105"]  # conftest must set the environment before importing the app
 "backend/app/pipeline/lexicon.py" = ["E501"]  # word lists
+"backend/tests/sms_fixtures.py" = ["E501"]
 "experiments/*" = ["E402", "B023"]  # small helpers called inside the same loop turn

@@ -14,7 +14,7 @@ from .config import get_settings
 from .db import close_client, ensure_indexes, get_db
 from .pipeline.ocr import ocr_status, tesseract_version
 from .ratelimit import client_ip
-from .routers import budgets, categories, expenses, insights, receipts
+from .routers import budgets, categories, expenses, imports, insights, receipts
 from .security import current_user, is_admin, optional_user
 from .services.classifier import get_model
 
@@ -113,7 +113,7 @@ async def unhandled(_: Request, exc: Exception):
     return JSONResponse({"detail": "Something went wrong on our side", "status": 500}, status_code=500)
 
 
-for r in (auth.router, receipts.router, expenses.router, budgets.router, insights.router, categories.router,
+for r in (auth.router, receipts.router, expenses.router, imports.router, budgets.router, insights.router, categories.router,
           categories.model_router):
     app.include_router(r)
 

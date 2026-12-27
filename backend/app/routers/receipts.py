@@ -21,7 +21,8 @@ from ..pipeline.receipt import parse_lines
 from ..security import current_user
 from ..services import classifier, demo
 from ..services.images import shrink_jpeg
-from ..services.uploads import read_image_upload
+from ..services.pdf import read_pdf
+from ..services.uploads import read_upload
 from ..utils import oid
 
 router = APIRouter(prefix="/api/receipts", tags=["receipts"])
@@ -53,19 +54,27 @@ def quality_checks(quality: dict, corrections: list[dict], mean_conf: float | No
     return out
 
 
-def _process(data: bytes, ocr_on: bool, saved_merchants: list[str]) -> tuple[bytes, dict | None]:
-    decode(data)  # validates the image (format, pixel limit) before any work, raises ValueError
+def _process(data: bytes, kind: str, ocr_on: bool, saved_merchants: list[str]) -> tuple[bytes, dict | None]:
+    """(photo to store, parsed receipt or None when nothing can be read). ValueError: not a usable file."""
+    text_lines = None
+    if kind == "application/pdf":
+        text_lines, data = read_pdf(data)  # from here on `data` is the first page as an image
+    else:
+        decode(data)  # validates the image (format, pixel limit) before any work
     stored = shrink_jpeg(data)
+    if text_lines is not None:
+        parsed = parse_lines(text_lines, saved_merchants=saved_merchants)
+        parsed["ocr"] = {"mean_conf": 100.0, "skew": 0.0, "cropped": False, "variant": "pdf text", "reads": 0, "ms": 0,
+                         "lines": [{"text": ln.text, "conf": ln.conf} for ln in text_lines], "preview": None}
+        return stored, parsed
     if not ocr_on:
         return stored, None
     ocr = run_ocr(data, want_preview=True)
     parsed = parse_lines(ocr["lines"], saved_merchants=saved_merchants)
     parsed["checks"] = quality_checks(ocr["quality"], parsed["corrections"], ocr["mean_conf"]) + parsed["checks"]
-    parsed["ocr"] = {"mean_conf": ocr["mean_conf"], "skew": ocr["skew"], "cropped": ocr["cropped"],
-                     "variant": ocr["variant"], "reads": ocr["reads"], "ms": ocr["ms"], "timing_ms": ocr["timing_ms"],
-                     "quality": ocr["quality"], "corrections": parsed["corrections"],
-                     "lines": [{"text": l.text, "conf": l.conf} for l in ocr["lines"]],
-                     "preview": ocr.get("preview")}
+    parsed["ocr"] = {k: ocr[k] for k in ("mean_conf", "skew", "cropped", "variant", "reads", "ms", "timing_ms", "quality")} | {
+        "corrections": parsed["corrections"], "lines": [{"text": ln.text, "conf": ln.conf} for ln in ocr["lines"]],
+        "preview": ocr.get("preview")}
     return stored, parsed
 
 
@@ -78,12 +87,12 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
                       "You have scanned a lot of receipts in the last hour. Try again later, or add this one by hand.")
     ratelimit.enforce(ratelimit.scan_per_ip, ratelimit.client_ip(request),
                       "Too many scans from this network in the last hour. Try again later.")
-    data, kind = await read_image_upload(file, s.max_upload_mb * 1024 * 1024)
+    data, kind = await read_upload(file, s.max_upload_mb * 1024 * 1024)
     status = ocr_status()
     # shops this user has saved before are the best guess for a new receipt (B1)
     saved = (await get_db().expenses.distinct("merchant", {"user_id": user["_id"]}))[:500]
     try:
-        stored, parsed = await run_in_threadpool(_process, data, status["available"], saved)
+        stored, parsed = await run_in_threadpool(_process, data, kind, status["available"], saved)
     except ValueError as e:
         raise HTTPException(422, str(e))
     except RuntimeError as e:  # tesseract timeout / crash
@@ -111,7 +120,8 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
              {k: v["confidence"] for k, v in fields.items()})
     return {
         "receipt_id": str(receipt_id) if receipt_id else None,
-        "ocr_available": status["available"],
+        "source_type": "pdf" if kind == "application/pdf" else "photo",
+        "ocr_available": parsed is not None,
         "fields": fields,
         "items": items,
         "category": suggestion,

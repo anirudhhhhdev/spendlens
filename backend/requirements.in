@@ -19,3 +19,4 @@ scikit-learn>=1.8,<1.9  # the committed model was saved with 1.8
 joblib>=1.3
 pyyaml>=6.0
 cachetools>=5.3
+pypdfium2>=5  # text and pages of PDF bills

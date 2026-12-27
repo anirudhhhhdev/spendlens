@@ -149,6 +149,10 @@ pymongo==4.20.3
     #   -c requirements.txt
     #   -r requirements.in
     #   motor
+pypdfium2==5.16.1
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 pytesseract==0.3.13
     # via
     #   -c requirements.txt

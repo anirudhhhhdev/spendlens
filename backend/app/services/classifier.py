@@ -171,13 +171,17 @@ def build_text(merchant: str, items: list[str] | None = None) -> str:
     return " ".join([merchant or "", *(items or [])]).strip()
 
 
-async def suggest(db, user_id, merchant: str, items: list[str] | None = None) -> dict:
+async def suggest(db, user_id, merchant: str, items: list[str] | None = None, learned: dict[str, str] | None = None) -> dict:
     """Backward compatible: always has category / confidence / source / alternatives.
-    New: status, abstained, threshold, explanation, model_version."""
+    New: status, abstained, threshold, explanation, model_version.
+    `learned` {merchant_key: category} saves one query per row when many are classified at once."""
     model = get_model()
     key = merchant_key(merchant)
     if key:
-        ov = await db.merchant_overrides.find_one({"user_id": user_id, "merchant_key": key})
+        if learned is None:
+            ov = await db.merchant_overrides.find_one({"user_id": user_id, "merchant_key": key})
+        else:
+            ov = {"category": learned[key]} if key in learned else None
         if ov:
             return {"category": ov["category"], "confidence": 1.0, "source": "your correction", "alternatives": [],
                     "status": "override", "abstained": False, "threshold": model.threshold,

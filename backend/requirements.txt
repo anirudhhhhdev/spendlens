@@ -76,6 +76,8 @@ pymongo==4.20.3
     # via
     #   -r requirements.in
     #   motor
+pypdfium2==5.16.1
+    # via -r requirements.in
 pytesseract==0.3.13
     # via -r requirements.in
 python-dotenv==1.2.5

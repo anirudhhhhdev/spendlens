@@ -82,7 +82,7 @@ def test_scan_without_tesseract_still_stores_image(client, new_user, monkeypatch
 
 
 def test_scan_validation(client, auth_headers):
-    r = client.post("/api/receipts/scan", files={"file": ("a.pdf", b"%PDF", "application/pdf")}, headers=auth_headers)
+    r = client.post("/api/receipts/scan", files={"file": ("a.txt", b"hello", "text/plain")}, headers=auth_headers)
     assert r.status_code == 415
     # content-type says JPEG, bytes say otherwise: rejected by magic-byte sniffing
     r = client.post("/api/receipts/scan", files={"file": ("a.jpg", b"garbage", "image/jpeg")}, headers=auth_headers)
