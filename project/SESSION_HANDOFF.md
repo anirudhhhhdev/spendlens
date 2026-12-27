@@ -6,7 +6,7 @@ LAST SUCCESSFULLY COMPLETED TASK: documentation (README, docs/, project/)
 CURRENT TASK: none that can be done without the owner, see TASK_TRACKER.md
 LAST TEST RESULTS: TESTING_STATUS.md
 CURRENT ERRORS: live API down (`bad auth` from Atlas), not caused by this branch
-GITHUB STATUS: branch `cleanup-2026-12` pushed. Push to the old-name URL (`anirudhleetcode-max/spendlens`); the new name is refused by the session's git proxy
+GITHUB STATUS: branch `cleanup-2026-12` pushed, draft PR https://github.com/anirudhhhhdev/spendlens/pull/2. Push to the old-name URL (`anirudhleetcode-max/spendlens`); the new name is refused by the session's git proxy
 VERCEL / RENDER / DATABASE STATUS: DEPLOYMENT_STATUS.md
 BLOCKING ISSUES: BLOCKERS.md
 NEXT EXACT ACTION: first item of NEXT_ACTIONS.md
