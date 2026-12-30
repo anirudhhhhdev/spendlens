@@ -1,0 +1,179 @@
+{
+  "note": "three receipts at a time, one Tesseract thread each",
+  "real_sroie_train": {
+    "synthetic": false,
+    "all": {
+      "n": 90,
+      "denoised": {
+        "total_right": 0.6556,
+        "cer": 0.1586,
+        "ms_mean": 1601
+      },
+      "skipped": {
+        "total_right": 0.6444,
+        "cer": 0.1695,
+        "ms_mean": 1162
+      }
+    },
+    "noise_quartiles": [
+      0.34,
+      0.53,
+      0.96
+    ],
+    "noise_below": {
+      "0.5": {
+        "n": 37,
+        "denoised": {
+          "total_right": 0.6486,
+          "cer": 0.125,
+          "ms_mean": 1348
+        },
+        "skipped": {
+          "total_right": 0.5946,
+          "cer": 0.1303,
+          "ms_mean": 903
+        }
+      },
+      "1.0": {
+        "n": 69,
+        "denoised": {
+          "total_right": 0.6667,
+          "cer": 0.1518,
+          "ms_mean": 1571
+        },
+        "skipped": {
+          "total_right": 0.6522,
+          "cer": 0.1649,
+          "ms_mean": 1168
+        }
+      },
+      "1.5": {
+        "n": 78,
+        "denoised": {
+          "total_right": 0.6667,
+          "cer": 0.1552,
+          "ms_mean": 1570
+        },
+        "skipped": {
+          "total_right": 0.6538,
+          "cer": 0.1671,
+          "ms_mean": 1144
+        }
+      },
+      "2.0": {
+        "n": 87,
+        "denoised": {
+          "total_right": 0.6552,
+          "cer": 0.156,
+          "ms_mean": 1595
+        },
+        "skipped": {
+          "total_right": 0.6437,
+          "cer": 0.1668,
+          "ms_mean": 1147
+        }
+      },
+      "3.0": {
+        "n": 90,
+        "denoised": {
+          "total_right": 0.6556,
+          "cer": 0.1586,
+          "ms_mean": 1601
+        },
+        "skipped": {
+          "total_right": 0.6444,
+          "cer": 0.1695,
+          "ms_mean": 1162
+        }
+      }
+    }
+  },
+  "synthetic": {
+    "synthetic": true,
+    "all": {
+      "n": 30,
+      "denoised": {
+        "total_right": 1.0,
+        "cer": 0.0045,
+        "ms_mean": 758
+      },
+      "skipped": {
+        "total_right": 1.0,
+        "cer": 0.0099,
+        "ms_mean": 518
+      }
+    },
+    "noise_quartiles": [
+      2.31,
+      4.35,
+      5.93
+    ],
+    "noise_below": {
+      "0.5": {
+        "n": 0,
+        "denoised": {
+          "total_right": 0.0,
+          "cer": null,
+          "ms_mean": 0
+        },
+        "skipped": {
+          "total_right": 0.0,
+          "cer": null,
+          "ms_mean": 0
+        }
+      },
+      "1.0": {
+        "n": 0,
+        "denoised": {
+          "total_right": 0.0,
+          "cer": null,
+          "ms_mean": 0
+        },
+        "skipped": {
+          "total_right": 0.0,
+          "cer": null,
+          "ms_mean": 0
+        }
+      },
+      "1.5": {
+        "n": 5,
+        "denoised": {
+          "total_right": 1.0,
+          "cer": 0.0023,
+          "ms_mean": 689
+        },
+        "skipped": {
+          "total_right": 1.0,
+          "cer": 0.0115,
+          "ms_mean": 498
+        }
+      },
+      "2.0": {
+        "n": 7,
+        "denoised": {
+          "total_right": 1.0,
+          "cer": 0.0041,
+          "ms_mean": 688
+        },
+        "skipped": {
+          "total_right": 1.0,
+          "cer": 0.0118,
+          "ms_mean": 523
+        }
+      },
+      "3.0": {
+        "n": 12,
+        "denoised": {
+          "total_right": 1.0,
+          "cer": 0.0039,
+          "ms_mean": 751
+        },
+        "skipped": {
+          "total_right": 1.0,
+          "cer": 0.0123,
+          "ms_mean": 527
+        }
+      }
+    }
+  }
+}
