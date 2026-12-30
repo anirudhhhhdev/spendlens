@@ -100,7 +100,8 @@ def label_total(s) -> float | None:
 
 # turn (retry sideways photos) is on in production since parser 1.5; the default stays off so older runs reproduce.
 # normalize (contrast stretch) and nlmeans_adaptive are experimental options, off in production.
-OCR_DEFAULTS = {"oem": 1, "threshold": "adaptive_gaussian", "denoise": "nlmeans", "deskew": True, "normalize": False, "turn": False}
+OCR_DEFAULTS = {"oem": 1, "threshold": "adaptive_gaussian", "denoise": "nlmeans", "deskew": True,
+                "normalize": False, "turn": False}
 
 
 def ocr_key(ocr_cfg: dict) -> str:

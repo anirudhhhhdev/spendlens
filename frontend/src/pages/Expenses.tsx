@@ -1,52 +1,80 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { AlertTriangle, ChevronLeft, ChevronRight, Download, FileInput, Loader2, Plus, ReceiptText, Search, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AlertTriangle, ChevronLeft, ChevronRight, Download, FileInput, FileSpreadsheet, Loader2, Plus, ReceiptText, Search, Trash2, X } from "lucide-react";
 import { api, downloadFile } from "../lib/api";
 import { CATEGORIES, type Expense, type ExpensePage } from "../lib/types";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { QuickAdd } from "../components/QuickAdd";
-import { emptyDraft, type SubmitBody } from "../lib/draft";
+import { detailsToDraft, emptyDraft, type SubmitBody } from "../lib/draft";
 import { ReceiptImage } from "../components/ReceiptImage";
+import { useSaveExpense } from "../components/DuplicateGuard";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { SkeletonRows } from "../components/Skeleton";
 import { useToast } from "../components/Toast";
-import { dateLabel, dayMonth, inr, monthLabel, shiftMonth, thisMonth } from "../lib/format";
+import { dateLabel, dayMonth, inr, monthLabel, shiftMonth, thisMonth, todayISO } from "../lib/format";
 
 const LIMIT = 15;
 const MONTHS = Array.from({ length: 12 }, (_, i) => shiftMonth(thisMonth(), -i));
 
 export default function Expenses() {
-  const [month, setMonth] = useState(thisMonth());
-  const [category, setCategory] = useState("");
-  const [q, setQ] = useState("");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
+  // the filters live in the address, so charts can link here and Back works
+  const [params, setParams] = useSearchParams();
+  const get = (k: string) => params.get(k) ?? "";
+  const [category, merchant, query, start, end] = [get("category"), get("merchant"), get("q"), get("start"), get("end")];
+  const period = params.get("month") ?? (start || end ? "custom" : thisMonth()); // a month, "all" or "custom"
+  const month = /^\d{4}-\d{2}$/.test(period) ? period : "";
+  const page = Math.max(1, Number(get("page")) || 1);
+  const [q, setQ] = useState(query);
+  const [merchants, setMerchants] = useState<{ merchant: string; count: number }[]>([]);
   const [version, setVersion] = useState(0); // raised after a change to load again
   const [loaded, setLoaded] = useState<{ key: string; data: ExpensePage | null }>({ key: "", data: null });
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Expense | "new" | null>(null);
   const [viewing, setViewing] = useState<Expense | null>(null);
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<"csv" | "xlsx" | null>(null);
   const [confirming, setConfirming] = useState<Expense | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { notify } = useToast();
+  const { save: saveExpense, dialog } = useSaveExpense();
+
+  /** Change filters; an empty value removes one. Any change goes back to page 1. */
+  const change = useCallback((patch: Record<string, string>) => {
+    setParams((old) => {
+      const next = new URLSearchParams(old);
+      for (const [k, v] of Object.entries({ page: "", ...patch })) { if (v) next.set(k, v); else next.delete(k); }
+      return next;
+    }, { replace: true });
+  }, [setParams]);
+  const setPage = (n: number) => change({ page: n > 1 ? String(n) : "" });
 
   useEffect(() => {
-    const t = window.setTimeout(() => { setQuery(q.trim()); setPage(1); }, 300);
+    if (q.trim() === query) return;
+    const t = window.setTimeout(() => change({ q: q.trim() }), 300);
     return () => window.clearTimeout(t);
-  }, [q]);
+  }, [q, query, change]);
+
+  useEffect(() => {
+    api<{ merchant: string; count: number }[]>("/api/expenses/merchants").then(setMerchants).catch(() => undefined);
+  }, [version]);
+
+  const filters = useMemo(() => {
+    const p = new URLSearchParams();
+    if (month) p.set("month", month);
+    if (!month && start) p.set("start", start);
+    if (!month && end) p.set("end", end);
+    if (category) p.set("category", category);
+    if (merchant) p.set("merchant", merchant);
+    if (query) p.set("q", query);
+    return p.toString();
+  }, [month, start, end, category, merchant, query]);
 
   const reload = () => setVersion((v) => v + 1);
-  const key = `${month}|${category}|${query}|${page}|${version}`;
+  const key = `${filters}|${page}|${version}`;
   const { data } = loaded;
   const loading = loaded.key !== key;
   useEffect(() => {
     let live = true;
-    const p = new URLSearchParams({ page: String(page), limit: String(LIMIT) });
-    if (month) p.set("month", month);
-    if (category) p.set("category", category);
-    if (query) p.set("q", query);
-    api<ExpensePage>(`/api/expenses?${p}`)
+    api<ExpensePage>(`/api/expenses?page=${page}&limit=${LIMIT}&${filters}`)
       .then((d) => { if (live) { setLoaded({ key, data: d }); setError(null); } })
       .catch((e) => {
         if (!live) return;
@@ -54,7 +82,7 @@ export default function Expenses() {
         setError(e instanceof Error ? e.message : "Could not load expenses");
       });
     return () => { live = false; };
-  }, [month, category, query, page, key]);
+  }, [filters, page, key]);
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -65,7 +93,7 @@ export default function Expenses() {
 
   async function save(body: SubmitBody) {
     if (editing === "new") {
-      await api("/api/expenses", { method: "POST", json: body });
+      if (!await saveExpense(body)) return;
     } else if (editing) {
       const { suggested_category: _s, ...patch } = body;
       void _s;
@@ -92,32 +120,38 @@ export default function Expenses() {
     }
   }
 
-  async function exportCsv() {
-    setExporting(true);
+  async function download(format: "csv" | "xlsx") {
+    setExporting(format);
     try {
-      await downloadFile(`/api/expenses/export?month=${month || thisMonth()}`, `spendlens-${month}.csv`);
-      notify(`Exported ${monthLabel(month)} as CSV`);
+      await downloadFile(`/api/expenses/export?format=${format}&all_time=${!month && !start && !end}&${filters}`, `spendlens.${format}`);
+      notify(`Exported ${data?.total ?? 0} expense${data?.total === 1 ? "" : "s"} as ${format === "csv" ? "CSV" : "Excel"}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Export failed");
     } finally {
-      setExporting(false);
+      setExporting(null);
     }
   }
 
   const from = data && data.total ? (data.page - 1) * data.limit + 1 : 0;
   const to = data ? Math.min(data.page * data.limit, data.total) : 0;
-  const filtered = Boolean(category || query);
+  const filtered = Boolean(category || query || merchant);
+  const periodLabel = month ? monthLabel(month)
+    : start && end ? `${dateLabel(start)} to ${dateLabel(end)}` : start ? `Since ${dateLabel(start)}` : end ? `Until ${dateLabel(end)}` : "All time";
+  const months = month && !MONTHS.includes(month) ? [...MONTHS, month] : MONTHS;
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Expenses</h1>
-          <p className="muted">{month ? monthLabel(month) : "All time"}{data ? ` · ${data.total} entr${data.total === 1 ? "y" : "ies"} · ${inr(data.sum)}` : ""}</p>
+          <p className="muted">{periodLabel}{data ? ` · ${data.total} entr${data.total === 1 ? "y" : "ies"} · ${inr(data.sum)}` : ""}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn" onClick={exportCsv} disabled={exporting || !month} title={month ? "" : "Pick a month to export"}>
-            {exporting ? <Loader2 className="spin" aria-hidden /> : <Download aria-hidden />}Export CSV
+          <button className="btn" onClick={() => download("csv")} disabled={exporting !== null || !data?.total} title="The expenses listed below">
+            {exporting === "csv" ? <Loader2 className="spin" aria-hidden /> : <Download aria-hidden />}Export CSV
+          </button>
+          <button className="btn" onClick={() => download("xlsx")} disabled={exporting !== null || !data?.total} title="With a summary by category, month and shop">
+            {exporting === "xlsx" ? <Loader2 className="spin" aria-hidden /> : <FileSpreadsheet aria-hidden />}Excel
           </button>
           <Link className="btn" to="/app/import"><FileInput aria-hidden />Import</Link>
           <button className="btn btn-primary" onClick={() => setEditing("new")}><Plus aria-hidden />Add expense</button>
@@ -137,6 +171,7 @@ export default function Expenses() {
             initial={editing === "new" ? emptyDraft() : {
               merchant: editing.merchant, amount: String(editing.amount), date: editing.date, category: editing.category,
               tax: String(editing.tax), payment_mode: editing.payment_mode, notes: editing.notes, items: editing.items,
+              details: detailsToDraft(editing.details),
             }}
             autoSuggest={editing === "new"}
             submitLabel={editing === "new" ? "Save expense" : "Save changes"}
@@ -157,26 +192,43 @@ export default function Expenses() {
         </label>
         <label>
           <span className="visually-hidden">Month</span>
-          <select className="select" value={month} onChange={(e) => { setMonth(e.target.value); setPage(1); }} aria-label="Month">
-            {MONTHS.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-            <option value="">All time</option>
+          <select className="select" value={period} aria-label="Month" onChange={(e) => change(e.target.value === "custom"
+            ? { month: "custom", start: `${month || thisMonth()}-01`, end: todayISO() } : { month: e.target.value, start: "", end: "" })}>
+            {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+            <option value="all">All time</option>
+            <option value="custom">Pick dates…</option>
           </select>
         </label>
+        {period === "custom" && (
+          <span className="date-range">
+            <input className="input" type="date" aria-label="From" value={start} max={end || undefined} onChange={(e) => change({ start: e.target.value })} />
+            <span aria-hidden>–</span>
+            <input className="input" type="date" aria-label="To" value={end} min={start || undefined} onChange={(e) => change({ end: e.target.value })} />
+          </span>
+        )}
         <label>
           <span className="visually-hidden">Category</span>
-          <select className="select" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Category">
+          <select className="select" value={category} onChange={(e) => change({ category: e.target.value })} aria-label="Category">
             <option value="">All categories</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
-        {filtered && <button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); setCategory(""); }}>Clear filters</button>}
+        <label>
+          <span className="visually-hidden">Merchant</span>
+          <select className="select merchant-filter" value={merchant} onChange={(e) => change({ merchant: e.target.value })} aria-label="Merchant">
+            <option value="">All merchants</option>
+            {merchant && !merchants.some((m) => m.merchant === merchant) && <option value={merchant}>{merchant}</option>}
+            {merchants.map((m) => <option key={m.merchant} value={m.merchant}>{m.merchant} ({m.count})</option>)}
+          </select>
+        </label>
+        {filtered && <button className="btn btn-ghost btn-sm" onClick={() => { setQ(""); change({ q: "", category: "", merchant: "" }); }}>Clear filters</button>}
       </div>
 
       {error && <div className="notice error" role="alert" style={{ marginBottom: 16 }}><AlertTriangle aria-hidden />{error}</div>}
 
       {data && data.items.length === 0 && !loading ? (
         <div className="empty">
-          <h3>{filtered ? "Nothing matches those filters" : `No expenses in ${month ? monthLabel(month) : "your ledger"} yet`}</h3>
+          <h3>{filtered ? "Nothing matches those filters" : `${month || start || end ? `No expenses: ${periodLabel}` : "No expenses in your ledger yet"}`}</h3>
           <p>{filtered ? "Try another category or search term." : "Scan a bill, add one by hand or import from your bank."}</p>
         </div>
       ) : (
@@ -244,6 +296,7 @@ export default function Expenses() {
         </div>
       )}
 
+      {dialog}
       <ConfirmDialog
         open={confirming !== null}
         title="Delete this expense?"

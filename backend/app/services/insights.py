@@ -199,3 +199,9 @@ def write(rows: list[Row], before: list[Row], regular: list[dict], before_label:
         out.append(_insight("small_purchases", f"{len(small)} purchases under {rupees(SMALL)} added up to "
                             f"{rupees(sum(r.paise for r in small))}.", small))
     return out
+
+
+def complete(ledger: list[Row], start: date, end: date) -> bool:
+    """Whether recording had already begun when this period did. Someone who started half-way through it would
+    otherwise seem to spend far more now. A tenth of the period (a day at least) is allowed for."""
+    return bool(ledger) and min(r.day for r in ledger) <= start + timedelta(days=max(1, (end - start).days // 10))

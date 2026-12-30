@@ -342,3 +342,93 @@ def test_login_errors(page: Page):
     expect(page.get_by_role("alert")).to_contain_text("Incorrect email or password")
     if EXTRA_SHOTS:
         page.screenshot(path=str(EXTRA_SHOTS / "login.png"))
+
+
+def _demo(page: Page):
+    page.goto(BASE)
+    page.get_by_role("button", name="Try the demo").click()
+    expect(page.get_by_test_id("month-total")).to_be_visible()
+
+
+def test_overview_and_analytics(page: Page):
+    """Insights show their purchases; a chart column opens exactly the expenses it counts."""
+    _demo(page)
+    expect(page.get_by_test_id("recent").locator("tbody tr")).to_have_count(6)
+    expect(page.get_by_test_id("anomalies")).to_contain_text("Decathlon ₹1,299, 2 times")
+    expect(page.get_by_test_id("figures")).to_contain_text("on average")
+
+    page.get_by_role("navigation").get_by_role("link", name="Analytics").click()
+    expect(page.get_by_test_id("analytics-figures")).to_be_visible()
+    expect(page.get_by_test_id("recurring")).to_contain_text("Netflix")
+    page.get_by_test_id("analytics-insights").get_by_text("Show the", exact=False).first.click()
+    expect(page.get_by_test_id("analytics-insights").locator(".purchases li").first).to_be_visible()
+
+    # keyboard: the last column is this month
+    chart = page.get_by_role("group", name="Spending by month")
+    chart.focus()
+    page.keyboard.press("End")
+    total = page.locator(".tooltip b").inner_text()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("heading", name="Expenses")).to_be_visible()
+    expect(page.locator(".page-head")).to_contain_text(total)
+    page.go_back()
+    page.get_by_role("button", name="3 months").click()
+    page.get_by_role("button", name="Groceries", exact=True).click()
+    expect(page.get_by_role("heading", name="Expenses")).to_be_visible()
+    expect(page.get_by_label("Category", exact=True)).to_have_value("Groceries")
+
+
+def test_filters_exports_details_and_duplicates(page: Page):
+    page.goto(f"{BASE}/login")
+    page.get_by_role("button", name="Create an account").or_(page.get_by_role("link", name="Create an account")).first.click()
+    page.get_by_label("Your name").fill("Dev Rao")
+    page.get_by_label("Email").fill(f"e2e-{uuid.uuid4().hex[:8]}@example.com")
+    page.get_by_label("Password").fill("secret123")
+    page.get_by_role("button", name="Create account").click()
+    expect(page.get_by_role("heading", name="Scan a receipt")).to_be_visible()
+    page.goto(f"{BASE}/app/expenses")
+
+    def add(merchant: str, amount: str, bill: str = ""):
+        page.get_by_role("button", name="Add expense").click()
+        page.locator("#exp-merchant").fill(merchant)
+        page.locator("#exp-amount").fill(amount)
+        if bill:
+            page.get_by_text("Bill details and tax split").click()
+            page.get_by_label("Bill number").fill(bill)
+            page.get_by_label("CGST (₹)").fill("7.36")
+        page.get_by_role("button", name="Save expense").click()
+
+    rows = page.get_by_test_id("expense-row")
+    add("DMart", "512.50", bill="A-77")
+    expect(rows).to_have_count(1)
+    rows.first.click()  # the details come back when the expense is opened
+    expect(page.get_by_test_id("bill-details")).to_contain_text("2 filled in")
+    page.get_by_role("button", name="Cancel").click()
+
+    # the same purchase again: asked first
+    add("D-Mart", "512.50")
+    dialog = page.get_by_role("dialog", name="Is this a second purchase?")
+    expect(dialog).to_contain_text("already in your ledger")
+    dialog.get_by_role("button", name="Don't save").click()
+    page.get_by_role("button", name="Cancel").click()
+    expect(rows).to_have_count(1)
+    add("D-Mart", "512.50")
+    dialog.get_by_role("button", name="Save anyway").click()
+    expect(rows).to_have_count(2)
+    add("Uber", "150")
+    expect(rows).to_have_count(3)
+
+    page.get_by_label("Merchant", exact=True).select_option("Uber")
+    expect(rows).to_have_count(1)
+    assert "merchant=Uber" in page.url
+    with page.expect_download() as d:
+        page.get_by_role("button", name="Excel").click()
+    assert d.value.path().read_bytes()[:2] == b"PK"
+    with page.expect_download() as d:
+        page.get_by_role("button", name="Export CSV").click()
+    assert len(d.value.path().read_text(encoding="utf-8-sig").strip().splitlines()) == 2
+    page.get_by_role("button", name="Clear filters").click()
+    page.get_by_label("Month", exact=True).select_option("custom")
+    page.get_by_label("To", exact=True).fill("2020-01-02")
+    page.get_by_label("From", exact=True).fill("2020-01-01")
+    expect(page.get_by_text("No expenses: 01 Jan 2020 to 02 Jan 2020")).to_be_visible()

@@ -34,7 +34,8 @@ def one(rec: dict) -> dict:
         t = time.perf_counter()
         r = run_ocr(rec["image"], dual="auto", denoise=method)
         got = parse_lines(r["lines"])["fields"]["total"]["value"]
-        out[name] = {"ms": 1000 * (time.perf_counter() - t), "total_right": want is not None and got is not None and abs(got - want) < 0.005,
+        out[name] = {"ms": 1000 * (time.perf_counter() - t),
+                     "total_right": want is not None and got is not None and abs(got - want) < 0.005,
                      "cer": cer(norm_text(" ".join(ln.text for ln in r["lines"])), truth) if truth else None}
     return out
 

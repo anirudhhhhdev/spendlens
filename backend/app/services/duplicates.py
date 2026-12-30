@@ -14,8 +14,8 @@ from ..money import WITH_PAISE, to_rupees
 from ..utils import merchant_key, to_utc_midnight
 
 IMPORTED = ("sms", "csv")
-REASONS = {"same_file": "This exact photo or file is already saved", "same_bill": "A bill with this number is already saved",
-           "similar": "A very similar purchase is already saved"}
+REASONS = {"same_file": "It has the same photo or file.", "same_bill": "It has the same bill number.",
+           "similar": "The amount matches and the shop and date are close."}
 
 
 def norm_bill(value: str | None) -> str:

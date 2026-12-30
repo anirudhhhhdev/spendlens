@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, Link, useLocation } from "react-router-dom";
-import { LayoutGrid, ScanLine, BookOpen, PiggyBank, LogOut, Loader2, FlaskConical, Info, Settings as Gear } from "lucide-react";
+import { ChartColumn, LayoutGrid, ScanLine, BookOpen, PiggyBank, LogOut, Loader2, FlaskConical, Info, Settings as Gear } from "lucide-react";
 import { useAuth } from "./lib/auth";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -14,6 +14,7 @@ const Overview = lazy(() => import("./pages/Overview"));
 const Scan = lazy(() => import("./pages/Scan"));
 const Expenses = lazy(() => import("./pages/Expenses"));
 const Import = lazy(() => import("./pages/Import"));
+const Analytics = lazy(() => import("./pages/Analytics"));
 const Budgets = lazy(() => import("./pages/Budgets"));
 const Models = lazy(() => import("./pages/Models"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -35,6 +36,7 @@ function Shell({ children }: { children: ReactNode }) {
             <NavLink to="/app" end><LayoutGrid aria-hidden />Overview</NavLink>
             <NavLink to="/app/scan"><ScanLine aria-hidden />Scan</NavLink>
             <NavLink to="/app/expenses"><BookOpen aria-hidden />Expenses</NavLink>
+            <NavLink to="/app/analytics"><ChartColumn aria-hidden />Analytics</NavLink>
             <NavLink to="/app/budgets"><PiggyBank aria-hidden />Budgets</NavLink>
             <NavLink to="/app/models"><FlaskConical aria-hidden />Models</NavLink>
           </nav>
@@ -96,6 +98,7 @@ function SignedIn() {
           <Route path="scan" element={<Scan />} />
           <Route path="expenses" element={<Expenses />} />
           <Route path="import" element={<Import />} />
+          <Route path="analytics" element={<Analytics />} />
           <Route path="budgets" element={<Budgets />} />
           <Route path="models" element={<Models />} />
           <Route path="settings" element={<Settings />} />

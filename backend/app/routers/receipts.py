@@ -66,15 +66,17 @@ def _process(data: bytes, kind: str, ocr_on: bool, saved_merchants: list[str]) -
     stored = shrink_jpeg(data)
     if text_lines is not None:
         parsed = parse_lines(text_lines, saved_merchants=saved_merchants)
-        parsed["ocr"] = {"mean_conf": 100.0, "skew": 0.0, "turned": 0, "cropped": False, "variant": "pdf text", "reads": 0, "ms": 0,
-                         "lines": [{"text": ln.text, "conf": ln.conf} for ln in text_lines], "preview": None}
+        parsed["ocr"] = {"mean_conf": 100.0, "skew": 0.0, "turned": 0, "cropped": False,
+                         "variant": "pdf text", "reads": 0, "ms": 0, "preview": None,
+                         "lines": [{"text": ln.text, "conf": ln.conf} for ln in text_lines]}
         return stored, parsed
     if not ocr_on:
         return stored, None
     ocr = run_ocr(data, want_preview=True)
     parsed = parse_lines(ocr["lines"], saved_merchants=saved_merchants)
     parsed["checks"] = quality_checks(ocr["quality"], parsed["corrections"], ocr["mean_conf"]) + parsed["checks"]
-    parsed["ocr"] = {k: ocr[k] for k in ("mean_conf", "skew", "turned", "cropped", "variant", "reads", "ms", "timing_ms", "quality")} | {
+    shown = ("mean_conf", "skew", "turned", "cropped", "variant", "reads", "ms", "timing_ms", "quality")
+    parsed["ocr"] = {k: ocr[k] for k in shown} | {
         "corrections": parsed["corrections"], "lines": [{"text": ln.text, "conf": ln.conf} for ln in ocr["lines"]],
         "preview": ocr.get("preview")}
     return stored, parsed

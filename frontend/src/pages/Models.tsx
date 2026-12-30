@@ -92,7 +92,7 @@ export default function Models() {
             </section>
             <section className="section" aria-labelledby="anom-h2">
               <div className="section-head"><h2 id="anom-h2">"Worth a look" flags</h2></div>
-              <p>An expense is flagged when it is far above <i>your own</i> typical amount for that category: robust z-score above {info.anomaly_rule.z_threshold} (median and MAD of your last {info.anomaly_rule.window_days} days) <b>and</b> at least {info.anomaly_rule.min_ratio}× the median. It needs {info.anomaly_rule.min_history} past expenses in the category. It is a rule, not a trained model, and it only looks at amounts.</p>
+              <p>A purchase is flagged when it is far above what <i>you</i> usually pay at that shop, or in that category while the shop is new: more than {info.anomaly_rule.min_ratio}× your usual amount <b>and</b> a robust z-score above {info.anomaly_rule.z_threshold} (median and MAD of the logarithms, last {info.anomaly_rule.window_days} days). It needs {info.anomaly_rule.min_history} past expenses. Repeated payments, months and shops that are busier than usual are found by separate rules. These are rules, not a trained model, and unusual does not mean fraud.</p>
             </section>
           </div>
           <div>

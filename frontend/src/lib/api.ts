@@ -4,9 +4,11 @@ const TOKEN_KEY = "spendlens.token";
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  data: unknown;
+  constructor(status: number, message: string, data: unknown = null) {
     super(message);
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -42,7 +44,7 @@ async function toError(res: Response): Promise<ApiError> {
     : res.status >= 502 && res.status <= 504 ? "The server didn't answer in time. Try again in a moment."
     : `Request failed (${res.status})`;
   if (res.status === 401 && tokenStore.get()) { tokenStore.set(null); session.onExpired(); }
-  return new ApiError(res.status, msg);
+  return new ApiError(res.status, msg, data);
 }
 
 /** Vercel answers for a sleeping backend with its own 502-504 page; our API always answers in JSON. */

@@ -55,7 +55,7 @@ def test_data_is_good_on_any_calendar_day(day):
     today = date.fromisoformat(day)
     rows = demo.build_expenses("uid", today, datetime.now(UTC))
     dates = [r["date"].date() for r in rows]
-    assert max(dates) == today and min(dates) >= today - timedelta(days=95)
+    assert max(dates) == today and min(dates) >= today - timedelta(days=215)
     assert sum(d.strftime("%Y-%m") == day[:7] for d in dates) >= 5  # even on the 1st
     assert all(isinstance(r["amount_paise"], int) and r["amount_paise"] > 0 for r in rows)
 

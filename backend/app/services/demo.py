@@ -20,7 +20,7 @@ from ..config import get_settings
 from ..db import get_bucket, get_db
 from ..money import items_to_db, to_paise
 from ..security import hash_password
-from ..utils import merchant_key, to_utc_midnight, today
+from ..utils import merchant_key, month_bounds, shift_month, to_utc_midnight, today
 from .images import shrink_jpeg
 
 log = logging.getLogger(__name__)
@@ -66,7 +66,7 @@ CORRECTIONS = [("Namma Metro", "Transport & Fuel"), ("Sapna Book House", "Educat
 
 
 def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
-    """About 80 days of spending ending on `day`. The same day always gives the same rows."""
+    """Seven months of spending ending on `day`, so months can be compared. The same day always gives the same rows."""
     rng = random.Random(11)
     docs: list[dict] = []
 
@@ -82,7 +82,7 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
             "created_at": min(now, at + timedelta(hours=rng.randint(9, 21))), "updated_at": now})
 
     month_start = day.replace(day=1)
-    d = (month_start - timedelta(days=1)).replace(day=1) - timedelta(days=20)
+    d = month_bounds(shift_month(f"{day:%Y-%m}", -6))[0].date()
     while d < day:
         for merchant, category, (lo, hi), modes, items, per_week in PATTERNS:
             if rng.random() < per_week / 7:
@@ -98,6 +98,8 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
     # clearly unusual amounts for the "Worth a look" panel; the first is always in the current month
     add(max(month_start, day - timedelta(days=4)), "Barbeque Nation", "Food & Dining", 3480, "Card",
         ["Veg buffet", "Non-veg buffet"], notes="Demo: team dinner")
+    for _ in range(2):  # and a payment that looks like it was made twice
+        add(max(month_start, day - timedelta(days=2)), "Decathlon", "Shopping", 1299, "UPI", ["Water bottle"])
     add(day - timedelta(days=36), "Croma", "Shopping", 8999, "Card", ["Earphones", "Power bank"])
     return docs
 

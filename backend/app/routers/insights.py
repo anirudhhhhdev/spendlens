@@ -77,7 +77,10 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
     last = min(today(), end.date() - timedelta(days=1)) if in_progress else end.date() - timedelta(days=1)
     ledger = await load_rows(db, uid, start.date() - timedelta(days=400), end.date())
     this_month = [r for r in ledger if r.month == month]
+    first = month_bounds(prev)[0].date()
     before = [r for r in ledger if r.month == prev and r.day.day <= (upto if in_progress else 31)]
+    if not insights.complete(ledger, first, start.date()):
+        before = []
     regular = insights.recurring([r for r in ledger if r.day <= last], last)
     prev_cat = {r["_id"]: r["total"] for r in f["prev_by_category"]}
 
@@ -128,7 +131,8 @@ async def analytics(start: date | None = None, end: date | None = None, user: di
     month = f"{end:%Y-%m}"
     ledger = await load_rows(db, uid, min(before_start, end - timedelta(days=400)), end)
     rows = [r for r in ledger if start <= r.day]
-    before = [r for r in ledger if before_start <= r.day <= before_end]
+    comparable = insights.complete(ledger, before_start, before_end)
+    before = [r for r in ledger if before_start <= r.day <= before_end] if comparable else []
     stats = await anomaly.load_stats(db, uid)
     large = []
     for r in sorted(rows, key=lambda r: -r.paise):
@@ -138,7 +142,7 @@ async def analytics(start: date | None = None, end: date | None = None, user: di
     regular = insights.recurring(ledger, end)
     return {
         "start": start.isoformat(), "end": end.isoformat(),
-        "previous": {"start": before_start.isoformat(), "end": before_end.isoformat(),
+        "previous": {"start": before_start.isoformat(), "end": before_end.isoformat(), "comparable": comparable,
                      "total": to_rupees(sum(r.paise for r in before)), "count": len(before)},
         "summary": insights.summary(rows, start, end),
         "daily": insights.daily(rows, start, end), "weekly": insights.weekly(rows, start, end),

@@ -28,12 +28,12 @@ def test_normal_months_raise_no_alert():
 
 
 def test_category_increase_names_the_purchases():
-    rows = [r for m in FOUR for r in month_of(m, 4000) + month_of(m, 20000, "Bills & Utilities", "Rent", 1)]
-    rows += month_of("2026-09", 9000, n=3) + month_of("2026-09", 20000, "Bills & Utilities", "Rent", 1)
+    rows = [r for m in FOUR for r in month_of(m, 4000, n=6) + month_of(m, 20000, "Bills & Utilities", "Rent", 1)]
+    rows += month_of("2026-09", 9000, n=7) + month_of("2026-09", 20000, "Bills & Utilities", "Rent", 1)
     (found,) = alerts.find(rows, "2026-09")
     assert found["type"] == "category_increase" and "Groceries spending is up in September" == found["title"]
-    assert found["count"] == 3 and {t["merchant"] for t in found["transactions"]} == {"DMart"}
-    assert found["total"] == sum(t["amount"] for t in found["transactions"])
+    assert found["count"] == 7 and {t["merchant"] for t in found["transactions"]} == {"DMart"}
+    assert found["total"] == round(sum(t["amount"] for t in found["transactions"]), 2)
     assert "4 months before" in found["detail"]
 
 
@@ -69,6 +69,17 @@ def test_habits_and_small_amounts_are_not_repeats():
     tea = [row(f"2026-09-{d:02d}", "Tea", 20) for d in (1, 1, 2)]
     lunch = [row(f"2026-09-{d:02d}", "Canteen", 150) for d in range(1, 12)]
     assert alerts.repeated(tea + lunch, "2026-09") == []
+
+
+def test_a_monthly_bill_charged_twice_is_found():
+    rows = [row(f"{m}-07", "Airtel", 599, "Bills & Utilities") for m in [*FOUR, "2026-09", "2026-09"]]
+    assert alerts.repeated(rows, "2026-09")[0]["count"] == 2
+
+
+def test_one_large_purchase_is_not_a_spending_trend():
+    """Categories with a few large purchases swing a lot by themselves."""
+    rows = [row(f"{m}-10", "Croma", a, "Shopping") for m, a in zip(FOUR, (2000, 500, 3000, 900))]
+    assert alerts.increases([*rows, row("2026-09-10", "Croma", 4000, "Shopping")], "2026-09") == []
 
 
 def test_unusually_many_visits():
@@ -155,7 +166,11 @@ def test_analytics_endpoint_matches_the_ledger(client, new_user):
     for series in ("daily", "weekly", "monthly", "by_category", "by_merchant"):
         assert round(sum(x["total"] for x in r[series]), 2) == listed["sum"], series
     assert r["summary"]["highest"]["amount"] == 1003.1 and r["summary"]["top_category"]["category"] == "Groceries"
-    assert r["previous"] == {"start": "2026-06-01", "end": "2026-07-31", "total": 2699.7, "count": 6}
+    assert r["previous"] == {"start": "2026-06-01", "end": "2026-07-31", "comparable": True, "total": 2699.7, "count": 6}
+    # recording began in the middle of the earlier period: no comparison instead of a false jump
+    late = client.get("/api/insights/analytics?start=2026-07-15&end=2026-09-30", headers=new_user).json()
+    assert late["previous"]["comparable"] is False and late["previous"]["count"] == 0
+    assert not [i for i in late["insights"] if i["kind"] in ("category_up", "category_down")]
     netflix = next(x for x in r["recurring"] if x["merchant"] == "Netflix")
     assert netflix["every"] == "monthly" and netflix["next"] == "2026-10-07"
 

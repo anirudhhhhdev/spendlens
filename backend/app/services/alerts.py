@@ -11,6 +11,7 @@ None of this means fraud or a mistake; the UI says "worth a look".
 """
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from statistics import median
 
@@ -19,12 +20,14 @@ from ..utils import month_name, shift_month
 from .anomaly import RULE, Stats
 from .ledger import Row
 
+# The limits were chosen on simulated users: experiments/pattern_alerts.py
 MONTHS_NEEDED = 3
 MONTHS_COMPARED = 6
 INCREASE_RATIO, INCREASE_MIN = 1.5, 500_00     # paise
+INCREASE_SWINGS = 2.5
 REPEAT_MIN = 100_00                            # two teas on one day are not worth an alert
-REPEAT_HABIT = 4                               # the same amount there on this many days is a habit
-VISITS_RATIO, VISITS_EXTRA = 2, 4
+REPEAT_HABIT = 4                               # the same amount on this many days, less than a week apart, is a habit
+VISITS_RATIO, VISITS_EXTRA = 2, 6
 SHOWN = 8                                      # purchases listed with an alert
 
 
@@ -67,7 +70,8 @@ def repeated(rows: list[Row], month: str) -> list[dict]:
             groups[r.key, r.paise].append(r)
     out = []
     for same in groups.values():
-        if len({r.day for r in same}) >= REPEAT_HABIT:
+        days = sorted({r.day for r in same})
+        if len(days) >= REPEAT_HABIT and median((b - a).days for a, b in zip(days, days[1:])) < 7:
             continue
         same.sort(key=lambda r: r.day)
         pair = [r for a, b in zip(same, same[1:]) if (b.day - a.day).days <= 1 and b.month == month for r in (a, b)]
@@ -86,7 +90,10 @@ def _increase(rows: list[Row], month: str, months: list[str]) -> tuple[int, floa
         totals[r.month] += r.paise
     now, before = totals[month], [totals[m] for m in months]
     usual = median(before)
-    if usual > 0 and now > max(before) and now >= INCREASE_RATIO * usual and now - usual >= INCREASE_MIN:
+    # how much a month swings by chance: few large purchases swing it far more than many small ones
+    swing = math.sqrt(sum(r.paise ** 2 for r in rows if r.month in months) / len(months))
+    if (usual > 0 and now > max(before) and now >= INCREASE_RATIO * usual and now - usual >= INCREASE_MIN
+            and now - usual >= INCREASE_SWINGS * swing):
         return now, usual
     return None
 

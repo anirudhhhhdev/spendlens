@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import type { RecentMerchant } from "../lib/types";
 import { inr, inr0, todayISO } from "../lib/format";
+import { useSaveExpense } from "./DuplicateGuard";
 import { useToast } from "./Toast";
 
 /** Two taps for a repeat purchase (B3): the shop, then the amount. The category is the one used last time. */
@@ -13,6 +14,7 @@ export function QuickAdd({ version, onSaved }: { version: number; onSaved: () =>
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const { notify } = useToast();
+  const { save: saveExpense, dialog } = useSaveExpense();
 
   useEffect(() => {
     let live = true;
@@ -29,9 +31,10 @@ export function QuickAdd({ version, onSaved }: { version: number; onSaved: () =>
     if (!picked || !(value > 0)) return;
     setBusy(true);
     try {
-      await api("/api/expenses", { method: "POST", json: {
+      const saved = await saveExpense({
         merchant: picked.merchant, amount: value, date: todayISO(), category: picked.category,
-        payment_mode: picked.payment_mode, source: "quick" } });
+        payment_mode: picked.payment_mode, source: "quick" });
+      if (!saved) return;
       notify(`Added ${inr(value)} at ${picked.merchant}`);
       setPicked(null);
       setAmount("");
@@ -64,6 +67,7 @@ export function QuickAdd({ version, onSaved }: { version: number; onSaved: () =>
           <span className="small muted">{picked.category}{picked.payment_mode !== "Unknown" ? `, ${picked.payment_mode}` : ""}</span>
         </form>
       )}
+      {dialog}
     </section>
   );
 }

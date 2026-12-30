@@ -5,8 +5,9 @@ import { api } from "../lib/api";
 import type { Overview as OverviewT } from "../lib/types";
 import { MonthPicker } from "../components/MonthPicker";
 import { SpendLine } from "../components/SpendLine";
+import { Insights, Recent, Unusual } from "../components/Purchases";
 import { BudgetBar, BudgetStatus } from "../components/Status";
-import { dayMonth, inr, inr0, monthLabel, monthName, thisMonth, todayISO } from "../lib/format";
+import { inr, inr0, monthLabel, monthName, thisMonth, todayISO } from "../lib/format";
 import { useAuth } from "../lib/auth";
 import { SkeletonBlock } from "../components/Skeleton";
 
@@ -56,7 +57,7 @@ export default function Overview() {
             <div className="figure hero">
               <p className="eyebrow">Spent {current ? "so far" : "in total"}</p>
               <p className="value" data-testid="month-total">{inr(data.total)}</p>
-              <p className="sub">{data.count} expense{data.count === 1 ? "" : "s"}</p>
+              <p className="sub">{data.count} expense{data.count === 1 ? "" : "s"}{data.count > 1 ? `, ${inr0(data.average)} on average` : ""}</p>
             </div>
             <div className="figure">
               <p className="eyebrow">vs {monthName(data.previous_month)}</p>
@@ -109,7 +110,7 @@ export default function Overview() {
                         return (
                           <tr key={c.category}>
                             <td>
-                              <Link to="/app/expenses" style={{ color: "inherit", textDecoration: "none" }}>{c.category}</Link>
+                              <Link className="plain" to={`/app/expenses?month=${month}&category=${encodeURIComponent(c.category)}`}>{c.category}</Link>
                               <div className="share num">{Math.round((100 * c.total) / data.total)}% · {c.count}</div>
                             </td>
                             <td className="barcell hide-sm">
@@ -128,6 +129,23 @@ export default function Overview() {
                     </tbody>
                   </table>
                 </section>
+<section className="section" aria-labelledby="insight-h" data-testid="insights">
+                  <div className="section-head"><h2 id="insight-h">What stands out</h2><Link to="/app/analytics">Analytics</Link></div>
+                  <Insights insights={data.insights.slice(0, 4)} />
+                </section>
+<section className="section" aria-labelledby="merch-h">
+                    <div className="section-head"><h2 id="merch-h">Top merchants</h2></div>
+                    <table className="ledger">
+                      <tbody>
+                        {data.top_merchants.map((t) => (
+                          <tr key={t.merchant}>
+                            <td><div style={{ fontWeight: 500 }}>{t.merchant}</div><div className="share">{t.category} · {t.count} visit{t.count > 1 ? "s" : ""}</div></td>
+                            <td className="amt">{inr(t.total)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </section>
                 </div>
                 <div>
 <section className="section" aria-labelledby="budget-h" data-testid="overview-budgets">
@@ -153,36 +171,12 @@ export default function Overview() {
                   )}
                 </section>
 <section className="section" aria-labelledby="anom-h" data-testid="anomalies">
-                    <div className="section-head"><h2 id="anom-h">Worth a look</h2><span className="muted small" title="Flagged when an amount is far above your own median for that category (robust z-score > 3.5 and at least 2x the median; needs 6 past expenses)">unusual for you</span></div>
-                    {data.anomalies.length === 0 ? (
-                      <p className="muted">{data.anomalies_ready ? "Nothing out of the ordinary this month."
-                        : "Needs a few weeks of data: at least 6 expenses in a category before the app can tell what is unusual for you."}</p>
-                    ) : (
-                      <ul className="anomalies">
-                        {data.anomalies.map((a) => (
-                          <li key={a.id}>
-                            <div>
-                              <div style={{ fontWeight: 500 }}>{a.merchant} <span className="muted small num">· {dayMonth(a.date)}</span></div>
-                              <div className="small" style={{ color: "var(--terra-ink)" }} title={a.anomaly?.detail}>{a.anomaly?.reason}</div>
-                            </div>
-                            <span className="amt">{inr0(a.amount)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <div className="section-head"><h2 id="anom-h">Worth a look</h2><span className="muted small">unusual for you</span></div>
+                    <Unusual large={data.anomalies} alerts={data.alerts} history={data.history} quiet="Nothing out of the ordinary this month." />
                   </section>
-<section className="section" aria-labelledby="merch-h">
-                    <div className="section-head"><h2 id="merch-h">Top merchants</h2></div>
-                    <table className="ledger">
-                      <tbody>
-                        {data.top_merchants.map((t) => (
-                          <tr key={t.merchant}>
-                            <td><div style={{ fontWeight: 500 }}>{t.merchant}</div><div className="share">{t.category} · {t.count} visit{t.count > 1 ? "s" : ""}</div></td>
-                            <td className="amt">{inr(t.total)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+<section className="section" aria-labelledby="recent-h" data-testid="recent">
+                    <div className="section-head"><h2 id="recent-h">Latest expenses</h2><Link to={`/app/expenses?month=${month}`}>See all</Link></div>
+                    <Recent rows={data.recent} />
                   </section>
                 </div>
               </div>

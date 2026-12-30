@@ -9,11 +9,11 @@ export function ItemsEditor({ items, onChange }: { items: LineItem[]; onChange: 
     <div className="table-scroll">
       <table className="ledger items-table">
         <thead>
-          <tr><th>Item</th><th className="amt" style={{ width: 70 }}>Qty</th><th className="amt" style={{ width: 120 }}>Amount</th><th className="actions"><span className="visually-hidden">Remove</span></th></tr>
+          <tr><th>Item</th><th className="amt" style={{ width: 70 }}>Qty</th><th className="amt hide-sm" style={{ width: 90 }}>Each</th><th className="amt" style={{ width: 120 }}>Amount</th><th className="actions"><span className="visually-hidden">Remove</span></th></tr>
         </thead>
         <tbody>
           {items.length === 0 && (
-            <tr><td colSpan={4} className="muted small">No line items. They're optional — add them if you want item-level search.</td></tr>
+            <tr><td colSpan={5} className="muted small">No line items. They're optional — add them if you want item-level search.</td></tr>
           )}
           {items.map((it, i) => (
             <tr key={i}>
@@ -21,6 +21,7 @@ export function ItemsEditor({ items, onChange }: { items: LineItem[]; onChange: 
                 onChange={(e) => set(i, { name: e.target.value })} /></td>
               <td><input className="input num" aria-label={`Item ${i + 1} quantity`} type="number" min={0} step="any" value={it.qty}
                 onChange={(e) => set(i, { qty: Number(e.target.value) })} /></td>
+              <td className="amt small muted num hide-sm">{Number(it.qty) > 0 && Number(it.price) > 0 ? inr(Number(it.price) / Number(it.qty)) : "—"}</td>
               <td><input className="input num" aria-label={`Item ${i + 1} amount`} type="number" min={0} step="0.01" value={it.price}
                 onChange={(e) => set(i, { price: Number(e.target.value) })} /></td>
               <td className="actions">
@@ -31,7 +32,7 @@ export function ItemsEditor({ items, onChange }: { items: LineItem[]; onChange: 
           ))}
         </tbody>
         {items.length > 0 && (
-          <tfoot><tr><td>Items total</td><td /><td className="amt num">{inr(sum)}</td><td /></tr></tfoot>
+          <tfoot><tr><td>Items total</td><td /><td className="hide-sm" /><td className="amt num">{inr(sum)}</td><td /></tr></tfoot>
         )}
       </table>
       <button type="button" className="btn btn-sm btn-ghost" style={{ marginTop: 6 }}
