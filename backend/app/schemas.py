@@ -40,6 +40,29 @@ class LineItem(BaseModel):
     price: float = Field(default=0, ge=0, le=10_000_000)
 
 
+class BillDetails(BaseModel):
+    """What else is printed on the bill. Everything is optional."""
+    address: str | None = Field(default=None, max_length=200)
+    gstin: str | None = Field(default=None, max_length=15, pattern=r"^\s*[0-9A-Za-z]*\s*$")
+    phone: str | None = Field(default=None, max_length=20)
+    bill_no: str | None = Field(default=None, max_length=30)
+    time: str | None = Field(default=None, pattern=r"^(([01]\d|2[0-3]):[0-5]\d)?$")
+    currency: str | None = Field(default=None, max_length=3)
+    subtotal: float | None = Field(default=None, ge=0, le=10_000_000)
+    cgst: float | None = Field(default=None, ge=0, le=10_000_000)
+    sgst: float | None = Field(default=None, ge=0, le=10_000_000)
+    igst: float | None = Field(default=None, ge=0, le=10_000_000)
+    other_tax: float | None = Field(default=None, ge=0, le=10_000_000)
+    service_charge: float | None = Field(default=None, ge=0, le=10_000_000)
+    discount: float | None = Field(default=None, ge=0, le=10_000_000)
+    round_off: float | None = Field(default=None, ge=-100, le=100)
+
+    @field_validator("address", "gstin", "phone", "bill_no", "currency")
+    @classmethod
+    def _tidy(cls, v: str | None):
+        return " ".join(v.split()) or None if v else None
+
+
 class ExpenseIn(BaseModel):
     merchant: str = Field(min_length=1, max_length=80)
     amount: float = Field(gt=0, le=10_000_000)
@@ -50,6 +73,8 @@ class ExpenseIn(BaseModel):
     items: list[LineItem] = Field(default_factory=list, max_length=60)
     notes: str = Field(default="", max_length=300)
     receipt_id: str | None = None
+    details: BillDetails | None = None
+    check_duplicates: bool = False  # True: answer 409 with the matches instead of saving a probable duplicate
     suggested_category: str | None = None
     source: Literal["manual", "quick", "sms", "csv"] = "manual"  # a receipt_id makes it "scan"
 
@@ -61,6 +86,13 @@ class ExpenseIn(BaseModel):
     @classmethod
     def _strip(cls, v: str):
         return v.strip()
+
+
+class DuplicateIn(BaseModel):
+    merchant: str = Field(default="", max_length=80)
+    amount: float = Field(gt=0, le=10_000_000)
+    date: Date
+    bill_no: str | None = Field(default=None, max_length=30)
 
 
 class BulkIn(BaseModel):
@@ -77,6 +109,7 @@ class ExpensePatch(BaseModel):
     payment_mode: str | None = None
     items: list[LineItem] | None = Field(default=None, max_length=60)
     notes: str | None = Field(default=None, max_length=300)
+    details: BillDetails | None = None
 
     _cat = field_validator("category")(lambda v: check_category(v))
     _pm = field_validator("payment_mode")(lambda v: check_payment(v))

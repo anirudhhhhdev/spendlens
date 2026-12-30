@@ -25,4 +25,4 @@ EXPOSE 8000
 # Render sets $PORT. uvicorn does NOT rewrite the client address from X-Forwarded-For: with
 # --forwarded-allow-ips='*' it took the left-most, client-controlled entry, so anyone could fake their IP.
 # app/ratelimit.py reads only the entry Render appends (TRUSTED_PROXY_HOPS, 1 in production).
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers --no-access-log"]
