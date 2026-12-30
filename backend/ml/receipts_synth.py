@@ -176,6 +176,60 @@ def make_receipt(rng: random.Random, shop=None, on: date | None = None) -> tuple
     return lines, truth
 
 
+def valid_gstin(rng: random.Random) -> str:
+    """An invented GSTIN with a correct check character."""
+    from app.pipeline.details import gstin_check_char
+    up = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    first = (f"{rng.randint(1, 37):02d}" + "".join(rng.choice(up) for _ in range(5)) + f"{rng.randint(0, 9999):04d}"
+             + rng.choice(up) + str(rng.randint(1, 9)) + "Z")
+    return first + gstin_check_char(first)
+
+
+def make_detailed_receipt(rng: random.Random, shop=None, on: date | None = None) -> tuple[list[tuple[str, str]], Truth, dict]:
+    """make_receipt plus what the bill-details extractor reads: a valid GSTIN, sometimes IGST instead of CGST + SGST,
+    sometimes a discount or a service charge. Returns (lines, truth, details). make_receipt itself is left alone,
+    because the published synthetic scores depend on it."""
+    lines, truth = make_receipt(rng, shop, on)
+    gstin = valid_gstin(rng)
+    d: dict = {"gstin": gstin, "address": lines[2][1], "currency": "INR"}
+    lines = [("c", f"GSTIN: {gstin}") if t.startswith("GSTIN") else (s, t) for s, t in lines]
+    for _, t in lines:
+        if t.startswith("Ph:"):
+            d["phone"] = t[3:].strip()
+        elif t.startswith("Bill No:"):
+            d["bill_no"] = t.split()[2]
+        elif t.startswith("Time:"):
+            d["time"] = t.split()[1]
+    start = next((i for i, (_, t) in enumerate(lines) if t.startswith("Sub Total")), None)
+    if start is None:  # fuel slip: no tax lines
+        return lines, truth, d
+    end = next(i for i, (_, t) in enumerate(lines) if i > start and t.startswith(truth.total_label))
+    sub = round(sum(i["price"] for i in truth.items), 2)
+    rate = float(next(t for _, t in lines if t.startswith("CGST")).split("@")[1].split("%")[0])
+    disc = round(sub * rng.choice([0.05, 0.1]), 2) if rng.random() < 0.35 else 0.0
+    service = round(sub * 0.05, 2) if truth.category == "Food & Dining" and rng.random() < 0.4 else 0.0
+    base = sub - disc + service
+    half = round(base * rate / 100, 2)
+    block = [("n", _lr("Sub Total", _money(sub)))]
+    if disc:
+        block.append(("n", _lr("Discount", _money(disc))))
+    if service:
+        block.append(("n", _lr("Service Charge", _money(service))))
+    if rng.random() < 0.25:
+        block.append(("n", _lr(f"IGST @{2 * rate:g}%", _money(2 * half))))
+        d["igst"] = round(2 * half, 2)
+    else:
+        block += [("n", _lr(f"CGST @{rate}%", _money(half))), ("n", _lr(f"SGST @{rate}%", _money(half)))]
+        d |= {"cgst": half, "sgst": half}
+    raw = base + 2 * half
+    truth.total, truth.tax = float(round(raw)), round(2 * half, 2)
+    if abs(truth.total - raw) >= 0.01:
+        block.append(("n", _lr("Round Off", f"{truth.total - raw:+.2f}")))
+    block += [("n", "-" * COLS), ("bold", _lr(truth.total_label, "Rs." + _money(truth.total)))]
+    d |= {"subtotal": sub} | ({"discount": disc} if disc else {}) | ({"service_charge": service} if service else {})
+    return lines[:start] + block + lines[end + 1:], truth, d
+
+
 def render(lines: list[tuple[str, str]], rng: random.Random, clean: bool = False) -> Image.Image:
     fs = 26
     font = ImageFont.truetype(str(FONT_DIR / "DejaVuSansMono.ttf"), fs)

@@ -13,11 +13,11 @@ from . import ROOT
 
 OUT = ROOT / "backend" / "app" / "evaluations.json"
 RUNS = {
-    "receipts_real_sroie": ("sroie_main_parser14-20261227", "parser_1_4",
+    "receipts_real_sroie": ("sroie_main_parser15-20261230", "parser_1_5",
                             "Test receipts. One rule for totals (1.2) was added after an earlier run on them."),
-    "receipts_real_sroie_dev": ("sroie_dev_parser14-20261227", "parser_1_4", "Receipts the rules were written against."),
-    "receipts_real_cord": ("cord_main_parser14-20261227", "parser_1_4", "Indonesian receipts; only the total is labelled."),
-    "receipts_synthetic_test": ("synthetic_main_parser14-20261227", "parser_1_4", "Clean generated Indian receipts."),
+    "receipts_real_sroie_dev": ("sroie_dev_parser15-20261230", "parser_1_5", "Receipts the rules were written against."),
+    "receipts_real_cord": ("cord_main_parser15-20261230", "parser_1_5", "Indonesian receipts; only the total is labelled."),
+    "receipts_synthetic_test": ("synthetic_main_parser15-20261230", "parser_1_5", "Clean generated Indian receipts."),
 }
 
 

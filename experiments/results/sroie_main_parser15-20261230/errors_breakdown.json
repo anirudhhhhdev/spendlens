@@ -1,0 +1,27 @@
+{
+  "n_errors": 164,
+  "by_field_and_cause": {
+    "total": {
+      "ocr_digit": 21,
+      "wrong_keyword_line": 20,
+      "fallback_largest": 20,
+      "not_found": 7,
+      "amount_format": 1
+    },
+    "date": {
+      "not_found": 27,
+      "ocr_digit": 14,
+      "wrong_date_line": 5
+    },
+    "merchant": {
+      "wrong_header_line": 33,
+      "ocr_garbled": 10,
+      "not_found": 5,
+      "lexicon_false_match": 1
+    }
+  },
+  "confidently_wrong_(conf>=0.6)": {
+    "total": 34,
+    "date": 17
+  }
+}
