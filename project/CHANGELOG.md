@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (`claude/keen-gates-abrugh`, on top of the clean-up)
+- Bill details, parser 1.5, turned photos
+- Unusual purchases by shop, repeated payments, busy months and shops, regular payments, insights
+- Analytics page, filters, Excel export, duplicate question, `TESTING_REPORT.md`
+
 ## Unreleased (`cleanup-2026-12`)
 - A9 passwords: 8 characters to 72 bytes, no more 500
 - A5-A8 rate limits: spoof-proof IP, no lockout of the owner, bounded memory, sign-up / scan / suggest limits

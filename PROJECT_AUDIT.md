@@ -1,7 +1,8 @@
 # SpendLens project audit
 
 Audited on 2026-12-30, on commit `a6207cb` (branch `cleanup-2026-12`), by reading the source, running every
-test suite and calling the live site. The "Status now" column is updated as the roadmap below is finished.
+test suite and calling the live site. The first table shows the state on that day; the roadmap at the
+end shows what has been finished since.
 
 ## Where the project stood
 
@@ -43,14 +44,14 @@ npm vulnerabilities, CI green. The app was already usable end to end on a local 
 
 | # | Work | Status |
 |---|---|---|
-| 1 | Receipt details: address, GSTIN, phone, bill number, time, subtotal, CGST/SGST/IGST, discount, currency, unit price | pending |
-| 2 | Duplicate check for scans and manual entry | pending |
-| 3 | Wider unusual-spending checks | pending |
-| 4 | Analytics and insights, each with the transactions behind it | pending |
-| 5 | Filters by date range and merchant; Excel export with a summary | pending |
-| 6 | Dashboard additions and analytics page | pending |
-| 7 | Classifier comparison with Multinomial NB and Linear SVM | pending |
-| 8 | Preprocessing: measure skipping steps on clean images | pending |
-| 9 | Tests for all of it and `TESTING_REPORT.md` | pending |
-| 10 | Documentation set, CI, draft pull request | pending |
+| 1 | Receipt details: address, GSTIN, phone, bill number, time, subtotal, CGST/SGST/IGST, discount, currency, unit price | done: `pipeline/details.py` |
+| 2 | Duplicate check for scans and manual entry | done: `services/duplicates.py` |
+| 3 | Wider unusual-spending checks | done: `services/anomaly.py`, `services/alerts.py` |
+| 4 | Analytics and insights, each with the transactions behind it | done: `services/insights.py`, `/api/insights/analytics` |
+| 5 | Filters by date range and merchant; Excel export with a summary | done: shared filters, `services/export.py` |
+| 6 | Dashboard additions and analytics page | done: `pages/Overview.tsx`, `pages/Analytics.tsx` |
+| 7 | Classifier comparison with Multinomial NB and Linear SVM | done: logistic regression kept, see `MODEL_EVALUATION.md` |
+| 8 | Preprocessing: measure skipping steps on clean images | done: measured, noise removal stays on |
+| 9 | Tests for all of it and `TESTING_REPORT.md` | done: `experiments/acceptance.py` writes `TESTING_REPORT.md` |
+| 10 | Documentation set, CI, draft pull request | done: draft pull request 3 |
 | 11 | Deployment: needs the new database password and the owner's go-ahead | waiting for the owner |

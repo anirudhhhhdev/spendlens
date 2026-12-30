@@ -1,8 +1,89 @@
-# Evaluation
+# Model evaluation
 
-Every number here comes from a run saved in `experiments/results/<name>/`. [`experiments/reports/summary.md`](../experiments/reports/summary.md) is generated from those files.
+Every number here comes from a run saved in `experiments/results/<name>/`. [`experiments/reports/summary.md`](experiments/reports/summary.md) is generated from those files.
+**No real Indian bills, bank data or real users were available.** Each table says whether its data is real, computer-generated or simulated.
 
-## Current results (parser 1.4, category model of 2026-12-26)
+## Current results (30 December 2026, parser 1.5)
+
+### Reading receipts, parser 1.4 → 1.5 (exact match, same OCR text)
+
+| test set | receipts | total | totals the app does not question | totals it asks you to check | shop name | date |
+|---|---|---|---|---|---|---|
+| SROIE test (**real**, Malaysia) `sroie_main_turn` | 200 | 60.5% → **65.5%** | 70.6% → **77.5%** right | 27.7% → 28.6% right | 45.5%, same | 77.0%, same |
+| SROIE development (rules were tuned here) `sroie_dev_turn` | 150 | 62.4% → 67.1% | 72.1% → 78.5% | 18.5% → 17.9% | 44.0%, same | 82.0%, same |
+| CORD test (**real**, Indonesia) `cord_main_turn` | 100 | 25.3%, same | 57.1%, same | 6.7%, same | not labelled | not labelled |
+| Indian bills (**computer-generated**) `synthetic_main_turn` | 60 | 100%, same | 100% | none flagged | 100% | 100% |
+
+Parser 1.5 no longer takes totals from the GST summary table. It was tuned on the development receipts, frozen and scored once on
+the test receipts. One older rule (parser 1.2) was added after looking at mistakes on the test receipts, so that total is slightly
+flattered. Character errors (CER) are 0.198 on SROIE, 0.534 on CORD and 0.005 on the generated bills; word errors (WER) 0.441, 1.053
+and 0.028.
+
+### Bill details (`details-parser15`)
+
+On 60 **computer-generated** bills not used for tuning: address, bill number, currency, IGST, phone, subtotal and time 100%;
+GSTIN 95.0%; discount 93.3%; SGST 92.3%; CGST 87.2%; service charge 66.7% (few bills have one). Nothing was filled in that was not printed.
+On **real** SROIE receipts the shop address was recognisable on 66.5% of the 200 test receipts (76.0% in development).
+
+### Photos taken sideways or upside down (`turned-photos`)
+
+| turned by | 25 **real** receipts, total right | 15 generated bills | seconds per real receipt |
+|---|---|---|---|
+| 0° | 72% → 72% | 100% → 100% | 1.74 → 2.35 |
+| 90° | 0% → **72%** | 0% → 100% | 3.85 → 6.95 |
+| 180° | 0% → **68%** | 0% → 100% | 2.20 → 4.79 |
+| 270° | 0% → **68%** | 0% → 100% | 4.08 → 7.00 |
+
+**What it costs:** on upright receipts it brings nothing and takes time, because unsure reads are tried in other directions too: 1.82 → 2.15 s
+on average on the SROIE test, and 2.9 → 4.9 s for the slowest 5%. A photo that could not be read at all was judged worse than a slower scan.
+
+### Can noise removal be skipped on clean photos? No (`skip-denoise`)
+
+On 37 **real** receipts with little noise, skipping it saved a third of the time (1348 → 903 ms) but totals fell from 64.9% to 59.5%.
+It stays on.
+
+### Category model (**synthetic** data: made-up purchases, shops and item words never seen in training)
+
+`category_compare`, 1,245 test rows. The choice was made on the separate validation rows, not on this table.
+
+| model | accuracy | precision | recall | F1 | F1 on validation |
+|---|---|---|---|---|---|
+| most common category | 12.0% | 0.012 | 0.100 | 0.021 | 0.023 |
+| keyword rules | 45.9% | 0.743 | 0.454 | 0.470 | 0.496 |
+| Multinomial Naive Bayes | 71.6% | 0.724 | 0.719 | 0.716 | 0.625 |
+| Complement Naive Bayes | 73.7% | 0.742 | 0.741 | 0.736 | 0.602 |
+| Linear SVM | 75.7% | 0.766 | 0.762 | 0.759 | 0.646 |
+| **logistic regression (used)** | 75.4% | 0.769 | 0.758 | 0.760 | **0.651** |
+
+- All use the same TF-IDF features. Precision, recall and F1 are averages over the ten categories, each counting the same.
+- **Complement Naive Bayes was asked for and measured, but it is not the model in the app**: it was behind on validation. Linear SVM is
+  practically level with logistic regression, but its confidence is far off (ECE 0.441 against 0.074), and the app needs a
+  trustworthy confidence to say "not sure".
+- Below 50% confidence the app makes no suggestion. It suggests for 70.3% of the rows and is right on 93.9% of those.
+- Training rows are weighted by class, because the categories differ in size. The confusion matrix is in
+  [`category_compare-20261230`](experiments/results/category_compare-20261230).
+
+### Unusual purchases (**simulated** spending of 100 users, 600 planted unusual purchases, `anomaly-compare`)
+
+| rule | precision | recall | F1 | false alarms per user and month |
+|---|---|---|---|---|
+| earlier rule (one limit per category) | 0.087 | 0.787 | 0.156 | 8.28 |
+| IQR, 1.5 × | 0.101 | 0.688 | 0.176 | 6.14 |
+| IQR, 3 × | 0.130 | 0.533 | 0.209 | 3.58 |
+| Isolation Forest | 0.699 | 0.723 | 0.711 | **0.31** |
+| **shop first, robust z-score of the logarithm (used)** | 0.693 | **0.847** | **0.762** | 0.38 |
+
+The simulation draws amounts from a log-normal distribution, which favours a rule that works on logarithms. Real spending may behave
+differently. The Isolation Forest raised slightly fewer false
+alarms but missed more, was about ten times slower (98.5 against 10.1 ms per user) and cannot say why it flagged something.
+
+### Pattern alerts (**simulated**, 200 users, `pattern-alerts`)
+
+Users with steady habits got 0.34 false alerts in the month tested. Planted changes were found in 77.5% (one category up), 80% (one shop
+visited far more) and 100% (same payment twice) of cases.
+
+# Previous step: parser 1.4 and the category model of 2026-12-26
+
 
 Real and synthetic results are kept apart on purpose. The rules were tuned on the SROIE *train* receipts,
 frozen, and then scored **once** on the 200 test receipts. One older rule for totals (parser 1.2) was
@@ -23,7 +104,7 @@ Totals the app does not ask you to check are right 70.6% of the time on the SROI
 The date dropped by 3 receipts out of 200 and the totals did not move: the gain of 1.4 is the shop name.
 
 No labelled set of real **Indian** bills exists yet, so accuracy on Indian bills is unknown. See
-[REAL_RECEIPTS.md](REAL_RECEIPTS.md) for how to measure it.
+[REAL_RECEIPTS.md](docs/REAL_RECEIPTS.md) for how to measure it.
 
 ### Speed and upload size
 
@@ -117,11 +198,11 @@ without a check. Review the new files and commit them; rolling back is a `git re
 
 ## Experiment runs
 
-See [`experiments/README.md`](../experiments/README.md) for the run list and how to add one. Every run
+See [`experiments/README.md`](experiments/README.md) for the run list and how to add one. Every run
 folder stores the config, git commit, library and Tesseract versions, dataset hash and subset hash,
-metrics and error files. [`experiments/reports/summary.md`](../experiments/reports/summary.md) is
-generated from them. [`receipts.md`](../experiments/reports/receipts.md) and
-[`classifier.md`](../experiments/reports/classifier.md) are the written analyses.
+metrics and error files. [`experiments/reports/summary.md`](experiments/reports/summary.md) is
+generated from them. [`receipts.md`](experiments/reports/receipts.md) and
+[`classifier.md`](experiments/reports/classifier.md) are the written analyses.
 
 # Earlier results (kept for comparison)
 
@@ -144,7 +225,7 @@ are stored under `experiments/results/`. Real and synthetic results are kept apa
 | CORD test — `cord_main_parser13` | 1.2 → **1.3** | 100 (95 with total) | — | — | 24.2% → 25.3% | 0.535 | 0.7 |
 
 Parser 1.3 adds OCR-error correction and stops the total fallback from picking cash-tendered lines
-(details and the dev-split check in [`experiments/reports/ocr_quality.md`](../experiments/reports/ocr_quality.md)).
+(details and the dev-split check in [`experiments/reports/ocr_quality.md`](experiments/reports/ocr_quality.md)).
 The 1.3 rows were measured on 2026-11-26 on a 4-CPU container.
 
 **Field-level precision / recall (parser 1.3, SROIE test, 200 receipts).** Precision = correct / filled
@@ -192,7 +273,7 @@ preprocessing (clean: 60%):
   −0.72 to −0.83, vs −0.32 to −0.39 for sharpness). The retake hints were recalibrated on this: they now
   flag 7% of real SROIE receipts (totals right 21% vs 63%) instead of firing on most of them.
 
-Full tables, the failed fix and the hint calibration: [`experiments/reports/ocr_quality.md`](../experiments/reports/ocr_quality.md).
+Full tables, the failed fix and the hint calibration: [`experiments/reports/ocr_quality.md`](experiments/reports/ocr_quality.md).
 
 These are receipts from other countries. SROIE merchants are Malaysian companies whose headers
 often start with a person's name, and CORD writes `40.000` for forty thousand. Low merchant and CORD

@@ -61,3 +61,17 @@ parser-only change can be re-scored in seconds.
 
 Reports: `reports/summary.md` (generated tables), `reports/receipts.md` and `reports/classifier.md`
 (written analysis).
+
+## Runs of 2026-12-30
+
+| run | data | what it answers | result |
+|---|---|---|---|
+| `*_parser15-20261230` | SROIE, CORD (**real**), synthetic | Does ignoring the GST summary table help totals? | SROIE test 60.5% → 65.5%, CORD unchanged |
+| `*_turn-20261230` | the same | Does trying other directions change upright photos? | same accuracy, slower on average |
+| `turned-photos` | 25 **real**, 15 synthetic | Are sideways and upside-down photos read? | real totals 0% → 68–72% |
+| `details-parser15` | synthetic, SROIE addresses (**real**) | How well are the bill details read? | see `MODEL_EVALUATION.md` |
+| `skip-denoise` | 90 **real**, 30 synthetic | Can clean photos skip noise removal? | no: 64.9% → 59.5% |
+| `category_compare-20261230` | **synthetic** | Which classifier? | logistic regression, best on validation |
+| `anomaly-compare` | **simulated** users | Which rule for unusual purchases? | F1 0.156 → 0.762 |
+| `pattern-alerts` | **simulated** users | How noisy are the pattern alerts? | 0.34 a month for steady users |
+| `acceptance` | synthetic | Does every feature work? Writes `TESTING_REPORT.md` | 41 of 42 |
