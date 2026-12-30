@@ -161,7 +161,7 @@ export default function Analytics() {
               </div>
 
               <div className="grid-2">
-                <Bars title="By merchant" rows={data.by_merchant.slice(0, 10).map((t) => ({ name: t.merchant, total: t.total,
+                <Bars title={data.by_merchant.length > 10 ? "By merchant (top 10)" : "By merchant"} rows={data.by_merchant.slice(0, 10).map((t) => ({ name: t.merchant, total: t.total,
                   sub: `${t.count} × about ${inr0(t.average)}`, onOpen: () => open({ merchant: t.merchant }) }))} />
                 <section className="section" aria-labelledby="rec-h" data-testid="recurring">
                   <div className="section-head"><h2 id="rec-h">Regular payments</h2></div>

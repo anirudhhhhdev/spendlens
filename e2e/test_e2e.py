@@ -360,6 +360,7 @@ def test_overview_and_analytics(page: Page):
     page.get_by_role("navigation").get_by_role("link", name="Analytics").click()
     expect(page.get_by_test_id("analytics-figures")).to_be_visible()
     expect(page.get_by_test_id("recurring")).to_contain_text("Netflix")
+    shot(page, "analytics.png")
     page.get_by_test_id("analytics-insights").get_by_text("Show the", exact=False).first.click()
     expect(page.get_by_test_id("analytics-insights").locator(".purchases li").first).to_be_visible()
 

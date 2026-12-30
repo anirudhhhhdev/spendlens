@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from gridfs.errors import NoFile
 
 from ..db import get_bucket
-from ..money import items_to_api, paise_of, to_rupees
+from ..money import details_to_api, items_to_api, paise_of, to_rupees
 
 # collections whose documents carry a plain user_id; receipt photos live in GridFS (metadata.user_id)
 USER_COLLECTIONS = ("expenses", "budgets", "merchant_overrides", "category_feedback")
@@ -37,6 +37,8 @@ def _clean(doc: dict) -> dict:
             out.pop(f"{field}_paise", None)
     if "items" in doc:
         out["items"] = items_to_api(doc["items"])
+    if "details" in doc:
+        out["details"] = details_to_api(doc["details"])
     return out
 
 
