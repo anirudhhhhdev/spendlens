@@ -63,3 +63,28 @@ def test_ocr_timeout_can_be_set_in_the_env_file(tmp_path):
     env.write_text("OCR_TIMEOUT_S=120\n", encoding="utf-8")
     assert Settings(_env_file=env).ocr_timeout_s == 120
     assert Settings(_env_file=None).ocr_timeout_s == 30
+
+
+@needs_tesseract
+@pytest.mark.parametrize("angle", [90, 180, 270])
+def test_a_turned_photo_is_read(angle):
+    import io
+
+    from app.pipeline.ocr import run_ocr
+    from app.pipeline.receipt import parse_lines
+    from ml.receipts_synth import generate
+    from PIL import Image
+    image, truth = generate(1, seed=55)[0][:2]
+    buf = io.BytesIO()
+    Image.open(io.BytesIO(image)).convert("RGB").rotate(angle, expand=True).save(buf, "JPEG", quality=92)
+    r = run_ocr(buf.getvalue())
+    assert r["turned"] in (90, 180, 270) and parse_lines(r["lines"])["fields"]["total"]["value"] == truth.total
+    assert run_ocr(image)["turned"] == 0
+
+
+@needs_tesseract
+def test_a_photo_without_text_is_left_as_it_is():
+    from app.pipeline.ocr import run_ocr
+    blank = cv2.imencode(".jpg", np.full((900, 700, 3), 235, np.uint8))[1].tobytes()
+    r = run_ocr(blank)
+    assert r["turned"] == 0 and r["mean_conf"] < 55
