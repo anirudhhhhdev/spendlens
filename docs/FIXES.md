@@ -12,6 +12,7 @@
 | Search text appeared in the server's access log | Uvicorn logs full addresses | that log is off; the app's own log has no query strings |
 | Bill numbers after "Invoice # :" were missed | a word-boundary slip in the pattern | pattern fixed, with a test |
 | The "download everything" file listed CGST in paise under an internal name | bill details were not converted for that file | converted, with a test |
+| Sign-in said only "Something went wrong" when the database refused the login (seen live on 2026-12-31) | the 503 answer covered signed-in requests only | every request gets 503 with a reason, and the log names the cause |
 | Week and month buttons were cut off on phones | the heading did not wrap | it wraps; every page is checked at 375 px |
 
 **Open:** on the first bill Tesseract reads the date `27.12.26` as `27712.26`, so the "Date" scenario fails. It is not repaired,

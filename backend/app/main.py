@@ -7,11 +7,12 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import auth
 from .config import get_settings
-from .db import close_client, ensure_indexes, get_db
+from .db import close_client, ensure_indexes, get_db, outage
 from .pipeline.ocr import ocr_status, tesseract_version
 from .ratelimit import client_ip
 from .routers import budgets, categories, expenses, imports, insights, receipts
@@ -37,7 +38,7 @@ async def _ensure_indexes_until_done():
             STATE["indexes_ready"] = True
             return
         except Exception as e:  # unreachable database, auth error, ...
-            log.warning("could not create indexes yet (%s); retrying in %.0fs", type(e).__name__, delay)
+            log.warning("database not ready (%s); retrying in %.0fs", outage(e) or type(e).__name__, delay)
             await asyncio.sleep(delay)
             delay = min(delay * 2, 120)
 
@@ -59,7 +60,7 @@ async def lifespan(app: FastAPI):
         await asyncio.wait_for(ensure_indexes(), timeout=10)
         STATE["indexes_ready"] = True
     except Exception as e:  # database unreachable: start anyway, report "degraded", keep retrying
-        log.warning("database not ready at startup (%s); serving in degraded mode", type(e).__name__)
+        log.warning("database not ready at startup (%s); serving in degraded mode", outage(e) or type(e).__name__)
         tasks.append(asyncio.create_task(_ensure_indexes_until_done()))
     get_model()          # load the classifier once (degrades, never crashes)
     tesseract_version()  # probe (and cache) Tesseract once
@@ -106,6 +107,17 @@ async def http_error(_: Request, exc: HTTPException):
 async def validation_error(_: Request, exc: RequestValidationError):
     detail = [{"loc": [str(p) for p in e["loc"]], "msg": e["msg"]} for e in exc.errors()]
     return JSONResponse({"detail": detail, "status": 422}, status_code=422)
+
+
+@app.exception_handler(PyMongoError)
+async def database_error(request: Request, exc: PyMongoError):
+    """A database that is away or refuses the login is a 503 on every path, also on those without a session."""
+    why = outage(exc)
+    if why is None:
+        return await unhandled(request, exc)
+    log.error("database not available: %s", why)
+    return JSONResponse({"detail": "The database is not reachable right now. Try again in a minute.", "status": 503},
+                        status_code=503, headers={"Retry-After": "30"})
 
 
 @app.exception_handler(Exception)

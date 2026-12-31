@@ -37,6 +37,11 @@ On **real** SROIE receipts the shop address was recognisable on 66.5% of the 200
 **What it costs:** on upright receipts it brings nothing and takes time, because unsure reads are tried in other directions too: 1.82 → 2.15 s
 on average on the SROIE test, and 2.9 → 4.9 s for the slowest 5%. A photo that could not be read at all was judged worse than a slower scan.
 
+### Speed on the live server (`live_latency-before`)
+
+The version of November 2026, on the free server: median 14.2 s for a scan (13.2 to 16.0 s, six scans of three **computer-generated** bills
+of about 330 kB). The new version has not been measured there yet.
+
 ### Can noise removal be skipped on clean photos? No (`skip-denoise`)
 
 On 37 **real** receipts with little noise, skipping it saved a third of the time (1348 → 903 ms) but totals fell from 64.9% to 59.5%.

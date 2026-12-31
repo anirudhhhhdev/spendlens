@@ -4,7 +4,7 @@ import pytest
 from app import main
 from app.config import get_settings
 from fastapi.testclient import TestClient
-from pymongo.errors import ServerSelectionTimeoutError
+from pymongo.errors import OperationFailure, ServerSelectionTimeoutError
 
 
 class _DeadDB:
@@ -53,6 +53,26 @@ def test_database_outage_is_503_not_401(client, auth_headers, monkeypatch):
     monkeypatch.setattr(security, "get_db", lambda: _DeadDB())
     r = client.get("/api/auth/me", headers=auth_headers)
     assert r.status_code == 503, r.text
+
+
+@pytest.mark.parametrize("error,status,logged", [
+    (OperationFailure("bad auth : authentication failed", 8000), 503, "refused the user name or password"),
+    (ServerSelectionTimeoutError("no servers"), 503, "cannot be reached"),
+    (ServerSelectionTimeoutError("error=OperationFailure('bad auth')"), 503, "refused the user name or password"),
+    (OperationFailure("some other mistake", 2), 500, "unhandled error"),
+])
+def test_sign_in_says_when_the_database_is_away(monkeypatch, caplog, error, status, logged):
+    """Seen live on 2026-12-31: after a password change in Atlas, sign-in answered with a plain 500."""
+    from app import auth
+
+    def broken():
+        raise error
+    with TestClient(main.app, raise_server_exceptions=False) as c:
+        monkeypatch.setattr(auth, "get_db", broken)
+        r = c.post("/api/auth/login", json={"email": "a@example.com", "password": "secret123"})
+    assert r.status_code == status and logged in caplog.text
+    if status == 503:
+        assert "database is not reachable" in r.json()["detail"] and r.headers["retry-after"]
 
 
 def test_bad_token_is_still_401(client):
