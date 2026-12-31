@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import sys
 import urllib.request
@@ -106,8 +105,8 @@ def write_manifest() -> None:
     out = {}
     for name, src in SOURCES.items():
         p = path_for(name)
-        out[name] = {k: v for k, v in src.items()} | {"bytes": p.stat().st_size if p.exists() else None}
-    MANIFEST.write_text(json.dumps(out, indent=2) + "\n")
+        out[name] = dict(src) | {"bytes": p.stat().st_size if p.exists() else None}
+    MANIFEST.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
 
 def require(name: str) -> Path:

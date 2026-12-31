@@ -41,7 +41,7 @@ def inr(v: float) -> str:
 @pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
         yield b
         b.close()
 
@@ -73,10 +73,9 @@ def test_full_journey(page: Page, receipt):
     path, truth = receipt
     email = f"e2e-{uuid.uuid4().hex[:8]}@example.com"
 
-    # --- register
-    page.goto(f"{BASE}/login")
-    expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
-    page.get_by_role("button", name="New here? Create an account").click()
+    # --- register, from the public page
+    page.goto(BASE)
+    page.get_by_role("link", name="Sign up").click()
     page.get_by_label("Your name").fill("Meera Iyer")
     page.get_by_label("Email").fill(email)
     page.get_by_label("Password").fill("secret123")
@@ -104,6 +103,17 @@ def test_full_journey(page: Page, receipt):
     assert page.locator("[data-testid=ocr-overlay] rect").count() > 20
     if EXTRA_SHOTS:
         page.screenshot(path=str(EXTRA_SHOTS / "ocr-view.png"))
+    # tap a word on the bill to use it, then put the right total back with one tap
+    word = page.locator("[data-testid=ocr-overlay] rect", has_text="DMart").or_(
+        page.locator("[data-testid=ocr-overlay] rect", has_text="DMART")).first
+    word.click()
+    page.locator("#scan-merchant").fill("Wrong")
+    page.get_by_test_id("pick-bar").get_by_role("button", name="Merchant").click()
+    assert page.locator("#scan-merchant").input_value().lower().startswith("dmart")
+    page.locator("#scan-merchant").fill(truth.merchant)
+    page.locator("#scan-amount").fill("1")
+    page.get_by_test_id("other-totals").get_by_role("button", name=inr(truth.total)).click()
+    assert abs(float(page.locator("#scan-amount").input_value()) - truth.total) < 0.01
     page.get_by_role("tab", name="Your photo").click()
 
     # --- correct the category, save
@@ -127,23 +137,23 @@ def test_full_journey(page: Page, receipt):
 
     # --- the model abstains on an ambiguous name: saved as Uncategorised, flagged in the list
     page.get_by_role("button", name="Add expense").click()
-    page.locator("#exp-merchant").fill("Kumar Tiffin Centre")
+    page.locator("#exp-merchant").fill("Sharma & Sons")
     page.locator("#exp-amount").fill("90")
     expect(page.get_by_test_id("suggestion")).to_have_attribute("data-status", "low_confidence")
     expect(page.locator("#exp-category")).to_have_value("Uncategorised")
     page.get_by_role("button", name="Save expense").click()
     expect(rows).to_have_count(3)
-    kumar = rows.filter(has_text="Kumar Tiffin Centre")
+    kumar = rows.filter(has_text="Sharma & Sons")
     expect(kumar).to_contain_text("Needs a category")
     # delete asks first, and cancel keeps the row
-    kumar.get_by_role("button", name="Delete Kumar Tiffin Centre").click()
+    kumar.get_by_role("button", name="Delete Sharma & Sons").click()
     dialog = page.get_by_role("dialog", name="Delete this expense?")
     expect(dialog).to_be_visible()
     dialog.get_by_role("button", name="Cancel").click()
     expect(rows).to_have_count(3)
-    kumar.get_by_role("button", name="Delete Kumar Tiffin Centre").click()
+    kumar.get_by_role("button", name="Delete Sharma & Sons").click()
     dialog.get_by_role("button", name="Delete").click()
-    expect(page.get_by_text("Deleted Kumar Tiffin Centre")).to_be_visible()
+    expect(page.get_by_text("Deleted Sharma & Sons")).to_be_visible()
     expect(rows).to_have_count(2)
 
     # --- filter works
@@ -199,14 +209,82 @@ def test_full_journey(page: Page, receipt):
     expect(page.get_by_test_id("suggestion")).to_contain_text("Using your earlier choice")
 
 
-def test_demo_account_screens(page: Page, browser):
+def _sign_up(page: Page) -> str:
+    email = f"e2e-{uuid.uuid4().hex[:8]}@example.com"
     page.goto(f"{BASE}/login")
-    page.get_by_role("button", name="Use demo account").click()
+    page.get_by_role("button", name="New here? Create an account").click()
+    page.get_by_label("Your name").fill("Meera Iyer")
+    page.get_by_label("Email").fill(email)
+    page.get_by_label("Password").fill("secret123")
+    page.get_by_role("button", name="Create account").click()
+    expect(page.get_by_role("heading", name="Scan a receipt")).to_be_visible()
+    return email
+
+
+def test_import_and_quick_add(page: Page):
+    """B3: bank message, statement CSV (importing it twice adds nothing) and quick add."""
+    _sign_up(page)
+    today = date.today()
+    page.goto(f"{BASE}/app/import")
+    page.get_by_label("Paste one or more messages").fill(
+        f"Sent Rs.250.00\nFrom HDFC Bank A/C x1234\nTo CHAI POINT\nOn {today:%d/%m/%y}\nRef 612345678901\n\n"
+        "123456 is your OTP. Do not share it.")
+    page.get_by_role("button", name="Read messages").click()
+    expect(page.get_by_test_id("import-row")).to_have_count(1)
+    expect(page.get_by_text("Left out: 1 message that is not a payment.")).to_be_visible()
+    page.get_by_role("button", name="Save 1 expense").click()
+    expect(page.get_by_text("Saved 1 expense")).to_be_visible()
+
+    page.get_by_role("tab", name="Bank statement (CSV)").click()
+    csv = (f"Date,Narration,Withdrawal Amt.,Deposit Amt.\n{today:%d/%m/%y},UPI-CHAI POINT-CHAI@HDFC-1-X,250.00,\n"
+           f"{today:%d/%m/%y},POS 4321XX DECATHLON SPORTS,1499.00,\n{today:%d/%m/%y},SALARY,,25000.00\n")
+    page.get_by_test_id("csv-input").set_input_files({"name": "s.csv", "mimeType": "text/csv", "buffer": csv.encode()})
+    rows = page.get_by_test_id("import-row")
+    expect(rows).to_have_count(2)
+    expect(rows.first).to_contain_text("Probably saved already")
+    expect(rows.first.get_by_role("checkbox")).not_to_be_checked()
+    page.get_by_role("button", name="Save 1 expense").click()
+    expect(page.get_by_text("Saved 1 expense").last).to_be_visible()
+
+    page.get_by_role("navigation").get_by_role("link", name="Expenses").click()
+    expect(page.get_by_test_id("expense-row")).to_have_count(2)
+    page.get_by_test_id("quick-add").get_by_role("button", name="Chai Point").click()
+    page.get_by_label("Amount at Chai Point").fill("40")
+    page.get_by_role("button", name="Add", exact=True).click()
+    expect(page.get_by_test_id("expense-row")).to_have_count(3)
+
+
+def test_settings_and_account_deletion(page: Page):
+    """A10: change password, export, and deletion with a typed confirmation."""
+    email = _sign_up(page)
+    page.get_by_role("link", name="Settings").click()
+    expect(page.get_by_test_id("usage")).to_contain_text("0 photos")
+    page.get_by_label("Current password").fill("secret123")
+    page.get_by_label("New password").fill("another-secret")
+    page.get_by_role("button", name="Change password").click()
+    expect(page.get_by_text("Password changed")).to_be_visible()
+    with page.expect_download() as dl:
+        page.get_by_role("button", name="Download my data").click()
+    assert email in Path(dl.value.path()).read_text(encoding="utf-8")
+    page.get_by_text("Delete my account and everything in it").click()
+    delete = page.get_by_role("button", name="Delete my account")
+    page.get_by_label("Password", exact=True).fill("another-secret")
+    expect(delete).to_be_disabled()
+    page.get_by_label("Type DELETE to confirm").fill("DELETE")
+    delete.click()
+    expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+    page.get_by_label("Email").fill(email)
+    page.get_by_label("Password").fill("another-secret")
     page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_role("alert")).to_contain_text("Incorrect email or password")
+
+
+def test_demo_account_screens(page: Page, browser):
+    page.goto(BASE)
+    page.get_by_role("button", name="Try the demo").click()
     expect(page.get_by_test_id("month-total")).to_be_visible()
     expect(page.get_by_test_id("anomalies").locator("li").first).to_be_visible()
-    expect(page.locator(".topbar")).to_contain_text("Demo data")
-    expect(page.get_by_text("You're looking at the demo account")).to_be_visible()
+    expect(page.locator(".topbar")).to_contain_text("Demo account – resets automatically")
     page.wait_for_timeout(300)
     shot(page, "overview.png")
     if EXTRA_SHOTS:
@@ -232,7 +310,7 @@ def test_demo_account_screens(page: Page, browser):
     mctx = browser.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=2)
     mctx.add_init_script(f"localStorage.setItem('spendlens.token', {token!r})")
     mp = mctx.new_page()
-    mp.goto(f"{BASE}/")
+    mp.goto(f"{BASE}/app")
     expect(mp.get_by_test_id("month-total")).to_be_visible()
     mp.wait_for_timeout(600)
     mp.screenshot(path=str(SHOTS / "mobile-overview.png"))
@@ -246,8 +324,9 @@ def test_demo_account_screens(page: Page, browser):
         ctx = browser.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=2)
         ctx.add_init_script(f"localStorage.setItem('spendlens.token', {token!r})")
         m = ctx.new_page()
-        for path, name in [("/", "m-overview"), ("/expenses", "m-expenses"), ("/scan", "m-scan"), ("/budgets", "m-budgets"),
-                           ("/models", "m-models")]:
+        for path, name in [("/app", "m-overview"), ("/app/expenses", "m-expenses"), ("/app/scan", "m-scan"),
+                           ("/app/budgets", "m-budgets"),
+                           ("/app/models", "m-models"), ("/app/settings", "m-settings"), ("/app/import", "m-import")]:
             m.goto(f"{BASE}{path}")
             m.wait_for_timeout(1200)
             m.screenshot(path=str(EXTRA_SHOTS / f"{name}.png"), full_page=True)

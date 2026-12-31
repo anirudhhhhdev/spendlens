@@ -1,0 +1,16 @@
+merchant,items,category,predicted,confidence,suggested,correct,in_top2,known
+Sri Krishna Sweets,Mysore Pak; Mixture 250g,Food & Dining,Other,0.652,True,False,False,False
+Raju Tea Stall,,Food & Dining,Groceries,0.643,False,False,False,False
+Amma's Mess,South Indian Meals,Food & Dining,Transport & Fuel,0.288,False,False,False,False
+College Canteen,Egg Puff; Tea,Food & Dining,Groceries,0.732,True,False,True,False
+Licious,Chicken Curry Cut 500g,Groceries,Food & Dining,0.828,True,False,False,False
+Local Train Pass,Monthly Season Ticket,Transport & Fuel,Entertainment,0.595,False,False,False,False
+Trends,Kurti; Leggings,Shopping,Other,0.717,True,False,False,False
+LIC of India,Premium,Bills & Utilities,Entertainment,0.375,False,False,True,False
+Hostel Mess Bill,Monthly Mess,Bills & Utilities,Entertainment,0.594,False,False,True,False
+Google Play Games,BGMI UC,Entertainment,Bills & Utilities,0.426,False,False,True,False
+Passport Photo and Visa Services,Visa Fee,Travel,Other,0.776,True,False,True,False
+Student Xerox,Lab Record Printing; Spiral Binding,Education,Other,0.656,True,False,True,False
+GeeksforGeeks,DSA Self Paced Course,Education,Travel,0.429,False,False,True,False
+Internshala Trainings,Web Development Training,Education,Travel,0.272,False,False,False,False
+Sharma Electrician,Fan Repair,Other,Bills & Utilities,0.531,False,False,False,False

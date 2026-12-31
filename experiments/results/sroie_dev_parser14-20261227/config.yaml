@@ -1,0 +1,9 @@
+# The development receipts parser 1.4 was written against (SROIE train split).
+name: sroie_dev_parser14
+task: receipt_extraction
+dataset: sroie_train
+n: 150
+seed: 0
+variants:
+  - {name: parser_1_4, ocr: {preprocess: true, dual: auto, psm: 6}}
+  - {name: parser_1_3_same_ocr, ocr: {preprocess: true, dual: auto, psm: 6}, parser: {version: "1.3"}}

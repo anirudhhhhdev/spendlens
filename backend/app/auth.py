@@ -1,14 +1,20 @@
-import time
-from collections import defaultdict, deque
-from datetime import datetime, timezone
+import json
+from datetime import UTC, datetime
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, EmailStr, Field
+from bson import ObjectId
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import Response
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from .config import get_settings
+from . import ratelimit
 from .db import get_db
-from .security import create_token, current_user, hash_password, verify_password
+from .ratelimit import client_ip
+from .security import check_new_password, create_token, current_user, hash_password, verify_password
+from .services import account, demo
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -16,65 +22,148 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 class RegisterIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     email: EmailStr
-    password: str = Field(min_length=6, max_length=128)
+    password: str
+
+    _pw = field_validator("password")(lambda v: check_new_password(v))
 
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=1024)  # wrong-but-long passwords just fail; this only bounds the body
 
 
 def public_user(u: dict) -> dict:
-    return {"id": str(u["_id"]), "name": u["name"], "email": u["email"], "is_demo": bool(u.get("is_demo"))}
+    return {"id": str(u["_id"]), "name": u["name"], "email": u["email"], "is_demo": bool(u.get("is_demo")),
+            "keep_photos": u.get("keep_photos", True)}
 
 
 @router.post("/register", status_code=201)
-async def register(body: RegisterIn):
+async def register(body: RegisterIn, request: Request):
+    ratelimit.enforce(ratelimit.register_per_ip, client_ip(request),
+                      "Too many new accounts from this network. Try again in an hour.")
     doc = {
         "name": body.name.strip(),
         "email": body.email.lower(),
         "password_hash": hash_password(body.password),
-        "created_at": datetime.now(timezone.utc),
+        "token_version": 0,
+        "created_at": datetime.now(UTC),
     }
     try:
         res = await get_db().users.insert_one(doc)
     except DuplicateKeyError:
         raise HTTPException(409, "An account with this email already exists")
     doc["_id"] = res.inserted_id
-    return {"token": create_token(str(res.inserted_id)), "user": public_user(doc)}
-
-
-# Failed-login limiter: in-process sliding window per (email, client IP). Good enough for a single
-# worker; a multi-worker deployment would keep this in Redis.
-_failures: dict[tuple[str, str], deque] = defaultdict(deque)
-
-
-def _recent_failures(key: tuple[str, str]) -> deque:
-    window = get_settings().login_window_seconds
-    q = _failures[key]
-    now = time.monotonic()
-    while q and now - q[0] > window:
-        q.popleft()
-    return q
+    return {"token": create_token(doc), "user": public_user(doc)}
 
 
 @router.post("/login")
-async def login(body: LoginIn, request: Request):
-    s = get_settings()
-    key = (body.email.lower(), request.client.host if request.client else "?")
-    q = _recent_failures(key)
-    if len(q) >= s.login_max_attempts:
-        retry = int(s.login_window_seconds - (time.monotonic() - q[0])) + 1
-        raise HTTPException(429, f"Too many failed sign-ins. Try again in {retry // 60 + 1} min.",
-                            headers={"Retry-After": str(retry)})
-    u = await get_db().users.find_one({"email": body.email.lower()})
+async def login(body: LoginIn, request: Request, background: BackgroundTasks):
+    email = body.email.lower()
+    pair = (email, client_ip(request))
+    # 1) this address has failed too often for this email: block the address, not the account (A6)
+    retry = ratelimit.login_failures.retry_after(pair)
+    if retry:
+        raise ratelimit.too_many(retry, f"Too many failed sign-ins from this network. Try again in {ratelimit.wait_text(retry)}.")
+    # 2) this email has failed from many addresses: a short, growing delay, capped (A6)
+    retry = ratelimit.login_backoff.retry_after(email)
+    if retry:
+        raise ratelimit.too_many(
+            retry, f"Several wrong passwords for this account. Wait {ratelimit.wait_text(retry)} and try again.")
+    u = await get_db().users.find_one({"email": email})
     if not u or not verify_password(body.password, u["password_hash"]):
-        q.append(time.monotonic())
+        ratelimit.login_failures.hit(pair)
+        ratelimit.login_backoff.hit(email)
         raise HTTPException(401, "Incorrect email or password")
-    _failures.pop(key, None)
-    return {"token": create_token(str(u["_id"])), "user": public_user(u)}
+    ratelimit.login_failures.reset(pair)
+    ratelimit.login_backoff.reset(email)
+    if u.get("is_demo"):
+        u = await demo.enter(background)
+    return {"token": create_token(u), "user": public_user(u)}
+
+
+@router.post("/demo")
+async def demo_login(request: Request, background: BackgroundTasks):
+    """"Try the demo": signs in to the shared demo account without typing anything (A4)."""
+    ratelimit.enforce(ratelimit.demo_logins_per_ip, client_ip(request), "Too many demo sign-ins. Try again in a while.")
+    u = await demo.enter(background)
+    return {"token": create_token(u), "user": public_user(u)}
 
 
 @router.get("/me")
 async def me(user: dict = Depends(current_user)):
     return public_user(user)
+
+
+# ---------- account basics (A10) ----------
+
+def _not_demo(user: dict, what: str) -> None:
+    if user.get("is_demo"):
+        raise HTTPException(403, f"The demo account is shared, so you can't {what}. Sign up for your own account.")
+
+
+class SettingsIn(BaseModel):
+    keep_photos: bool
+
+
+@router.patch("/me")
+async def update_settings(body: SettingsIn, user: dict = Depends(current_user)):
+    """`keep_photos` false: the receipt photo is deleted as soon as its expense is saved (B4)."""
+    _not_demo(user, "change its settings")
+    u = await get_db().users.find_one_and_update({"_id": user["_id"]}, {"$set": {"keep_photos": body.keep_photos}},
+                                                 return_document=ReturnDocument.AFTER)
+    return public_user(u)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=1024)
+    new_password: str
+
+    _pw = field_validator("new_password")(lambda v: check_new_password(v))
+
+
+@router.post("/change-password")
+async def change_password(body: ChangePasswordIn, user: dict = Depends(current_user)):
+    """Signs out every other device; the caller gets a fresh token."""
+    _not_demo(user, "change its password")
+    if not verify_password(body.current_password, user["password_hash"]):
+        raise HTTPException(403, "Your current password is not right")
+    u = await get_db().users.find_one_and_update(
+        {"_id": user["_id"]},
+        {"$set": {"password_hash": hash_password(body.new_password)}, "$inc": {"token_version": 1}},
+        return_document=ReturnDocument.AFTER)
+    return {"token": create_token(u), "user": public_user(u)}
+
+
+@router.post("/logout-all")
+async def logout_all(user: dict = Depends(current_user)):
+    """Every token issued so far stops working, including the one used for this call."""
+    _not_demo(user, "sign it out everywhere")
+    await get_db().users.update_one({"_id": user["_id"]}, {"$inc": {"token_version": 1}})
+    return {"ok": True}
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(max_length=1024)
+    confirm: Literal["DELETE"]  # typed by the user in the dialog
+
+
+@router.delete("/me")
+async def delete_me(body: DeleteAccountIn, user: dict = Depends(current_user)):
+    """Delete the account and everything in it. Cannot be undone."""
+    _not_demo(user, "delete it")
+    if not verify_password(body.password, user["password_hash"]):
+        raise HTTPException(403, "Your password is not right")
+    db = get_db()
+    # end every session first, so no other device writes while the data is being removed
+    await db.users.update_one({"_id": user["_id"]}, {"$inc": {"token_version": 1}})
+    removed = await account.delete_user_data(db, user["_id"])
+    await db.users.delete_one({"_id": user["_id"]})
+    return {"deleted": True, "removed": removed}
+
+
+@router.get("/export")
+async def export_all(user: dict = Depends(current_user)):
+    data = await account.export_user_data(get_db(), user)
+    body = json.dumps(jsonable_encoder(data, custom_encoder={ObjectId: str}), ensure_ascii=False, indent=1)
+    return Response(body, media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="spendlens-export.json"'})

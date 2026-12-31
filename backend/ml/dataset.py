@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import random
 
-from app.pipeline.lexicon import DATA, known_merchants  # noqa: F401  (re-exported)
+from app.pipeline.lexicon import DATA, EXTRA, SHOP_PREFIXES, known_merchants  # noqa: F401  (re-exported)
+from app.utils import merchant_key
 
 
 def _ocr_noise(text: str, rng: random.Random, p: float) -> str:
@@ -76,8 +77,34 @@ def build(seed: int = 7, per_merchant: int = 30) -> tuple[list[str], list[str], 
     return X_tr, y_tr, X_te, y_te
 
 
+def overlaps(phrase: str, held_out: list[str]) -> bool:
+    """True if the phrase equals, contains or is contained in a held-out phrase (whole words)."""
+    a = f" {merchant_key(phrase)} "
+    return any(a in b or b in a for b in held_out)
+
+
+def extra_samples(seed: int, per_merchant: int = 12, shops_per_type: int = 3, exclude: list[str] = (),
+                  base_vocab: dict[str, list[str]] | None = None) -> tuple[list[str], list[str]]:
+    """Training rows from the December 2026 lists (EXTRA): real chains plus made-up local shops such as
+    "Balaji Tiffins". Entries overlapping `exclude` are left out, so an evaluation stays honest."""
+    rng = random.Random(seed + 2)
+    held = [f" {merchant_key(e)} " for e in exclude if merchant_key(e)]
+    X, y = [], []
+    for cat, (merchants, vocab, types) in EXTRA.items():
+        names = [m for m in merchants if not overlaps(m, held)]
+        for t in types:
+            names += [f"{p} {t}" for p in rng.sample(SHOP_PREFIXES, shops_per_type)]
+        names = [n for n in names if f" {merchant_key(n)} " not in held]
+        words = [v for v in vocab if not overlaps(v, held)] + (base_vocab or {}).get(cat, [])
+        for n in names:
+            for _ in range(per_merchant):
+                X.append(make_sample(n, words, rng)); y.append(cat)
+    return X, y
+
+
 def build_splits(seed: int = 7, per_merchant: int = 30, holdout_items: bool = True,
-                 test_frac: float = 0.25, val_frac: float = 0.2) -> dict[str, dict]:
+                 test_frac: float = 0.25, val_frac: float = 0.2, extra: bool = False,
+                 exclude: list[str] = ()) -> dict[str, dict]:
     """Train / validation / test with *merchants* disjoint across splits and, when holdout_items is
     True, *item words* disjoint too (each category's item list is split 60/20/20). This is the strict
     setting used for all reported classifier numbers: nothing the model sees at test time was seen in
@@ -86,6 +113,8 @@ def build_splits(seed: int = 7, per_merchant: int = 30, holdout_items: bool = Tr
     Returns {"train"|"val"|"test": {"X": [...], "y": [...], "kind": [...], "merchant": [...]}}."""
     rng = random.Random(seed)
     splits = {k: {"X": [], "y": [], "kind": [], "merchant": []} for k in ("train", "val", "test")}
+    train_vocab: dict[str, list[str]] = {}
+    held_out: list[str] = []
     for cat, (merchants, vocab) in DATA.items():
         ms = merchants[:]
         rng.shuffle(ms)
@@ -98,7 +127,7 @@ def build_splits(seed: int = 7, per_merchant: int = 30, holdout_items: bool = Tr
             a, b = round(len(vs) * 0.6), round(len(vs) * 0.8)
             by_split_v = {"train": vs[:a], "val": vs[a:b], "test": vs[b:]}
         else:
-            by_split_v = {k: vs for k in splits}
+            by_split_v = dict.fromkeys(splits, vs)
         for name, mlist in by_split_m.items():
             reps = per_merchant if name == "train" else per_merchant // 2
             for m in mlist:
@@ -106,10 +135,17 @@ def build_splits(seed: int = 7, per_merchant: int = 30, holdout_items: bool = Tr
                     text, kind = make_sample_kind(m, by_split_v[name], rng)
                     sp = splits[name]
                     sp["X"].append(text); sp["y"].append(cat); sp["kind"].append(kind); sp["merchant"].append(m)
+        train_vocab[cat] = by_split_v["train"]
+        held_out += by_split_m["val"] + by_split_m["test"] + by_split_v["val"] + by_split_v["test"]
+    if extra:  # train only; validation and test are the same rows as before (same fingerprint)
+        X, y = extra_samples(seed, exclude=held_out + list(exclude), base_vocab=train_vocab)
+        tr = splits["train"]
+        tr["X"] += X; tr["y"] += y; tr["kind"] += ["extra"] * len(X); tr["merchant"] += ["(extra)"] * len(X)
     return splits
 
 
-def build_full(seed: int = 7, per_merchant: int = 30) -> tuple[list[str], list[str]]:
+def build_full(seed: int = 7, per_merchant: int = 30, extra: bool = False,
+               exclude: list[str] = ()) -> tuple[list[str], list[str]]:
     """All merchants, used for the final model after evaluation."""
     rng = random.Random(seed + 1)
     X, y = [], []
@@ -117,6 +153,9 @@ def build_full(seed: int = 7, per_merchant: int = 30) -> tuple[list[str], list[s
         for m in merchants:
             for _ in range(per_merchant):
                 X.append(make_sample(m, vocab, rng)); y.append(cat)
+    if extra:
+        eX, ey = extra_samples(seed, exclude=exclude, base_vocab={c: v for c, (_, v) in DATA.items()})
+        X, y = X + eX, y + ey
     return X, y
 
 

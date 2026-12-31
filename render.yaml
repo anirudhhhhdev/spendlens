@@ -21,4 +21,4 @@ services:
       - key: CORS_ORIGINS
         sync: false  # e.g. https://<your-frontend>.vercel.app
       - key: ADMIN_EMAILS
-        sync: false  # Comma-separated emails allowed to retrain the category model (optional)
+        sync: false  # Comma-separated emails that see the details of /api/health (optional)

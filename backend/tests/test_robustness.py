@@ -1,11 +1,10 @@
 """Robustness: bad uploads, degraded model, abstention, auth hardening, orphan cleanup."""
 import io
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from PIL import Image
-
 from app.config import InsecureSecretError, Settings, check_jwt_secret
+from PIL import Image
 
 
 def png(w, h, color=(255, 255, 255)) -> bytes:
@@ -23,6 +22,7 @@ def test_empty_upload(client, auth_headers):
     assert r.status_code == 422 and r.json()["detail"] == "The file is empty"
 
 
+@pytest.mark.filterwarnings("ignore::PIL.Image.DecompressionBombWarning")  # the point of the test
 def test_decompression_bomb_is_refused(client, auth_headers):
     data = png(8000, 8000)  # 64 MP of white compresses to a few hundred KB
     assert len(data) < 1_000_000
@@ -57,8 +57,8 @@ def test_webp_upload(client, new_user):
 
 
 def test_discard_and_orphan_cleanup(client, new_user):
-    from app.config import get_settings
     import pymongo
+    from app.config import get_settings
     r1 = scan(client, new_user, png(300, 400)).json()
     r2 = scan(client, new_user, png(300, 400)).json()
     # discard: only pending scans
@@ -72,7 +72,7 @@ def test_discard_and_orphan_cleanup(client, new_user):
     s = get_settings()
     files = pymongo.MongoClient(s.mongo_uri)[s.mongo_db]["receipts.files"]
     from bson import ObjectId
-    old = datetime.now(timezone.utc) - timedelta(hours=s.orphan_receipt_hours + 1)
+    old = datetime.now(UTC) - timedelta(hours=s.orphan_receipt_hours + 1)
     files.update_many({"_id": {"$in": [ObjectId(r2["receipt_id"]), ObjectId(r3["receipt_id"])]}},
                       {"$set": {"metadata.uploaded_at": old}})
     from app.routers.receipts import cleanup_orphans
@@ -102,7 +102,7 @@ def test_api_reports_unavailable_model(client, new_user, monkeypatch, tmp_path):
     broken = classifier.CategoryModel(str(tmp_path / "missing.joblib"), auto_rebuild=False)
     monkeypatch.setattr(classifier, "_model", broken)
     h = client.get("/api/health").json()
-    assert h["status"] == "degraded" and "category_model" in h["degraded"] and h["classifier"] is False
+    assert h["status"] == "degraded" and "category_model" in h["degraded"] and h["model"]["status"] != "ready"
     s = client.post("/api/categories/suggest", json={"merchant": "DMart"}, headers=new_user).json()
     assert s["status"] == "unavailable" and s["category"] == "Uncategorised" and s["abstained"]
     e = client.post("/api/expenses", json={"merchant": "DMart", "amount": 50, "date": "2026-01-03"},
@@ -142,15 +142,21 @@ def test_model_endpoint(client):
     assert m["anomaly_rule"]["z_threshold"] == 3.5
 
 
-def test_login_rate_limit(client):
+def test_login_rate_limit(client, monkeypatch):
+    """10 failures from one address lock that address out of that account (the per-email delay is
+    stepped over by moving the clock; it is tested in test_rate_limits.py)."""
+    from app import ratelimit
+    clock = {"t": 1000.0}
+    monkeypatch.setattr(ratelimit, "now", lambda: clock["t"])
     body = {"name": "RL", "email": "ratelimit@example.com", "password": "secret123"}
     client.post("/api/auth/register", json=body)
     from app.config import get_settings
     for _ in range(get_settings().login_max_attempts):
         assert client.post("/api/auth/login", json={"email": body["email"], "password": "nope"}).status_code == 401
+        clock["t"] += 20
     r = client.post("/api/auth/login", json={"email": body["email"], "password": "nope"})
     assert r.status_code == 429 and "Retry-After" in r.headers
-    # even the right password is refused while locked out
+    # even the right password is refused from this address while it is locked out
     assert client.post("/api/auth/login", json={"email": body["email"], "password": "secret123"}).status_code == 429
 
 

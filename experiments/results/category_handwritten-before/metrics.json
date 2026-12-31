@@ -1,0 +1,28 @@
+{
+  "dataset": "hand-written (not real transactions), category_handwritten.csv, 150 rows",
+  "lexicon_entries_overlapping_these_rows": "kept",
+  "model_version": "cat-20260916-140536",
+  "threshold": 0.65,
+  "kind": "complement_nb",
+  "all": {
+    "n": 150,
+    "accuracy": 0.9,
+    "top2_accuracy": 0.9467,
+    "coverage": 0.8733,
+    "accuracy_when_suggested": 0.9542
+  },
+  "merchant_in_lexicon": {
+    "n": 75,
+    "accuracy": 1.0,
+    "top2_accuracy": 1.0,
+    "coverage": 0.9867,
+    "accuracy_when_suggested": 1.0
+  },
+  "merchant_unknown": {
+    "n": 75,
+    "accuracy": 0.8,
+    "top2_accuracy": 0.8933,
+    "coverage": 0.76,
+    "accuracy_when_suggested": 0.8947
+  }
+}

@@ -1,10 +1,18 @@
 import re
 from calendar import monthrange
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def today() -> date:
+    """The current date in India. With UTC, an expense entered between midnight and 5:30 am would count
+    as "tomorrow", and on the 1st the app would still show last month."""
+    return datetime.now(IST).date()
 
 
 def oid(value: str) -> ObjectId:
@@ -23,10 +31,10 @@ def month_bounds(month: str) -> tuple[datetime, datetime]:
     """'2026-09' -> [2026-09-01, 2026-10-01) as UTC datetimes."""
     try:
         y, m = (int(p) for p in month.split("-"))
-        start = datetime(y, m, 1, tzinfo=timezone.utc)
+        start = datetime(y, m, 1, tzinfo=UTC)
     except (ValueError, TypeError):
         raise HTTPException(422, "month must look like YYYY-MM")
-    end = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=timezone.utc)
+    end = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=UTC)
     return start, end
 
 
@@ -37,7 +45,7 @@ def shift_month(month: str, delta: int) -> str:
 
 
 def current_month() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m")
+    return today().strftime("%Y-%m")
 
 
 def days_in_month(month: str) -> int:
@@ -46,4 +54,4 @@ def days_in_month(month: str) -> int:
 
 
 def to_utc_midnight(d: date) -> datetime:
-    return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
+    return datetime(d.year, d.month, d.day, tzinfo=UTC)

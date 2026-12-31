@@ -32,6 +32,7 @@ describe("api error handling", () => {
     await expect(api("/api/auth/me")).rejects.toBeInstanceOf(ApiError);
     expect(tokenStore.get()).toBeNull();
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
-    await expect(api("/api/health")).rejects.toMatchObject({ status: 0 });
+    // a read would wait for the server to wake up (api.test.ts); a save fails at once
+    await expect(api("/api/expenses", { method: "POST", json: {} })).rejects.toMatchObject({ status: 0 });
   });
 });

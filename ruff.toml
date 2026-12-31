@@ -1,0 +1,19 @@
+# Python lint for backend/ and experiments/:  uvx ruff check .   (or: ruff check .)
+line-length = 130
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "S105", "S608"]
+ignore = [
+  "E741",  # `l` for an OCR line is used throughout the pipeline
+  "B905",  # zip() without strict=: the zipped lists are built together a line above
+  "E702",  # `a(); b()` on one line: used on purpose for tiny timing helpers
+  "B008",  # FastAPI's Depends(...) / Query(...) defaults are calls by design
+  "B904",  # `raise HTTPException` inside except: the client gets the message, the log keeps the cause
+]
+
+[lint.per-file-ignores]
+"backend/tests/*" = ["E402", "S105"]  # conftest must set the environment before importing the app
+"backend/app/pipeline/lexicon.py" = ["E501"]  # word lists
+"backend/tests/sms_fixtures.py" = ["E501"]
+"experiments/*" = ["E402", "B023"]  # small helpers called inside the same loop turn

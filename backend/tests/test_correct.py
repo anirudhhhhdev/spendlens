@@ -1,6 +1,5 @@
 """OCR-error correction (app/pipeline/correct.py): fix confusions, never invent digits or rename shops."""
 import pytest
-
 from app.pipeline.correct import correct_lines, correct_text
 from app.pipeline.ocr import OcrLine
 from app.pipeline.receipt import parse_lines
@@ -41,7 +40,7 @@ def test_change_log_and_parse_effect():
     out = parse_lines(lines)
     assert out["fields"]["total"]["value"] == 1204.5
     assert out["fields"]["date"]["value"] == "2024-03-12"
-    assert out["parser_version"] == "1.3" and len(out["corrections"]) == 3
+    assert out["parser_version"] == "1.4" and len(out["corrections"]) == 3
     old = parse_lines(lines, correct_ocr=False)
-    assert old["parser_version"] == "1.3-nocorrect" and old["corrections"] == []
+    assert old["parser_version"] == "1.4-nocorrect" and old["corrections"] == []
     assert parse_lines(lines, version="1.2")["parser_version"] == "1.2"

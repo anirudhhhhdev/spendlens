@@ -8,11 +8,20 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from app.pipeline.preprocess import (DENOISE_METHODS, THRESHOLD_METHODS, decode, denoise, image_quality,  # noqa: E402
-                                     noise_sigma, preprocess, threshold)
+from app.pipeline.preprocess import (  # noqa: E402
+    DENOISE_METHODS,
+    THRESHOLD_METHODS,
+    decode,
+    denoise,
+    image_quality,
+    noise_sigma,
+    preprocess,
+    threshold,
+)
+from ml.receipts_synth import generate  # noqa: E402
+
 from experiments.quality import CORRUPTIONS, degrade, spearman  # noqa: E402
 from experiments.receipts_eval import cer, ocr_key, pctl, prf, wer  # noqa: E402
-from ml.receipts_synth import generate  # noqa: E402
 
 
 @pytest.fixture(scope="module")

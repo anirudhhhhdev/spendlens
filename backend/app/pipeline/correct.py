@@ -24,7 +24,7 @@ TO_LETTER = {"0": "O", "1": "L", "5": "S", "8": "B", "2": "Z", "6": "G", "7": "T
 KEYWORDS = ["TOTAL", "SUBTOTAL", "GRAND", "AMOUNT", "PAYABLE", "NET", "BALANCE", "CHANGE", "CASH",
             "DATE", "INVOICE", "RECEIPT", "ROUNDING", "ROUND", "DISCOUNT", "CGST", "SGST", "IGST", "GST",
             "TAX", "QTY", "RATE", "PRICE", "BILL", "TENDERED", "INCLUSIVE", "INCL", "CARD", "VISA", "UPI"]
-_KW = {k for k in KEYWORDS}
+_KW = set(KEYWORDS)
 # one-letter look-alike edits are only allowed towards these (long, distinctive) words; GRAND, CHANGE etc.
 # collide with real names ("Grano", "Chance")
 FUZZY_KEYWORDS = ["TOTAL", "SUBTOTAL", "AMOUNT", "PAYABLE", "ROUNDING", "INVOICE", "DISCOUNT", "BALANCE",

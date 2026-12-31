@@ -1,8 +1,8 @@
 """Stage 4 - field extraction: OCR lines -> candidate values with evidence.
 
 Rules, in plain words:
-- merchant: fuzzy-match the first header lines against the known-merchant lexicon; otherwise the first
-  header line that looks like a name (mostly letters, not an address / GSTIN / phone / "TAX INVOICE").
+- merchant: a merchant this user saved before, else a chain from the lexicon, else the best-scoring header
+  line (above the GSTIN / date): near the top, large print, company or trade words.
 - date: day-first Indian formats; a line mentioning "date"/"dt" wins over a stray date.
 - total: lines with a total-like keyword, ranked (grand total > net amount/payable > bill amount >
   total amount > total > amount); subtotal / tax / qty / savings lines are excluded; the last amount on
@@ -19,7 +19,7 @@ from difflib import SequenceMatcher
 from functools import lru_cache
 
 from . import confidence as C
-from .lexicon import known_merchants
+from .lexicon import DATA, known_merchants
 from .normalise import amounts_in, decimal_amounts, find_dates, merchant_key, nice_name, parse_amount
 
 TOTAL_KEYS = [  # (regex, strength)
@@ -67,24 +67,47 @@ def _known() -> list[tuple[str, str]]:
     return [(merchant_key(m), m) for m in known_merchants()]
 
 
-def match_known_merchant(text: str) -> tuple[str, float] | None:
+@lru_cache
+def _known_before_1_4() -> list[tuple[str, str]]:
+    """The lexicon parsers up to 1.3 used (for before/after comparisons)."""
+    return [(merchant_key(m), m) for merchants, _ in DATA.values() for m in merchants]
+
+
+def _similarity(a: str, b: str, floor: float) -> float:
+    """SequenceMatcher ratio, skipping pairs that cannot reach `floor` (cheap checks first)."""
+    if 2 * min(len(a), len(b)) < floor * (len(a) + len(b)):
+        return 0.0
+    m = SequenceMatcher(None, a, b)
+    return m.ratio() if m.quick_ratio() >= floor else 0.0
+
+
+LOOKALIKE = str.maketrans("01i5", "olls")  # 0/o, 1/l/i and 5/s are the same shape to Tesseract
+
+
+def match_saved_merchant(text: str, saved: list[str]) -> tuple[str, float] | None:
+    """The user's own merchants are few and known to be real, so look-alike characters may be ignored."""
+    fold = lambda s: merchant_key(s).translate(LOOKALIKE)  # noqa: E731
+    return match_known_merchant(fold(text), [(fold(m), m) for m in saved], floor=0.85)
+
+
+def match_known_merchant(text: str, names: list[tuple[str, str]] | None = None,
+                         floor: float = 0.82) -> tuple[str, float] | None:
+    """Best fuzzy match of an OCR line against the lexicon, or against `names` [(merchant_key, name)]."""
     key = merchant_key(text)
     if len(key) < 3:
         return None
     compact = key.replace(" ", "")
     best, best_score = None, 0.0
-    for k, name in _known():
+    for k, name in _known() if names is None else names:
         kc = k.replace(" ", "")
         if len(kc) < 3:
             continue
-        score = SequenceMatcher(None, compact, kc).ratio()
-        if kc == compact:
-            score = 1.0
-        elif len(kc) >= 5 and kc in compact and len(compact) <= len(kc) + 6:
+        score = 1.0 if kc == compact else _similarity(compact, kc, floor)
+        if len(kc) >= 5 and kc in compact and len(compact) <= len(kc) + 6:
             score = max(score, 0.9)
         if score > best_score:
             best, best_score = name, score
-    return (best, best_score) if best and best_score >= 0.82 else None
+    return (best, best_score) if best and best_score >= floor else None
 
 
 def _looks_like_name(text: str) -> bool:
@@ -92,17 +115,84 @@ def _looks_like_name(text: str) -> bool:
     return letters >= 3 and letters / max(1, len(text.replace(" ", ""))) > 0.7 and not HEADER_NOISE.search(text)
 
 
-def extract_merchant(lines) -> Field:
+def _title(name: str) -> str:
+    return " ".join(w.capitalize() if w.isupper() or w.islower() else w for w in name.split())
+
+
+# the header ends where the bill's own details begin; the shop's name is printed above its GSTIN
+HEADER_END = re.compile(r"gstin|gst\s*(no|id|reg)|\bdate\b|\bdt\b|bill\s*(no|#)|invoice\s*(no|#)|receipt\s*(no|#)|cashier|"
+                        r"\btable\b|\bqty\b|description|particulars", re.I)
+NOT_A_NAME = re.compile(r"^\W*(copy|original|duplicate|customer copy|merchant copy|posted|receipt|cash (bill|memo|receipt)|bill|"
+                        r"tax invoice|simplified tax invoice|retail invoice|estimate|welcome( to)?|thank you.*|order|"
+                        r"your order.*|co\.?\s*reg.*|reg\.? no.*|company no.*)\W*$", re.I)
+COMPANY = re.compile(r"\b(s[do]n\.?\s*bh[do]|bhd|pvt\.?\s*ltd|private\s+limited|limited|ltd|llp|plt|inc|corporation|enterprises?|"
+                     r"trading|holdings)\b", re.I)
+TRADE_WORD = re.compile(r"\b(stores?|mart|market|supermarket|hypermarket|bazaar|traders?|restaurant|restoran|hotel|cafe|kopitiam|"
+                        r"bakery|sweets|foods?|kitchen|pharmacy|medicals?|chemist|hospital|clinic|petrol|fuels?|station|"
+                        r"electronics?|hardware|stationery|book\w*|textiles?|fashion|garage|motors?)\b", re.I)
+REGISTRATION = re.compile(r"[(\[{]?\s*(co\.?\s*)?(reg\.?\s*no\.?|roc)?\s*[:.]?\s*\d{4,}\s*[-—]?\s*[A-Z]?\s*[)\]}]?\s*$", re.I)
+
+
+def clean_name(text: str) -> str:
+    """`GARDENIA BAKERIES (KL) SDN BHD (139386 X)` -> without the registration number and stray marks."""
+    text = REGISTRATION.sub("", text)
+    text = re.sub(r"[^\w&'.,()\-/ ]", " ", text)
+    text = re.sub(r"^[^\w(]+|[^\w).]+$", "", text)
+    return " ".join(text.split())
+
+
+def _header(lines) -> list:
+    for i, ln in enumerate(lines[:10]):
+        if i > 0 and HEADER_END.search(ln.text):
+            return lines[:i]
+    return lines[:8]
+
+
+def extract_merchant(lines, saved: list[str] = (), scored: bool = True) -> Field:
+    """1. a merchant this user saved before, 2. a known chain, 3. the header line that looks most like a
+    shop name: near the top, printed large, with a company or trade word. scored=False is parser 1.3."""
+    header = _header(lines) if scored else lines[:4]
+    if saved:
+        hits = [(m, i) for i, ln in enumerate(header) if (m := match_saved_merchant(ln.text, saved))]
+        if hits:
+            (name, score), i = max(hits, key=lambda h: h[0][1])
+            return Field(name, C.merchant_known(score, q(lines[i])), "saved", i)
     for i, ln in enumerate(lines[:4]):
-        hit = match_known_merchant(ln.text)
+        hit = match_known_merchant(ln.text, None if scored else _known_before_1_4())
         if hit:
             return Field(hit[0], C.merchant_known(hit[1], q(ln)), "lexicon", i)
-    for i, ln in enumerate(lines[:6]):
-        if _looks_like_name(ln.text):
-            name = re.sub(r"[^\w&'.\- ]", "", ln.text).strip()
-            name = " ".join(w.capitalize() if w.isupper() or w.islower() else w for w in name.split())
-            return Field(name, C.merchant_guess(q(ln)), "header", i)
-    return Field("", 0.0, "none")
+    if not scored:
+        for i, ln in enumerate(lines[:6]):
+            if _looks_like_name(ln.text):
+                return Field(_title(re.sub(r"[^\w&'.\- ]", "", ln.text).strip()), C.merchant_guess(q(ln)), "header", i)
+        return Field("", 0.0, "none")
+
+    heights = sorted(ln.height for ln in lines if ln.height)
+    typical = heights[len(heights) // 2] if heights else 0.0
+    best: tuple[float, int, str] | None = None
+    for i, ln in enumerate(header):
+        name = clean_name(ln.text)
+        if NOT_A_NAME.match(name) or not _looks_like_name(name) or not re.search(r"[A-Za-z]{3}", name):
+            continue
+        if i > 0 and re.match(r"\W*co\b", name, re.I):  # "POPULAR BOOK" / "CO. (M) SDN BHD"
+            above = clean_name(header[i - 1].text)
+            if _looks_like_name(above) and not COMPANY.search(above):
+                name = f"{above.rstrip('.')} {name}"
+        if i + 1 < len(header) and not COMPANY.search(name):  # the company form alone on the next line
+            nxt = clean_name(header[i + 1].text)
+            if COMPANY.fullmatch(nxt):
+                name = f"{name} {nxt}"
+        score = -0.12 * i + 0.8 * q(ln)  # a line Tesseract is unsure about is often a logo or a smudge
+        score += 0.4 if COMPANY.search(name) else 0.2 if TRADE_WORD.search(name) else 0.0
+        if sum(c.isalpha() for c in name) < 6:
+            score -= 0.2
+        if typical and ln.height and q(ln) > 0.6:
+            score += 0.5 * min(1.0, max(0.0, ln.height / typical - 1))
+        if best is None or score > best[0]:
+            best = (score, i, name)
+    if best is None:
+        return Field("", 0.0, "none")
+    return Field(_title(best[2]), C.merchant_guess(q(header[best[1]])), "header", best[1])
 
 
 # ---------- date ----------
@@ -123,10 +213,33 @@ def extract_date(lines) -> Field:
 # ---------- totals / tax ----------
 
 # "Total (incl. GST)", "Total Sales Inclusive GST @6%", "Total with GST": the payable total, even though
-# the line mentions GST. Added in parser 1.2 after error analysis (see README "Error analysis").
+# the line mentions GST. Added in parser 1.2 after error analysis (see docs/EVALUATION.md).
 TAX_INCLUSIVE_TOTAL = re.compile(
     r"tota\w*\b.{0,25}\b(incl\w*|inclusive|includes|with)\b.{0,6}(gst|tax|vat)"   # Total incl. GST
     r"|tota\w*\b.{0,12}\b(gst|tax|vat)\s*(incl\w*|inclusive)", re.I)                # TOTAL (GST INCL)
+
+
+def total_candidates(lines, chosen, k: int = 3) -> list[dict]:
+    """Up to k plausible totals for one-tap correction: the chosen one, then the other amounts on
+    total-like lines, then the largest amounts. Each with the line it was read from."""
+    out: list[dict] = []
+
+    def add(value, line):
+        if value and all(abs(value - c["value"]) >= 0.005 for c in out) and len(out) < k:
+            out.append({"value": round(value, 2), "line": line})
+
+    add(chosen.value, chosen.line)
+    rest = []
+    for i, ln in enumerate(lines):
+        if re.search(r"\b(qty|quantity|items?|pcs|nos)\b", ln.text, re.I) and not decimal_amounts(ln.text):
+            continue  # "Total Qty: 9"
+        likely = any(re.search(rx, ln.text, re.I) for rx, _ in TOTAL_KEYS)
+        for v in amounts_in(ln.text) if likely else decimal_amounts(ln.text):
+            if 0 < v < 1e6:
+                rest.append((not likely, -v, v, i))
+    for _, _, v, i in sorted(rest):
+        add(v, i)
+    return out
 
 
 def extract_total(lines, tax_inclusive_rule: bool = True, skip_tendered: bool = True) -> Field:
@@ -210,7 +323,8 @@ def extract_payment(lines) -> Field:
 ITEM_FULL = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{1,40}?)\s+[=:|]?\s*(?P<qty>\d{1,3}(?:\.\d{1,3})?)[)\]|]?"
                        r"(?:\s+|\s*[x×*]\s*)[=:|]?\s*(?P<rate>\d[\d,]*[.,]\d{2})\s+[=:|]?\s*(?P<amt>\d[\d,]*[.,]\d{2})\s*$")
 ITEM_QTY_AMT = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{1,40}?)\s+(?P<qty>\d{1,2})\s+(?P<amt>\d[\d,]*[.,]\d{2})\s*$")
-ITEM_AMT = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{2,40}?)\s+[=:|]?\s*(?:rs\.?\s*)?(?P<amt>\d[\d,]*[.,]\d{2})\s*$", re.I)
+ITEM_AMT = re.compile(r"^(?P<name>[A-Za-z][A-Za-z0-9 &'()./+\-]{2,40}?)\s+[=:|]?\s*(?:rs\.?\s*)?"
+                      r"(?P<amt>\d[\d,]*[.,]\d{2})\s*$", re.I)
 
 
 def _fuel_item(lines) -> list[dict]:

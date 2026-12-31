@@ -134,6 +134,158 @@ DATA: dict[str, tuple[list[str], list[str]]] = {
 }
 
 
+# ---------- added December 2026 (item B2) ----------
+# (more real Indian chains and services, more item words, words local shops use in their names).
+# Kept apart from DATA so the evaluation split stays exactly the one used since September: these entries are
+# used for training only, never for validation or test (ml/dataset.py), and by the receipt parser.
+EXTRA: dict[str, tuple[list[str], list[str], list[str]]] = {
+    "Groceries": (
+        ["Reliance Smart Bazaar", "Spar Hypermarket", "Vijetha Supermarket", "Usha Supermarket", "Licious",
+         "FreshToHome", "Milkbasket", "Nandini Parlour", "Amul Parlour", "Safal", "KPN Farm Fresh", "Pothys Hyper",
+         "Ratnadeep", "Otipy", "BB Daily", "Smart Point", "Sahakari Bhandar", "Kendriya Bhandar"],
+        ["rice", "wheat", "flour", "maida", "besan", "sooji", "toor", "urad dal", "masoor dal", "rajma", "chickpeas",
+         "peanuts", "cashew", "almonds", "raisins", "jaggery", "salt", "pepper", "turmeric", "red chilli powder",
+         "coriander powder", "cumin", "mustard seeds", "tamarind", "pickle", "papad", "oil 1l", "sunflower oil",
+         "groundnut oil", "olive oil", "vanaspati", "milk 500ml", "toned milk", "buttermilk", "cheese slices",
+         "butter", "tofu", "egg tray", "chicken curry cut", "chicken breast", "mutton keema", "prawns", "fish fillet",
+         "spinach", "carrot", "beans", "brinjal", "ladies finger", "capsicum", "garlic", "ginger", "mango",
+         "orange", "grapes", "watermelon", "papaya", "coconut", "oats", "cornflakes", "vermicelli", "pasta", "jam",
+         "honey", "ketchup", "biscuits", "rusk", "chocolate", "soft drink", "juice 1l", "washing powder",
+         "dishwash bar", "toilet cleaner", "floor cleaner", "toothpaste", "tissue roll", "agarbatti", "matchbox"],
+        ["Kirana Store", "General Stores", "Provision Store", "Supermarket", "Super Bazaar", "Vegetables", "Fruits",
+         "Milk Centre", "Traders", "Departmental Store", "Rice Depot", "Chicken Centre", "Fish Market"],
+    ),
+    "Food & Dining": (
+        ["Chai Point", "Naturals Ice Cream", "Baskin Robbins", "Amul Ice Cream Parlour", "Burger Singh", "EatSure",
+         "Oven Story", "La Pino'z Pizza", "MOJO Pizza", "Taco Bell", "Krispy Kreme", "Mad Over Donuts", "Tim Hortons",
+         "Chutneys", "Pista House", "Shah Ghouse", "Bawarchi", "Bikanerwala", "Adyar Ananda Bhavan",
+         "Sri Krishna Vilas", "Empire Restaurant", "Nandhini Deluxe", "Sangeetha Veg Restaurant", "Murugan Idli Shop",
+         "Karachi Bakery", "Monginis", "Belgian Waffle Co", "Smoor", "Magicpin", "Dunzo Food"],
+        ["chai", "tea", "coffee", "green tea", "samosa", "kachori", "puff", "egg puff", "bun", "cake slice", "pastry",
+         "cookies", "ice cream", "kulfi", "falooda", "milkshake", "fresh lime soda", "sugarcane juice", "fruit juice",
+         "coconut water", "dosa", "idli", "vada", "upma", "pongal", "uttapam", "poori", "chapati", "roti", "naan",
+         "paneer", "paneer tikka", "dal fry", "curd rice", "fried rice", "noodles", "soup", "salad", "biryani",
+         "pulao", "kebab", "tandoori chicken", "butter chicken", "chicken 65", "omelette", "egg curry", "fish fry",
+         "meals", "south indian meals", "mini meals", "thali", "tiffin", "combo", "burger", "pizza", "fries", "wrap",
+         "shawarma", "pani puri", "bhel puri", "chaat", "jalebi", "laddu", "mysore pak", "kaju katli", "sweets box",
+         "mixture", "buffet", "starter", "dessert", "coke", "platform fee", "gst on food", "table no", "covers"],
+        ["Tea Stall", "Tiffin Centre", "Tiffins", "Mess", "Canteen", "Bakery", "Sweets", "Restaurant", "Family Restaurant",
+         "Dhaba", "Cafe", "Coffee House", "Juice Centre", "Fast Food", "Biryani House", "Veg Hotel", "Food Court",
+         "Chaat Bhandar", "Ice Cream Parlour", "Kitchen"],
+    ),
+    "Transport & Fuel": (
+        ["IndianOil COCO", "Bharat Petroleum Pump", "Jio-bp", "Hyderabad Metro Rail", "Chennai Metro", "Kochi Metro",
+         "Pune Metro", "Namma Metro", "MTC Chennai", "TSRTC City Bus", "BluSmart", "inDrive", "Red Taxi", "Savaari",
+         "Hero Service Centre", "TVS Service Centre", "Bajaj Service", "Hyundai Service", "MRF Tyres", "CEAT Shoppe",
+         "Ather Grid", "Ola Electric Charging", "Statiq Charging", "Paytm FASTag"],
+        ["petrol 95", "litre", "litres filled", "diesel litre", "octane", "ev charging", "kwh charge", "cab fare",
+         "taxi", "auto fare", "airport drop", "local train", "season ticket", "season pass", "metro token",
+         "metro ticket", "city bus", "daily pass", "parking", "two wheeler parking", "bike service", "car service",
+         "oil change", "brake shoe", "clutch cable", "chain set", "tyre", "tube", "wheel balancing", "battery water",
+         "labour charge", "spare parts", "puncture", "helmet"],
+        ["Petrol Bunk", "Filling Station", "Service Station", "Fuels", "Motors", "Auto Garage", "Bike Garage", "Travels Cab",
+         "Tyres", "Auto Spares", "Parking", "Cabs", "Taxi Service"],
+    ),
+    "Shopping": (
+        ["Trends", "Reliance Trends", "Snitch", "Bewakoof", "The Souled Store", "Khadim's", "Metro Shoes", "Campus Shoes",
+         "Puma", "Adidas", "Nike", "Levi's", "Marks & Spencer", "Biba", "W for Woman", "Kalyan Jewellers",
+         "Malabar Gold", "Joyalukkas", "Chennai Silks", "Pothys", "Kalamandir", "RS Brothers", "Unlimited Fashion",
+         "Lot Mobiles", "Big C Mobiles", "Mi Store", "Samsung Smart Cafe", "Prestige Smart Kitchen", "Purplle",
+         "Tata Neu", "FirstCry", "D Mart Ready Apparel", "Nykaa Fashion", "Vishal Fashion"],
+        ["shirt", "formal shirt", "trousers", "track pants", "leggings", "kurti", "salwar", "dupatta", "lehenga", "blouse",
+         "innerwear", "socks", "belt", "cap", "jacket", "sweater", "raincoat", "shoes", "sandals", "slippers", "heels",
+         "handbag", "trolley bag", "gold ring", "silver chain", "earrings", "bangles", "necklace", "spectacles", "frame",
+         "lens", "data cable", "tempered glass", "screen guard", "headphones", "smart watch", "laptop", "monitor",
+         "pendrive", "memory card", "led bulb", "fan", "iron box", "kettle", "tawa", "steel dabba", "bucket", "mat",
+         "pillow", "blanket", "towel", "face wash", "hair oil", "lip balm", "kajal", "deodorant", "football", "cricket bat"],
+        ["Textiles", "Silks", "Garments", "Fashion", "Footwear", "Mobiles", "Electronics", "Jewellers", "Opticals", "Fancy Store",
+         "Home Needs", "Furniture", "Sports", "Bags", "Cosmetics", "Collections"],
+    ),
+    "Health": (
+        ["Medlife", "Apollo 247", "Truemeds", "Noble Plus Pharmacy", "Yashoda Hospitals", "KIMS Hospitals", "AIG Hospitals",
+         "Columbia Asia", "Rainbow Hospitals", "Dr Agarwals Eye Hospital", "LV Prasad Eye Institute", "Partha Dental",
+         "Vijaya Diagnostic Centre", "Lucid Diagnostics", "SRL Diagnostics", "Redcliffe Labs", "Snap Fitness",
+         "Fitness First", "Himalaya Wellness", "Patanjali Chikitsalaya", "Kerala Ayurveda", "Homeocare"],
+        ["500 mg", "650 mg", "40 mg", "tablets", "syrup", "drops", "injection", "eye drops", "inhaler", "antacid",
+         "antibiotic", "painkiller", "vitamin c", "calcium", "multivitamin", "zinc", "cotton", "gauze", "band aid",
+         "crepe bandage", "sanitary pads", "op consultation", "doctor fee", "scan", "mri", "ct scan", "ultrasound", "ecg",
+         "x-ray", "urine test", "sugar test", "lab test", "full body checkup", "vaccination", "dressing", "root canal",
+         "tooth filling", "tooth extraction", "braces", "eye checkup", "contact lens", "gym plan", "personal training",
+         "yoga class", "whey protein", "ayurvedic", "homeopathy", "strips", "hospital bill"],
+        ["Medicals", "Medical Hall", "Pharmacy", "Medical and General Stores", "Clinic", "Hospital", "Nursing Home", "Diagnostics",
+         "Dental Care", "Eye Care", "Physiotherapy Centre", "Fitness Studio", "Gym", "Ayurvedic Centre", "Polyclinic"],
+    ),
+    "Bills & Utilities": (
+        ["Reliance Jio", "Jio Prepaid", "Airtel Prepaid", "Vi", "TSSPDCL", "APEPDCL", "APSPDCL", "TANGEDCO", "MSEB",
+         "UPPCL", "PSPCL", "HMWSSB", "CMWSSB", "HP Gas Agency", "Indane", "Bhagyanagar Gas", "Sun Direct", "Airtel DTH",
+         "D2H", "SBI Life", "HDFC Life", "ICICI Prudential", "Star Health Insurance", "Policybazaar", "Tata AIA",
+         "Acko", "Digit Insurance", "NoBroker Society Pay", "MyGate", "RailTel", "Spectra Broadband"],
+        ["electricity", "current bill", "power bill", "recharge", "mobile recharge", "validity 28 days", "data booster",
+         "talktime", "postpaid", "internet bill", "wifi", "landline", "cable tv", "set top box", "gas cylinder",
+         "gas bill", "water charges", "tanker water", "house rent", "room rent", "pg rent", "monthly rent", "hostel rent",
+         "mess bill", "apartment maintenance", "association charges", "premium", "life insurance", "health insurance",
+         "vehicle insurance", "emi", "loan", "credit card bill", "bank charges"],
+        ["Rent", "PG", "Apartment Association", "Residents Welfare Association", "Cable Network", "Broadband", "Gas Agency",
+         "Electricity Board", "Hostel Rent"],
+    ),
+    "Entertainment": (
+        ["AMB Cinemas", "Asian Cinemas", "Prasads", "Movietime Cinemas", "JioHotstar", "Prime Video", "Aha", "Sun NXT",
+         "Crunchyroll", "Hungama", "Google Play Games", "Epic Games Store", "Xbox", "Ramoji Film City", "Snow Kingdom",
+         "Play Arena", "SkyJumper", "Esselworld", "VGP Universal Kingdom", "Nehru Zoological Park", "Comedy Store",
+         "Sunburn Festival", "Insider.in"],
+        ["movie", "ticket balcony", "gold class", "imax", "3d movie", "popcorn", "caramel popcorn", "yearly plan",
+         "student plan", "family plan", "ott", "season pass game", "in app purchase", "uc", "diamonds", "arcade", "game card",
+         "bowling", "go karting", "laser tag", "trampoline", "snooker", "turf booking", "zoo entry", "museum entry",
+         "exhibition", "festival pass", "event ticket", "comedy show", "music concert", "theatre play", "park entry"],
+        ["Cinemas", "Theatre", "Multiplex", "Game Zone", "Gaming Cafe", "Amusement Park", "Bowling Alley", "Turf", "Events"],
+    ),
+    "Travel": (
+        ["IRCTC Tourism", "TSRTC", "APSRTC", "TNSTC", "RSRTC", "GSRTC", "Orange Travels", "SRS Travels", "Jabbar Travels",
+         "IntrCity SmartBus", "Zingbus", "NueGo", "AirAsia India", "Air India Express", "Emirates", "Radisson",
+         "Marriott", "Novotel", "Hyatt", "OYO Rooms", "StayVista", "goStops", "Moustache Hostel", "Revv", "SOTC",
+         "Veena World", "Kerala Tourism", "BLS International", "VFS Global"],
+        ["sleeper ticket", "ac bus ticket", "reservation", "3ac", "2ac", "chair car", "waiting list", "flight", "air ticket",
+         "web check in", "seat fee", "baggage", "hotel booking", "room tariff", "1 night", "2 nights", "homestay", "hostel bed",
+         "resort", "houseboat", "cruise", "sightseeing", "tour", "tour guide", "outstation cab", "car rental", "passport",
+         "visa", "forex", "luggage", "retiring room"],
+        ["Travels", "Tours and Travels", "Holidays", "Lodge", "Residency", "Guest House", "Resorts", "Homestay", "Tourism", "Inn"],
+    ),
+    "Education": (
+        ["GeeksforGeeks", "Internshala", "edX", "Skillshare", "DataCamp", "Codecademy", "HackerRank", "Testbook",
+         "Made Easy", "ACE Engineering Academy", "Sri Chaitanya", "Narayana College", "Osmania University", "JNTU",
+         "IIT Madras BS Degree", "IGNOU", "SRM University", "Amity University", "Nalanda School", "Himalaya Book World",
+         "Vidyarthi Book Centre", "Camlin", "Doms", "Toppr", "Cuemath", "WhiteHat Jr", "Pearson"],
+        ["course", "course fee", "training", "workshop", "bootcamp", "certification", "coaching", "class fee", "term fee",
+         "college fee", "school fee", "bus fee school", "exam registration fee", "hall ticket", "mock test", "study material",
+         "gate guide", "maths book", "novel", "record note", "observation book", "graph sheets", "printing", "spiral binding",
+         "project report", "lab record", "pen set", "marker", "eraser", "drawing book", "crayons", "id card", "convocation fee",
+         "library fee", "hostel admission", "python course", "machine learning course", "web development course"],
+        ["School", "College", "Junior College", "Institute", "Coaching Centre", "Academy", "Book Stall", "Book Depot", "Book Centre",
+         "Stationery", "Tuition Centre", "Computer Education", "Library"],
+    ),
+    "Other": (
+        ["Looks Salon", "YLG Salon", "Bounce Salon", "Professional Couriers", "Ekart", "Shiprocket", "Xpressbees", "Milaap",
+         "Ketto", "CRY India", "Akshaya Patra", "Tirumala Tirupati Devasthanams", "Shirdi Sai Sansthan", "Yes Madam",
+         "Pet Clinic", "Just Dogs", "MeeSeva", "e-Seva Centre", "IGP Gifts", "Laundrymate", "Tumbledry", "Pickmylaundry"],
+        ["hair cut", "shave", "hair colour", "manicure", "pedicure", "threading", "massage", "documents courier", "courier",
+         "package delivery", "dry clean", "ironing", "laundry", "temple donation", "archana", "prasadam", "charity",
+         "fan repair", "tap repair", "electrician visit", "carpenter", "painting work", "bathroom cleaning", "deep cleaning",
+         "ac service", "pet grooming", "cat litter", "dog food", "affidavit", "stamp paper", "id proof lamination",
+         "passport photo", "gift", "birthday gift", "cake topper", "flowers", "garland", "atm withdrawal", "sent to friend",
+         "tailoring", "blouse stitching", "watch repair", "shoe repair"],
+        ["Salon", "Saloon", "Beauty Parlour", "Tailors", "Tailoring", "Laundry", "Dry Cleaners", "Couriers", "Temple", "Trust",
+         "Electricals Repair", "Plumbing Works", "Pet Shop", "Flower Shop", "Gift Centre", "Repair Centre", "Photo Studio"],
+    ),
+}
+# first words of made-up local shops ("Sri Lakshmi Tiffins"): ordinary names, no real business is meant
+SHOP_PREFIXES = ["Sri Lakshmi", "Sri Sai", "Balaji", "Ganesh", "Durga", "Krishna", "Anand", "Gupta", "Patel", "Reddy", "Sharma",
+                 "Kumar", "Royal", "New", "City", "Star", "Modern", "Bharat", "National", "Raja", "Lucky", "Om", "Jai", "Annapurna"]
+
+
 def known_merchants() -> dict[str, str]:
     """Canonical merchant name -> category."""
-    return {m: cat for cat, (ms, _) in DATA.items() for m in ms}
+    out = {m: cat for cat, (ms, _) in DATA.items() for m in ms}
+    for cat, (ms, _, _) in EXTRA.items():
+        for m in ms:
+            out.setdefault(m, cat)
+    return out

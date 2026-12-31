@@ -9,18 +9,27 @@ from datetime import date, datetime
 
 from .confidence import REVIEW_THRESHOLD
 from .correct import correct_lines
-from .extract import (extract_date, extract_items, extract_merchant, extract_payment, extract_tax,
-                      extract_total)
+from .extract import (
+    extract_date,
+    extract_items,
+    extract_merchant,
+    extract_payment,
+    extract_tax,
+    extract_total,
+    total_candidates,
+)
 from .validate import run_checks
 
-PARSER_VERSION = "1.3"  # 1.2: tax-inclusive total lines are total candidates
+PARSER_VERSION = "1.4"  # 1.2: tax-inclusive total lines are total candidates
 #                        1.3: OCR-error correction (correct.py); total fallback skips cash-tendered / change lines
+#                        1.4: merchant by scored header lines and the user's saved merchants; total candidates
 
 
-def parse_lines(lines, legacy_total_rule: bool = False, correct_ocr: bool = True, version: str | None = None) -> dict:
+def parse_lines(lines, legacy_total_rule: bool = False, correct_ocr: bool = True, version: str | None = None,
+                saved_merchants: list[str] = ()) -> dict:
     """Pure function of the OCR lines; used by the API, the tests and the evaluation scripts.
-    For before/after comparisons: version="1.2" reproduces parser 1.2, legacy_total_rule=True parser 1.1,
-    correct_ocr=False is 1.3 without the OCR-error correction (ablation)."""
+    For before/after comparisons: version="1.3" / "1.2" reproduce those parsers, legacy_total_rule=True parser 1.1,
+    correct_ocr=False is without the OCR-error correction (ablation)."""
     if version == "1.2" or legacy_total_rule:
         correct_ocr = False
     skip_tendered = version != "1.2" and not legacy_total_rule
@@ -28,7 +37,7 @@ def parse_lines(lines, legacy_total_rule: bool = False, correct_ocr: bool = True
     if correct_ocr:
         lines, corrections = correct_lines(lines)
     fields = {
-        "merchant": extract_merchant(lines),
+        "merchant": extract_merchant(lines, saved_merchants, scored=version is None and not legacy_total_rule),
         "date": extract_date(lines),
         "total": extract_total(lines, tax_inclusive_rule=not legacy_total_rule, skip_tendered=skip_tendered),
         "tax": extract_tax(lines),
@@ -39,10 +48,12 @@ def parse_lines(lines, legacy_total_rule: bool = False, correct_ocr: bool = True
     for it in items:
         if it["price"] is None:  # fuel slip: the litres row costs the whole bill
             it["price"] = fields["total"].value or 0.0
-    return {"fields": {k: v.as_dict() for k, v in fields.items()}, "items": items, "checks": checks,
+    out = {k: v.as_dict() for k, v in fields.items()}
+    out["total"]["candidates"] = total_candidates(lines, fields["total"])
+    label = "1.1" if legacy_total_rule else version or PARSER_VERSION
+    return {"fields": out, "items": items, "checks": checks,
             "review_threshold": REVIEW_THRESHOLD, "corrections": corrections,
-            "parser_version": "1.1" if legacy_total_rule else ("1.2" if version == "1.2" else
-                                                              PARSER_VERSION + ("" if correct_ocr else "-nocorrect"))}
+            "parser_version": label if correct_ocr or label in ("1.1", "1.2") else f"{label}-nocorrect"}
 
 
 # backwards-compatible name

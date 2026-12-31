@@ -18,16 +18,16 @@ import csv
 import json
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
 import numpy as np
 import sklearn
+from app.categories import MODEL_CATEGORIES as CATEGORIES
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score, log_loss
 
-from app.categories import MODEL_CATEGORIES as CATEGORIES
 from ml import dataset
 from ml.baselines import KeywordRules
 from ml.calibration import brier, fit_temperature, pick_threshold, reliability, softmax, threshold_reaches
@@ -102,7 +102,7 @@ def score(y: list[str], probs: np.ndarray, kinds: list[str]) -> dict:
 def run(cfg: dict, run_dir: Path) -> dict:
     seed = cfg.get("seed", 7)
     sp = dataset.build_splits(seed=seed, per_merchant=cfg.get("per_merchant", 30),
-                              holdout_items=cfg.get("holdout_items", True))
+                              holdout_items=cfg.get("holdout_items", True), extra=cfg.get("extra_lexicon", False))
     tr, va, te = sp["train"], sp["val"], sp["test"]
     out: dict = {
         "dataset": {"name": "synthetic-indian-merchants", "synthetic": True,
@@ -170,7 +170,7 @@ def run(cfg: dict, run_dir: Path) -> dict:
     # --- confusion matrix + error analysis (test, selected model, calibrated) ---
     pred_te = [CATEGORIES[i] for i in p_te.argmax(1)]
     cm = confusion_matrix(te["y"], pred_te, labels=CATEGORIES)
-    with open(run_dir / "confusion_matrix.csv", "w", newline="") as f:
+    with open(run_dir / "confusion_matrix.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["true \\ predicted"] + CATEGORIES)
         for c, row in zip(CATEGORIES, cm):
@@ -179,7 +179,7 @@ def run(cfg: dict, run_dir: Path) -> dict:
     out["top_confusions"] = [{"true": t, "predicted": p, "count": n} for (t, p), n in pairs.most_common(8)]
     wrong = [i for i in range(len(pred_te)) if pred_te[i] != te["y"][i]]
     wrong.sort(key=lambda i: -conf_te[i])
-    with open(run_dir / "errors.jsonl", "w") as f:
+    with open(run_dir / "errors.jsonl", "w", encoding="utf-8") as f:
         for i in wrong:
             f.write(json.dumps({"text": te["X"][i], "true": te["y"][i], "predicted": pred_te[i],
                                 "confidence": round(float(conf_te[i]), 3), "kind": te["kind"][i],
@@ -193,7 +193,7 @@ def run(cfg: dict, run_dir: Path) -> dict:
         md.append(f"| {te['X'][i][:70].replace('|', '/')} | {te['y'][i]} | {pred_te[i]} | {conf_te[i]:.2f} | {te['kind'][i]} |")
     md += ["", "## Top confusions", "", "| true | predicted | count |", "|---|---|---|"]
     md += [f"| {c['true']} | {c['predicted']} | {c['count']} |" for c in out["top_confusions"]]
-    (run_dir / "errors.md").write_text("\n".join(md) + "\n")
+    (run_dir / "errors.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     for res in out["models"].values():  # keep metrics.json readable: tables live in the calibration block
         for s in ("val", "test"):
             res[s].pop("_reliability", None)
@@ -227,12 +227,12 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
     """Refit the selected model on all synthetic merchants (+ optional user corrections) and write the
     artifact and its model card. Temperature and threshold come from the validation split of the
     evaluation run and are reused - the card says so."""
-    X, y = dataset.build_full(seed=cfg.get("seed", 7))
+    X, y = dataset.build_full(seed=cfg.get("seed", 7), extra=cfg.get("extra_lexicon", False), exclude=cfg.get("exclude", ()))
     if extra_X:
         X, y = X + list(extra_X), y + list(extra_y)
     t = time.perf_counter()
     model = FACTORIES[kind]().fit(X, y)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     version = now.strftime("cat-%Y%m%d-%H%M%S")
     params = model.named_steps["clf"].get_params()
     card = {
@@ -254,7 +254,8 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
         },
         "calibration": {"method": "temperature scaling", "temperature": round(T, 4),
                         "fitted_on": "validation split of the evaluation run (train-split model); reused for this refit"},
-        "run_config": {k: cfg.get(k) for k in ("name", "seed", "per_merchant", "holdout_items", "target_accuracy")},
+        "run_config": {k: cfg.get(k) for k in ("name", "seed", "per_merchant", "holdout_items", "target_accuracy",
+                                               "extra_lexicon")},
         "abstention": {"threshold": tau, "rule": "suggest 'Uncategorised' when calibrated top probability < threshold",
                        "chosen_for": f"validation accuracy >= {cfg.get('target_accuracy', 0.9)} on accepted predictions"},
         "evaluation": evaluation,
@@ -279,5 +280,5 @@ def save_production_model(cfg: dict, evaluation: dict, kind: str, T: float, tau:
     tmp.replace(model_path)  # atomic swap: a reader never sees a half-written file
     card["fit_seconds"] = round(time.perf_counter() - t, 2)
     card["artifact_bytes"] = model_path.stat().st_size
-    card_path.write_text(json.dumps(card, indent=2) + "\n")
+    card_path.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
     return {"path": model_path.name, "version": version, "bytes": model_path.stat().st_size}

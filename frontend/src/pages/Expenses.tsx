@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, ChevronLeft, ChevronRight, Download, Loader2, Plus, ReceiptText, Search, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { AlertTriangle, ChevronLeft, ChevronRight, Download, FileInput, Loader2, Plus, ReceiptText, Search, Trash2, X } from "lucide-react";
 import { api, downloadFile } from "../lib/api";
 import { CATEGORIES, type Expense, type ExpensePage } from "../lib/types";
-import { ExpenseForm, emptyDraft, type SubmitBody } from "../components/ExpenseForm";
+import { ExpenseForm } from "../components/ExpenseForm";
+import { QuickAdd } from "../components/QuickAdd";
+import { emptyDraft, type SubmitBody } from "../lib/draft";
 import { ReceiptImage } from "../components/ReceiptImage";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { SkeletonRows } from "../components/Skeleton";
@@ -18,8 +21,8 @@ export default function Expenses() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<ExpensePage | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [version, setVersion] = useState(0); // raised after a change to load again
+  const [loaded, setLoaded] = useState<{ key: string; data: ExpensePage | null }>({ key: "", data: null });
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Expense | "new" | null>(null);
   const [viewing, setViewing] = useState<Expense | null>(null);
@@ -33,23 +36,25 @@ export default function Expenses() {
     return () => window.clearTimeout(t);
   }, [q]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const reload = () => setVersion((v) => v + 1);
+  const key = `${month}|${category}|${query}|${page}|${version}`;
+  const { data } = loaded;
+  const loading = loaded.key !== key;
+  useEffect(() => {
+    let live = true;
     const p = new URLSearchParams({ page: String(page), limit: String(LIMIT) });
     if (month) p.set("month", month);
     if (category) p.set("category", category);
     if (query) p.set("q", query);
-    try {
-      setData(await api<ExpensePage>(`/api/expenses?${p}`));
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load expenses");
-    } finally {
-      setLoading(false);
-    }
-  }, [month, category, query, page]);
-
-  useEffect(() => { load(); }, [load]);
+    api<ExpensePage>(`/api/expenses?${p}`)
+      .then((d) => { if (live) { setLoaded({ key, data: d }); setError(null); } })
+      .catch((e) => {
+        if (!live) return;
+        setLoaded((old) => ({ key, data: old.data }));
+        setError(e instanceof Error ? e.message : "Could not load expenses");
+      });
+    return () => { live = false; };
+  }, [month, category, query, page, key]);
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -68,7 +73,7 @@ export default function Expenses() {
     }
     notify(editing === "new" ? `Added ${body.merchant}` : `Updated ${body.merchant}`);
     setEditing(null);
-    await load();
+    reload();
   }
 
   function remove(e: Expense) {
@@ -81,7 +86,7 @@ export default function Expenses() {
       await api(`/api/expenses/${e.id}`, { method: "DELETE" });
       if (editing !== "new" && editing?.id === e.id) setEditing(null);
       notify(`Deleted ${e.merchant}${e.receipt_id ? " and its receipt photo" : ""}`);
-      await load();
+      reload();
     } catch (err) {
       notify(err instanceof Error ? err.message : "Could not delete", "error");
     }
@@ -114,10 +119,12 @@ export default function Expenses() {
           <button className="btn" onClick={exportCsv} disabled={exporting || !month} title={month ? "" : "Pick a month to export"}>
             {exporting ? <Loader2 className="spin" aria-hidden /> : <Download aria-hidden />}Export CSV
           </button>
+          <Link className="btn" to="/app/import"><FileInput aria-hidden />Import</Link>
           <button className="btn btn-primary" onClick={() => setEditing("new")}><Plus aria-hidden />Add expense</button>
         </div>
       </div>
 
+      {!editing && <QuickAdd version={version} onSaved={reload} />}
       {editing && (
         <div className="panel">
           <div className="panel-head">
@@ -170,7 +177,7 @@ export default function Expenses() {
       {data && data.items.length === 0 && !loading ? (
         <div className="empty">
           <h3>{filtered ? "Nothing matches those filters" : `No expenses in ${month ? monthLabel(month) : "your ledger"} yet`}</h3>
-          <p>{filtered ? "Try another category or search term." : "Scan a bill or add one by hand — it'll show up here."}</p>
+          <p>{filtered ? "Try another category or search term." : "Scan a bill, add one by hand or import from your bank."}</p>
         </div>
       ) : (
         <div className="table-scroll" aria-busy={loading}>

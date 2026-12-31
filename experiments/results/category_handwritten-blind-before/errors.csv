@@ -1,0 +1,16 @@
+merchant,items,category,predicted,confidence,suggested,correct,in_top2,known
+Naturals Ice Cream,Tender Coconut Scoop,Food & Dining,Other,0.411,False,False,True,False
+Gopal Pani Puri,Dahi Puri,Food & Dining,Entertainment,0.222,False,False,True,False
+FreshToHome,Seer Fish 500g,Groceries,Food & Dining,0.598,False,False,True,False
+Murugan Stores,Idli Rice 5kg; Tamarind,Groceries,Food & Dining,0.498,False,False,True,False
+Sri Durga Motors,Clutch Cable; Labour Charge,Transport & Fuel,Shopping,0.351,False,False,False,False
+Redtaxi,Airport Drop,Transport & Fuel,Travel,0.784,True,False,True,False
+Unlimited Fashion Store,Track Pants; Vest,Shopping,Bills & Utilities,0.783,True,False,True,False
+Kalyan Jewellers,Silver Anklet,Shopping,Health,0.135,False,False,False,False
+Municipal Water Board,Water Charges,Bills & Utilities,Other,0.451,False,False,True,False
+Play Arena,Go Karting,Entertainment,Bills & Utilities,0.36,False,False,False,False
+Crunchyroll,Mega Fan Subscription,Entertainment,Groceries,0.388,False,False,True,False
+Kerala Houseboat Tours,Alleppey Day Cruise,Travel,Shopping,0.214,False,False,False,False
+Narayana Junior College,Term Fee,Education,Health,0.734,True,False,True,False
+Skillshare,Annual Course Access,Education,Entertainment,0.489,False,False,True,False
+Professional Couriers,Documents to Delhi,Other,Groceries,0.207,False,False,True,False

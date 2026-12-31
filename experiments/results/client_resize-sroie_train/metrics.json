@@ -1,0 +1,20 @@
+{
+  "dataset": "sroie_train (development)",
+  "n": 40,
+  "variants": {
+    "original": {
+      "total_exact": 0.575,
+      "date_exact": 0.95,
+      "merchant_close": 0.925,
+      "cer_mean": 0.1928,
+      "mean_upload_kb": 1838
+    },
+    "resized": {
+      "total_exact": 0.675,
+      "date_exact": 0.95,
+      "merchant_close": 0.875,
+      "cer_mean": 0.198,
+      "mean_upload_kb": 163
+    }
+  }
+}

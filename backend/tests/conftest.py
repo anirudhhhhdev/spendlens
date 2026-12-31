@@ -5,6 +5,9 @@ import uuid
 from pathlib import Path
 
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 32
+# the suite registers many users from one test client; the sign-up limit itself is tested in
+# test_rate_limits.py with the production value
+os.environ["REGISTER_PER_IP_PER_HOUR"] = "100000"
 os.environ["MONGO_DB"] = f"test_{uuid.uuid4().hex[:8]}"
 # retrain writes the model file; point the app at a throwaway copy so tests never touch the real one
 _tmp = Path(tempfile.mkdtemp())
@@ -31,7 +34,7 @@ def _ensure_compatible_model() -> None:
         return
     from ml.evaluate_classifier import save_production_model
     card_path = _tmp / "model.card.json"
-    card = json.loads(card_path.read_text()) if card_path.exists() else {}
+    card = json.loads(card_path.read_text(encoding="utf-8")) if card_path.exists() else {}
     save_production_model(card.get("run_config") or {"seed": 7}, card.get("evaluation") or {}, card.get("kind", "logreg"),
                           (card.get("calibration") or {}).get("temperature", 1.0),
                           (card.get("abstention") or {}).get("threshold", 0.5), path=path)
@@ -40,10 +43,17 @@ def _ensure_compatible_model() -> None:
 _ensure_compatible_model()
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.config import get_settings
 from app.main import app
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    """Every test starts with empty rate-limit counters."""
+    from app import ratelimit
+    ratelimit.reset_all()
+    yield
 
 
 @pytest.fixture(scope="session")

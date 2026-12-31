@@ -1,5 +1,4 @@
 import pytest
-
 from app.services import anomaly
 from app.services.classifier import get_model
 

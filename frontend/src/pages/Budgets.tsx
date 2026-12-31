@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { api } from "../lib/api";
 import { MODEL_CATEGORIES, type BudgetRow, type Category } from "../lib/types";
@@ -15,15 +15,14 @@ export default function Budgets() {
   const [data, setData] = useState<Resp | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      setData(await api<Resp>(`/api/budgets?month=${month}`));
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load budgets");
-    }
-  }, [month]);
-  useEffect(() => { load(); }, [load]);
+  const [version, setVersion] = useState(0); // raised after a change to load again
+  useEffect(() => {
+    let live = true;
+    api<Resp>(`/api/budgets?month=${month}`)
+      .then((d) => { if (live) { setData(d); setError(null); } })
+      .catch((e) => { if (live) setError(e instanceof Error ? e.message : "Could not load budgets"); });
+    return () => { live = false; };
+  }, [month, version]);
 
   const byCat = new Map(data?.budgets.map((b) => [b.category, b]));
   const totalBudget = data?.budgets.reduce((s, b) => s + b.budget, 0) ?? 0;
@@ -37,7 +36,7 @@ export default function Budgets() {
           <h1>Budgets</h1>
           <p className="muted">
             A monthly limit per category. {current && data
-              ? `Projections assume you keep this month's pace — day ${data.days_elapsed} of ${data.days_in_month}.`
+              ? `Projected is a straight line: what you spent so far, carried on at the same pace. Day ${data.days_elapsed} of ${data.days_in_month}.`
               : "Past months show the final spend."}
           </p>
         </div>
@@ -63,7 +62,8 @@ export default function Budgets() {
             </thead>
             <tbody>
               {MODEL_CATEGORIES.map((c) => (
-                <Row key={c} category={c} row={byCat.get(c)} current={current} onChange={load} onError={setError} />
+                <Row key={`${c}:${byCat.get(c)?.budget ?? ""}`} category={c} row={byCat.get(c)} current={current}
+                  onChange={() => setVersion((v) => v + 1)} onError={setError} />
               ))}
             </tbody>
             {data.budgets.length > 0 && (
@@ -91,7 +91,6 @@ function Row({ category, row, current, onChange, onError }: {
   const [value, setValue] = useState(row ? String(row.budget) : "");
   const [busy, setBusy] = useState(false);
   const { notify } = useToast();
-  useEffect(() => { setValue(row ? String(row.budget) : ""); }, [row]);
   const dirty = value !== (row ? String(row.budget) : "");
 
   async function save(e: FormEvent) {

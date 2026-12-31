@@ -3,7 +3,7 @@ import logging
 import time
 from contextlib import asynccontextmanager, suppress
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -13,14 +13,38 @@ from . import auth
 from .config import get_settings
 from .db import close_client, ensure_indexes, get_db
 from .pipeline.ocr import ocr_status, tesseract_version
-from .routers import budgets, categories, expenses, insights, receipts
+from .ratelimit import client_ip
+from .routers import budgets, categories, expenses, imports, insights, receipts
+from .security import current_user, is_admin, optional_user
 from .services.classifier import get_model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("spendlens")
 
 
+# Process state shown by the health check.
+STATE = {"indexes_ready": False}
+INDEX_RETRY_SECONDS = 5.0
+
+
+async def _ensure_indexes_until_done():
+    """Create the MongoDB indexes, retrying in the background (5 s, 10 s ... up to 2 min) instead of
+    failing startup: a sleeping or briefly unreachable Atlas must not keep the API from booting."""
+    delay = INDEX_RETRY_SECONDS
+    while True:
+        try:
+            await ensure_indexes()
+            STATE["indexes_ready"] = True
+            return
+        except Exception as e:  # unreachable database, auth error, ...
+            log.warning("could not create indexes yet (%s); retrying in %.0fs", type(e).__name__, delay)
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 120)
+
+
 async def _cleanup_loop():
+    """Delete unsaved scans. Runs once right at startup (a free instance may sleep before an hour
+    passes), then hourly while the server is awake."""
     while True:
         with suppress(Exception):
             await receipts.cleanup_orphans()
@@ -29,12 +53,19 @@ async def _cleanup_loop():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await ensure_indexes()
+    STATE["indexes_ready"] = False
+    tasks = [asyncio.create_task(_cleanup_loop())]
+    try:  # normal case: indexes are ready before the first request
+        await asyncio.wait_for(ensure_indexes(), timeout=10)
+        STATE["indexes_ready"] = True
+    except Exception as e:  # database unreachable: start anyway, report "degraded", keep retrying
+        log.warning("database not ready at startup (%s); serving in degraded mode", type(e).__name__)
+        tasks.append(asyncio.create_task(_ensure_indexes_until_done()))
     get_model()          # load the classifier once (degrades, never crashes)
     tesseract_version()  # probe (and cache) Tesseract once
-    task = asyncio.create_task(_cleanup_loop())
     yield
-    task.cancel()
+    for t in tasks:
+        t.cancel()
     await close_client()
 
 
@@ -45,7 +76,7 @@ app = FastAPI(title=settings.app_name, lifespan=lifespan,
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
-    allow_credentials=True,
+    allow_credentials=False,  # the app sends a bearer token, never cookies (B10)
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
     expose_headers=["Content-Disposition"],
@@ -82,18 +113,39 @@ async def unhandled(_: Request, exc: Exception):
     return JSONResponse({"detail": "Something went wrong on our side", "status": 500}, status_code=500)
 
 
-for r in (auth.router, receipts.router, expenses.router, budgets.router, insights.router, categories.router,
+for r in (auth.router, receipts.router, expenses.router, imports.router, budgets.router, insights.router, categories.router,
           categories.model_router):
     app.include_router(r)
 
 
+async def _db_reachable() -> bool:
+    try:
+        await asyncio.wait_for(get_db().command("ping"), timeout=3)
+        return True
+    except Exception:
+        return False
+
+
 @app.get("/api/health")
-async def health():
-    await get_db().command("ping")
+async def health(request: Request, user: dict | None = Depends(optional_user)):
+    """Public: only {"status": "ok" | "degraded"}, always HTTP 200 so a database outage does not make
+    Render restart a healthy server. Details (no secrets) in development or for an admin."""
+    db_ok = await _db_reachable()
     model = get_model()
     ocr = ocr_status()
-    degraded = [n for n, ok in (("ocr", ocr["available"]), ("category_model", model.ready)) if not ok]
-    return {"status": "degraded" if degraded else "ok", "degraded": degraded, "db": "connected", "ocr": ocr,
-            "classifier": model.ready,
-            "model": {"status": model.status, "version": (model.bundle or {}).get("version"), "error": model.error},
-            "dev_secret": settings.jwt_ephemeral}
+    degraded = [n for n, ok in (("database", db_ok), ("indexes", STATE["indexes_ready"]), ("ocr", ocr["available"]),
+                                ("category_model", model.ready)) if not ok]
+    body = {"status": "degraded" if degraded else "ok"}
+    if settings.env.lower() != "production" or is_admin(user):
+        body |= {"degraded": degraded, "db": "connected" if db_ok else "unreachable",
+                 "ocr": {"available": ocr["available"], "version": ocr["version"]},
+                 "model": {"status": model.status, "version": (model.bundle or {}).get("version")},
+                 # to check TRUSTED_PROXY_HOPS after a deploy (A5): what arrived and what was used
+                 "client_ip": client_ip(request), "forwarded_for": request.headers.get("x-forwarded-for")}
+    return body
+
+
+@app.get("/api/status")
+async def status(_: dict = Depends(current_user)):
+    """What the signed-in app needs to know about the server (the scan page hides OCR when it is off)."""
+    return {"ocr_available": ocr_status()["available"]}

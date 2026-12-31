@@ -1,0 +1,151 @@
+merchant,items,category
+Chai Point,Masala Chai; Samosa,Food & Dining
+Sri Krishna Sweets,Mysore Pak; Mixture 250g,Food & Dining
+Haldiram's,Raj Kachori; Lassi,Food & Dining
+Hotel Annapoorna,Mini Tiffin; Filter Coffee,Food & Dining
+Raju Tea Stall,,Food & Dining
+Wow Momo,Steamed Momos; Coke,Food & Dining
+Zomato,Hyderabadi Biryani; Raita,Food & Dining
+Meghana Foods,Boneless Biryani,Food & Dining
+Amma's Mess,South Indian Meals,Food & Dining
+Third Wave Coffee,Cappuccino; Croissant,Food & Dining
+Juice Junction,Mosambi Juice; Veg Sandwich,Food & Dining
+Punjabi Tadka,Paneer Tikka; Tandoori Roti; Dal Fry,Food & Dining
+Domino's Pizza,Margherita Medium; Garlic Bread,Food & Dining
+College Canteen,Egg Puff; Tea,Food & Dining
+Barbeque Nation,Veg Buffet,Food & Dining
+Ratnadeep Supermarket,Sona Masoori Rice 5kg; Toor Dal,Groceries
+Zepto,Milk 500ml; Bread; Eggs 6,Groceries
+Blinkit,Lays; Coke 750ml; Curd,Groceries
+Swiggy Instamart,Atta 5kg; Sunflower Oil 1L,Groceries
+Lakshmi Kirana Store,Sugar 1kg; Salt; Tea Powder,Groceries
+Sri Balaji Provision Store,Besan; Poha; Jaggery,Groceries
+Nandini Milk Parlour,Toned Milk; Paneer 200g,Groceries
+Vegetable Market,Tomato; Onion; Coriander,Groceries
+Licious,Chicken Curry Cut 500g,Groceries
+DMart,Dishwash Bar; Basmati Rice; Biscuits,Groceries
+Heritage Fresh,Curd 1kg; Ghee 500ml,Groceries
+Fruit Shop,Banana 1 dozen; Apple 1kg,Groceries
+Star Bazaar,Moong Dal; Maida; Chilli Powder,Groceries
+Reliance Smart,Surf Excel 2kg; Rice Bran Oil,Groceries
+Country Delight,Cow Milk; Paneer,Groceries
+IOCL Sri Venkateswara Fuels,Petrol 5.2 Litre,Transport & Fuel
+BPCL Highway Service Station,Diesel; Litre 20,Transport & Fuel
+HP Petrol Pump,Petrol,Transport & Fuel
+Rapido,Bike Ride,Transport & Fuel
+Ola Cabs,Mini Trip,Transport & Fuel
+Uber,Auto Trip Fare,Transport & Fuel
+Hyderabad Metro Rail,Smart Card Recharge,Transport & Fuel
+FASTag Recharge,Toll,Transport & Fuel
+BMTC,Daily Pass,Transport & Fuel
+City Mall Parking,Two Wheeler Parking,Transport & Fuel
+Sai Auto Garage,Engine Oil Change; Puncture,Transport & Fuel
+Namma Yatri,Auto Fare,Transport & Fuel
+TVS Service Centre,Bike Service; Brake Shoe,Transport & Fuel
+Nayara Energy,Petrol; Litre,Transport & Fuel
+Local Train Pass,Monthly Season Ticket,Transport & Fuel
+Trends,Kurti; Leggings,Shopping
+Westside,Cotton Shirt; Belt,Shopping
+Max Fashion,Kids T Shirt; Shorts,Shopping
+Croma,Wireless Mouse; USB Cable,Shopping
+Flipkart,Phone Case; Earphones,Shopping
+Meesho,Saree; Bangles,Shopping
+Nykaa,Lipstick; Face Wash,Shopping
+Bata,Sandals; Socks,Shopping
+Chennai Silks,Silk Saree,Shopping
+Decathlon,Cricket Bat; Water Bottle,Shopping
+Lenskart,Eyeglasses Frame; Lens,Shopping
+Vijay Sales,Mixer Grinder,Shopping
+Sangeetha Mobiles,Screen Guard; Charger,Shopping
+Home Centre,Bedsheet; Pillow Cover,Shopping
+Tanishq,Gold Earrings,Shopping
+MedPlus,Paracetamol Tablet; Cough Syrup,Health
+Apollo Pharmacy,Metformin 500 mg; Band Aid,Health
+Tata 1mg,Vitamin C Tablet; Thermometer,Health
+Netmeds,Pantoprazole 40 mg,Health
+Sri Sai Medical and General Stores,Azithromycin 500 mg; ORS,Health
+Dr Lal PathLabs,CBC Test; Thyroid Profile,Health
+Vijaya Diagnostic Centre,Lipid Profile,Health
+Sunshine Hospital,OP Consultation,Health
+Smile Dental Clinic,Root Canal,Health
+Cult Fit,Monthly Membership,Health
+Dr Reddy Skin Clinic,Consultation Fee,Health
+PharmEasy,Insulin Pen; Test Strips,Health
+City Eye Hospital,Eye Checkup,Health
+Wellness Forever,Syrup; Antacid Tablet,Health
+Physio Care,Physiotherapy Session,Health
+TSSPDCL,Electricity Bill,Bills & Utilities
+Jio Prepaid,Recharge 299 Plan,Bills & Utilities
+Airtel,Postpaid Bill,Bills & Utilities
+ACT Fibernet,Broadband Monthly,Bills & Utilities
+BWSSB,Water Bill,Bills & Utilities
+HP Gas,LPG Cylinder Refill,Bills & Utilities
+Vi,Recharge 28 Days,Bills & Utilities
+Tata Play,DTH Recharge,Bills & Utilities
+House Rent,December Rent,Bills & Utilities
+Green Meadows Apartment Association,Maintenance Charges,Bills & Utilities
+LIC of India,Premium,Bills & Utilities
+MSEDCL,Electricity,Bills & Utilities
+BSNL,Landline Bill,Bills & Utilities
+Hostel Mess Bill,Monthly Mess,Bills & Utilities
+Star Health Insurance,Policy Premium,Bills & Utilities
+PVR INOX,Movie Ticket 2; Popcorn,Entertainment
+BookMyShow,Concert Ticket,Entertainment
+Netflix,Monthly Subscription,Entertainment
+Spotify,Premium Individual,Entertainment
+Asian Cinemas,Ticket Balcony; Nachos,Entertainment
+JioHotstar,Annual Plan,Entertainment
+YouTube Premium,Student Plan,Entertainment
+Wonderla,Park Entry Ticket,Entertainment
+Steam,Game Purchase,Entertainment
+Prasads IMAX,Ticket; Pepsi,Entertainment
+SkyZone Gaming,Bowling 1 Game; Arcade Tokens,Entertainment
+Google Play Games,BGMI UC,Entertainment
+Nehru Zoological Park,Entry Ticket Adult,Entertainment
+Comedy Club,Standup Show Entry,Entertainment
+Sony LIV,Subscription,Entertainment
+IRCTC,Sleeper Ticket HYB to SBC,Travel
+RedBus,AC Sleeper Bus Ticket,Travel
+IndiGo,Flight BLR to DEL; Seat Fee,Travel
+MakeMyTrip,Hotel Booking 2 Nights,Travel
+OYO Rooms,Room 1 Night,Travel
+APSRTC,Bus Ticket Vijayawada,Travel
+Air India,Flight Ticket; Baggage,Travel
+Goibibo,Hotel Stay,Travel
+Zostel Goa,Dorm Bed 3 Nights,Travel
+Orange Travels,Volvo Bus Ticket,Travel
+Hotel Sea View,Deluxe Room; Checkout,Travel
+Airbnb,Homestay 2 Nights,Travel
+TSRTC,Super Luxury Ticket,Travel
+Yatra,Flight Booking,Travel
+Passport Photo and Visa Services,Visa Fee,Travel
+JNTU,Semester Exam Fee,Education
+Udemy,Python Course,Education
+Vidya Book Depot,Engineering Maths Textbook; Notebook,Education
+NPTEL,Certification Exam Registration,Education
+Sri Chaitanya College,Tuition Fee,Education
+Coursera,Machine Learning Specialization,Education
+Student Xerox,Lab Record Printing; Spiral Binding,Education
+GeeksforGeeks,DSA Self Paced Course,Education
+Himalaya Book World,GATE Guide; Pen Set,Education
+Library,Late Fine; Membership,Education
+Unacademy,GATE Plus Subscription,Education
+Camlin Stationery Shop,Geometry Box; A4 Sheets,Education
+Internshala Trainings,Web Development Training,Education
+Hostel Office,Admission Fee; Caution Deposit,Education
+Test Book,Mock Test Pass,Education
+Looks Salon,Haircut; Beard Trim,Other
+Express Dry Cleaners,Suit Dry Clean,Other
+DTDC Courier,Parcel to Mumbai,Other
+Tirumala Temple,Donation,Other
+Urban Company,Bathroom Cleaning,Other
+Sri Tailors,Pant Alteration,Other
+Birthday Gift Raj,,Other
+Pet Clinic,Dog Vaccination; Pet Food,Other
+India Post,Speed Post,Other
+Key Maker,Duplicate Key,Other
+Laundry Mate,Wash and Fold 4kg,Other
+Milaap,Donation,Other
+Ferns N Petals,Flower Bouquet,Other
+Sharma Electrician,Fan Repair,Other
+Notary Office,Affidavit Stamp Paper,Other

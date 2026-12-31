@@ -1,14 +1,13 @@
 import io
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
+from app.pipeline.ocr import tesseract_version
+from app.utils import current_month, today
+from ml.receipts_synth import generate
 from PIL import Image
 
-from app.pipeline.ocr import tesseract_version
-from app.utils import current_month
-from ml.receipts_synth import generate
-
-TODAY = date.today()
+TODAY = today()  # the date in India, like the app
 
 
 def expense(client, headers, **kw):
@@ -22,7 +21,6 @@ def test_health_reports_ocr(client):
     body = client.get("/api/health").json()
     assert body["db"] == "connected"
     assert set(body["ocr"]) >= {"available", "version"}
-    assert body["classifier"] is True
     assert body["model"]["status"] == "ready" and body["status"] in ("ok", "degraded")
 
 
@@ -84,7 +82,7 @@ def test_scan_without_tesseract_still_stores_image(client, new_user, monkeypatch
 
 
 def test_scan_validation(client, auth_headers):
-    r = client.post("/api/receipts/scan", files={"file": ("a.pdf", b"%PDF", "application/pdf")}, headers=auth_headers)
+    r = client.post("/api/receipts/scan", files={"file": ("a.txt", b"hello", "text/plain")}, headers=auth_headers)
     assert r.status_code == 415
     # content-type says JPEG, bytes say otherwise: rejected by magic-byte sniffing
     r = client.post("/api/receipts/scan", files={"file": ("a.jpg", b"garbage", "image/jpeg")}, headers=auth_headers)
@@ -223,19 +221,5 @@ def test_export_csv(client, new_user):
     assert "Dosa x2" in lines[1]
 
 
-def test_retrain_is_admin_only_and_folds_in_feedback(client, new_user, monkeypatch):
-    e = expense(client, new_user, merchant="Kumar Tiffin Centre", amount=90, category="Food & Dining",
-                suggested_category="Other")
-    assert e["category"] == "Food & Dining"
-    r = client.post("/api/categories/retrain", headers=new_user)
-    assert r.status_code == 403
-    me = client.get("/api/auth/me", headers=new_user).json()
-    from app.config import get_settings
-    monkeypatch.setattr(get_settings(), "admin_emails", me["email"])
-    r = client.post("/api/categories/retrain", headers=new_user)
-    assert r.status_code == 200, r.text
-    assert r.json()["feedback_rows"] >= 1
-    card = client.get("/api/model").json()["category_model"]["card"]
-    assert card["training_data"]["synthetic"] is True
-    assert card["training_data"]["user_corrections"] >= 1
-    assert "not been re-evaluated" in card["evaluation"]["note"]
+def test_there_is_no_online_retraining(client, new_user):
+    assert client.post("/api/categories/retrain", headers=new_user).status_code in (404, 405)

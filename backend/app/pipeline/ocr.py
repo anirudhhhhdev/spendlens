@@ -1,8 +1,8 @@
 """Stage 2 - optical character recognition (Tesseract 5, LSTM engine).
 
 `run_ocr()` is the whole image -> text step used by the API and by the evaluation scripts:
-  preprocess (optional) -> Tesseract on the thresholded image and on the denoised grayscale, in
-  parallel -> keep the read with the higher mean word confidence.
+  preprocess (optional) -> Tesseract on the denoised grayscale -> if that read is unsure, also on the
+  thresholded image -> keep the read with the higher mean word confidence.
 Tesseract returns words with boxes and a 0-100 confidence; words are grouped into lines by
 (block, paragraph, line). Boxes are kept (normalised to 0-1) for the OCR preview in the UI.
 
@@ -31,9 +31,13 @@ from .preprocess import decode, image_quality, preprocess
 log = logging.getLogger(__name__)
 DEFAULT_PSM = 6
 DEFAULT_OEM = 1
+# Read the second image only when the first read's mean confidence is below this (B5). Chosen on 120 SROIE
+# development receipts: same accuracy as always reading both, 29 % less Tesseract time
+# (experiments/results/second_read-sroie_train).
+SECOND_READ_BELOW = 75.0
 # Per Tesseract call; a pathological image must not hang a worker. Raise it on slow shared
 # CPUs (Render's free instance needs more than 30 s for a full-size photo).
-OCR_TIMEOUT_S = float(os.getenv("OCR_TIMEOUT_S", "30"))
+OCR_TIMEOUT_S = get_settings().ocr_timeout_s
 # Tesseract uses OpenMP and starts one busy-waiting thread per core. run_ocr() already runs two tesseract
 # processes in parallel, so on small machines (2-CPU CI runners, shared cloud instances) the threads starve
 # each other and calls hit the timeout. One thread per process is also faster for page-sized images.
@@ -82,6 +86,11 @@ class OcrLine:
     conf: float  # 0-100 mean word confidence
     words: list[OcrWord] = field(default_factory=list)
 
+    @property
+    def height(self) -> float:
+        """Median word height in pixels; 0 when boxes are not available. Shop names are printed large."""
+        return float(np.median([w.height for w in self.words])) if self.words else 0.0
+
 
 def run_tesseract(img: np.ndarray, psm: int = DEFAULT_PSM, oem: int = DEFAULT_OEM) -> list[OcrLine]:
     """oem 1 = LSTM neural engine (production); 0 = legacy pattern matcher; 2 = both combined.
@@ -125,14 +134,15 @@ def _preview(img: np.ndarray, lines: list[OcrLine], width: int = 720) -> dict:
             "width": small.shape[1], "height": small.shape[0], "boxes": boxes[:1500]}
 
 
-def run_ocr(data: bytes, preprocess_enabled: bool = True, psm: int = DEFAULT_PSM, dual: bool = True,
+def run_ocr(data: bytes, preprocess_enabled: bool = True, psm: int = DEFAULT_PSM, dual: bool | str = "auto",
             want_preview: bool = False, oem: int = DEFAULT_OEM, threshold: str = "adaptive_gaussian",
             denoise: str = "nlmeans", deskew: bool = True, normalize: bool = False) -> dict:
     """Full image -> lines step. Raises ValueError for unreadable images.
 
     preprocess_enabled=False sends the plain grayscale photo to Tesseract (ablation baseline).
-    dual=False only reads the thresholded image (ablation). oem / threshold / denoise / deskew select
-    alternatives for the OCR-configuration comparison; the defaults are production.
+    dual="auto" (production) reads the grayscale image and, only if that read is unsure, the thresholded one.
+    dual=True always reads both (production until parser 1.3), dual=False only the thresholded image.
+    oem / threshold / denoise / deskew select alternatives for the OCR-configuration comparison.
     `timing_ms` splits the latency into decode, preprocess and tesseract."""
     t0 = time.perf_counter()
     img = decode(data)
@@ -151,10 +161,13 @@ def run_ocr(data: bytes, preprocess_enabled: bool = True, psm: int = DEFAULT_PSM
         return out
     prep = preprocess(img, denoise_method=denoise, threshold_method=threshold, deskew=deskew, normalize=normalize)
     t_pre = time.perf_counter()
-    # Adaptive threshold rescues shadows and uneven light but can eat faint thermal print; the denoised
-    # grayscale keeps thin strokes. Read both (two tesseract processes in parallel) and keep the read
-    # Tesseract itself is more confident about.
-    if dual and threshold != "none":
+    # The denoised grayscale keeps thin strokes of faint print; the adaptive threshold rescues shadows and
+    # uneven light. The more confident read wins.
+    if dual == "auto":
+        reads = {"gray": run_tesseract(prep.gray, psm, oem)}
+        if mean_conf(reads["gray"]) < SECOND_READ_BELOW:
+            reads["binary"] = run_tesseract(prep.binary, psm, oem)
+    elif dual and threshold != "none":
         with ThreadPoolExecutor(max_workers=2) as pool:
             bin_f = pool.submit(run_tesseract, prep.binary, psm, oem)
             gray_f = pool.submit(run_tesseract, prep.gray, psm, oem)
@@ -167,7 +180,7 @@ def run_ocr(data: bytes, preprocess_enabled: bool = True, psm: int = DEFAULT_PSM
     variant = max(reads, key=lambda k: mean_conf(reads[k]))
     lines = reads[variant]
     out = {"lines": lines, "mean_conf": mean_conf(lines), "skew": prep.skew, "cropped": prep.cropped,
-           "variant": variant, "steps_ms": prep.steps_ms, "quality": quality,
+           "variant": variant, "reads": len(reads), "steps_ms": prep.steps_ms, "quality": quality,
            "ms": round((t_ocr - t0) * 1000), "timing_ms": _timing(t0, t_dec, t_pre, t_ocr)}
     if want_preview:
         out["preview"] = _preview(prep.binary if variant == "binary" else prep.gray, lines)

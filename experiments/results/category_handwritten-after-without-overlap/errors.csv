@@ -1,0 +1,8 @@
+merchant,items,category,predicted,confidence,suggested,correct,in_top2,known
+Licious,Chicken Curry Cut 500g,Groceries,Food & Dining,0.737,True,False,True,False
+Local Train Pass,Monthly Season Ticket,Transport & Fuel,Travel,0.577,True,False,False,False
+Trends,Kurti; Leggings,Shopping,Other,0.699,True,False,True,False
+Hostel Mess Bill,Monthly Mess,Bills & Utilities,Food & Dining,0.544,True,False,True,False
+Passport Photo and Visa Services,Visa Fee,Travel,Other,0.971,True,False,True,False
+Student Xerox,Lab Record Printing; Spiral Binding,Education,Other,0.87,True,False,True,False
+Internshala Trainings,Web Development Training,Education,Travel,0.26,False,False,False,False

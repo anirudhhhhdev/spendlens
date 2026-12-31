@@ -1,0 +1,11 @@
+true \ predicted,Groceries,Food & Dining,Transport & Fuel,Shopping,Health,Bills & Utilities,Entertainment,Travel,Education,Other
+Groceries,92,10,0,9,6,0,2,1,0,0
+Food & Dining,7,111,0,19,5,0,2,1,5,0
+Transport & Fuel,5,6,99,1,4,3,1,0,1,0
+Shopping,22,13,6,61,15,8,0,6,2,2
+Health,2,0,0,2,107,3,0,0,5,1
+Bills & Utilities,4,1,1,0,5,104,0,5,0,0
+Entertainment,8,6,0,15,0,4,87,0,0,0
+Travel,2,4,8,8,0,1,8,85,0,4
+Education,0,0,0,11,0,1,0,0,103,5
+Other,0,23,1,1,0,1,4,0,0,90

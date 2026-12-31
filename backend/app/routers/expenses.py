@@ -2,14 +2,16 @@ import csv
 import io
 import math
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
+from .. import ratelimit
 from ..categories import CATEGORIES
 from ..db import get_bucket, get_db
-from ..schemas import ExpenseIn, ExpensePatch
+from ..money import WITH_PAISE, items_to_api, items_to_db, paise_of, to_paise, to_rupees
+from ..schemas import BulkIn, ExpenseIn, ExpensePatch
 from ..security import current_user
 from ..services import anomaly, classifier
 from ..utils import current_month, merchant_key, month_bounds, oid, to_utc_midnight
@@ -19,9 +21,10 @@ router = APIRouter(prefix="/api/expenses", tags=["expenses"])
 
 def public(e: dict) -> dict:
     return {
-        "id": str(e["_id"]), "merchant": e["merchant"], "amount": e["amount"], "tax": e.get("tax", 0),
+        "id": str(e["_id"]), "merchant": e["merchant"], "amount": to_rupees(paise_of(e, "amount")),
+        "tax": to_rupees(paise_of(e, "tax")),
         "date": e["date"].date().isoformat(), "category": e["category"],
-        "payment_mode": e.get("payment_mode", "Unknown"), "items": e.get("items", []),
+        "payment_mode": e.get("payment_mode", "Unknown"), "items": items_to_api(e.get("items")),
         "notes": e.get("notes", ""), "source": e.get("source", "manual"),
         "receipt_id": str(e["receipt_id"]) if e.get("receipt_id") else None,
         "suggested_category": e.get("suggested_category"),
@@ -60,16 +63,17 @@ async def list_expenses(
     # one round trip: page of rows + count + sum
     res = await db.expenses.aggregate([
         {"$match": f},
+        WITH_PAISE,
         {"$facet": {
             "rows": [{"$sort": {"date": -1, "_id": -1}}, {"$skip": (page - 1) * limit}, {"$limit": limit}],
-            "meta": [{"$group": {"_id": None, "count": {"$sum": 1}, "sum": {"$sum": "$amount"}}}],
+            "meta": [{"$group": {"_id": None, "count": {"$sum": 1}, "sum": {"$sum": "$_amount"}}}],
         }},
     ]).to_list(1)
     rows = res[0]["rows"]
     meta = res[0]["meta"][0] if res[0]["meta"] else {"count": 0, "sum": 0}
     stats = await anomaly.category_stats(db, user["_id"])
     anomaly.annotate(rows, stats)
-    return {"items": [public(r) for r in rows], "total": meta["count"], "sum": round(meta["sum"], 2),
+    return {"items": [public(r) for r in rows], "total": meta["count"], "sum": to_rupees(meta["sum"]),
             "page": page, "pages": max(1, math.ceil(meta["count"] / limit)), "limit": limit}
 
 
@@ -82,34 +86,85 @@ async def _check_receipt(db, user_id, receipt_id: str | None):
     return _id
 
 
-@router.post("", status_code=201)
-async def create(body: ExpenseIn, user: dict = Depends(current_user)):
-    db = get_db()
-    uid = user["_id"]
+async def _new_document(db, user: dict, body: ExpenseIn, learned: dict | None = None) -> dict:
+    """The database document for a new expense; learns from the category if the user changed the suggestion."""
+    uid, demo = user["_id"], bool(user.get("is_demo"))
     item_names = [i.name for i in body.items]
-    suggested = body.suggested_category
-    category = body.category
+    suggested, category = body.suggested_category, body.category
     if category is None:
-        s = await classifier.suggest(db, uid, body.merchant, item_names)
+        s = await classifier.suggest(db, uid, body.merchant, item_names, learned=learned)
         suggested = s["category"] if s["status"] != "unavailable" else None
         category = classifier.resolved_category(s)
     elif suggested and suggested != category:
-        await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested)
-    now = datetime.now(timezone.utc)
+        await classifier.record_correction(db, uid, body.merchant, item_names, category, suggested, demo=demo)
+    now = datetime.now(UTC)
     doc = {
         "user_id": uid, "merchant": body.merchant, "merchant_key": merchant_key(body.merchant),
-        "amount": round(body.amount, 2), "tax": round(body.tax, 2), "date": to_utc_midnight(body.date),
+        "amount_paise": to_paise(body.amount), "tax_paise": to_paise(body.tax), "date": to_utc_midnight(body.date),
         "category": category, "suggested_category": suggested, "payment_mode": body.payment_mode,
-        "items": [i.model_dump() for i in body.items], "notes": body.notes,
+        "items": items_to_db([i.model_dump() for i in body.items]), "notes": body.notes,
         "receipt_id": await _check_receipt(db, uid, body.receipt_id),
-        "source": "scan" if body.receipt_id else "manual", "created_at": now, "updated_at": now,
+        "source": "scan" if body.receipt_id else body.source, "created_at": now, "updated_at": now,
     }
-    res = await db.expenses.insert_one(doc)
-    doc["_id"] = res.inserted_id
+    return doc | ({"demo": True} if demo else {})
+
+
+@router.post("", status_code=201)
+async def create(body: ExpenseIn, user: dict = Depends(current_user)):
+    ratelimit.count_demo_write(user)
+    db = get_db()
+    doc = await _new_document(db, user, body)
+    doc["_id"] = (await db.expenses.insert_one(doc)).inserted_id
     if doc["receipt_id"]:
         from .receipts import mark_attached
-        await mark_attached(doc["receipt_id"])
+        if user.get("keep_photos", True):
+            await mark_attached(doc["receipt_id"])
+        else:
+            await get_bucket().delete(doc["receipt_id"])
+            await db.expenses.update_one({"_id": doc["_id"]}, {"$set": {"receipt_id": None}})
+            doc["receipt_id"] = None
     return public(doc)
+
+
+@router.post("/bulk", status_code=201)
+async def create_many(body: BulkIn, user: dict = Depends(current_user)):
+    """Save checked rows of a statement or several messages. One invalid row refuses all of them."""
+    for _ in body.expenses:
+        ratelimit.count_demo_write(user)
+    db = get_db()
+    learned = {o["merchant_key"]: o["category"] async for o in db.merchant_overrides.find({"user_id": user["_id"]})}
+    docs = [await _new_document(db, user, e.model_copy(update={"source": body.source, "receipt_id": None}), learned)
+            for e in body.expenses]
+    res = await db.expenses.insert_many(docs)
+    return {"saved": len(res.inserted_ids)}
+
+
+@router.get("/recent-merchants")
+async def recent_merchants(user: dict = Depends(current_user)):
+    """For quick add: the shops used most in the last 90 days, with the usual category and the last amount."""
+    since = datetime.now(UTC) - timedelta(days=90)
+    rows = await get_db().expenses.aggregate([
+        {"$match": {"user_id": user["_id"], "date": {"$gte": since}}},
+        WITH_PAISE,
+        {"$sort": {"date": 1, "_id": 1}},
+        {"$group": {"_id": "$merchant_key", "merchant": {"$last": "$merchant"}, "category": {"$last": "$category"},
+                    "payment_mode": {"$last": "$payment_mode"}, "last": {"$last": "$_amount"},
+                    "count": {"$sum": 1}, "latest": {"$max": "$date"}}},
+        {"$sort": {"count": -1, "latest": -1}}, {"$limit": 8},
+    ]).to_list(8)
+    return [{"merchant": r["merchant"], "category": r["category"], "payment_mode": r["payment_mode"],
+             "last_amount": to_rupees(r["last"]), "count": r["count"]} for r in rows]
+
+
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(value) -> str:
+    """Spreadsheet apps run a cell that starts with = + - @ (or a tab / carriage return before one) as a
+    formula. Merchant names can come from OCR of someone else's receipt, so a leading ' makes Excel and
+    Sheets show the text instead of running it (B9, OWASP "CSV injection")."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(FORMULA_START) else text
 
 
 @router.get("/export")
@@ -124,10 +179,11 @@ async def export_csv(month: str = Query(default_factory=current_month, pattern=r
         buf.write("﻿")  # BOM so Excel on Windows opens UTF-8 (₹, names) correctly
         w.writerow(["Date", "Merchant", "Category", "Amount (INR)", "Tax (INR)", "Payment mode", "Items", "Notes", "Source"])
         async for e in cursor:
-            w.writerow([e["date"].date().isoformat(), e["merchant"], e["category"], f"{e['amount']:.2f}",
-                        f"{e.get('tax', 0):.2f}", e.get("payment_mode", ""),
-                        "; ".join(f"{i['name']} x{i['qty']:g}" for i in e.get("items", [])),
-                        e.get("notes", ""), e.get("source", "")])
+            w.writerow([e["date"].date().isoformat(), csv_safe(e["merchant"]), csv_safe(e["category"]),
+                        f"{to_rupees(paise_of(e, 'amount')):.2f}", f"{to_rupees(paise_of(e, 'tax')):.2f}",
+                        csv_safe(e.get("payment_mode", "")),
+                        csv_safe("; ".join(f"{i['name']} x{i['qty']:g}" for i in e.get("items", []))),
+                        csv_safe(e.get("notes", "")), csv_safe(e.get("source", ""))])
             yield buf.getvalue()
             buf.seek(0); buf.truncate()
         yield buf.getvalue()
@@ -156,15 +212,20 @@ async def update(expense_id: str, body: ExpensePatch, user: dict = Depends(curre
     if "merchant" in changes:
         changes["merchant"] = changes["merchant"].strip()
         changes["merchant_key"] = merchant_key(changes["merchant"])
+    replaced = {}  # old float fields this edit supersedes
     for k in ("amount", "tax"):
         if k in changes:
-            changes[k] = round(changes[k], 2)
+            changes[f"{k}_paise"] = to_paise(changes.pop(k))
+            replaced[k] = ""
+    if "items" in changes:
+        changes["items"] = items_to_db(changes["items"])
     if "category" in changes and changes["category"] != e["category"]:
         items = [i["name"] for i in changes.get("items", e.get("items", []))]
         await classifier.record_correction(db, user["_id"], changes.get("merchant", e["merchant"]), items,
-                                           changes["category"], e["category"])
-    changes["updated_at"] = datetime.now(timezone.utc)
-    updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, {"$set": changes},
+                                           changes["category"], e["category"], demo=bool(user.get("is_demo")))
+    changes["updated_at"] = datetime.now(UTC)
+    change = {"$set": changes} | ({"$unset": replaced} if replaced else {})
+    updated = await db.expenses.find_one_and_update({"_id": e["_id"], "user_id": user["_id"]}, change,
                                                     return_document=True)
     return public(updated)
 

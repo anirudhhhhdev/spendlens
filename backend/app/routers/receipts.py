@@ -4,13 +4,14 @@ saving an expense with that receipt_id marks it "attached". Pending scans are di
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
+from .. import ratelimit
 from ..categories import UNCATEGORISED
 from ..config import get_settings
 from ..db import get_bucket, get_db
@@ -18,13 +19,19 @@ from ..pipeline.ocr import ocr_status, run_ocr
 from ..pipeline.preprocess import decode, quality_issues
 from ..pipeline.receipt import parse_lines
 from ..security import current_user
-from ..services import classifier
+from ..services import classifier, demo
 from ..services.images import shrink_jpeg
-from ..services.uploads import read_image_upload
+from ..services.pdf import read_pdf
+from ..services.uploads import read_upload
 from ..utils import oid
 
 router = APIRouter(prefix="/api/receipts", tags=["receipts"])
 log = logging.getLogger(__name__)
+
+
+STORAGE_FULL = {"id": "storage_full", "status": "warn", "field": "image",
+                "message": "Your photo storage is full, so this photo will not be kept. The details are saved as usual. "
+                           "Delete old receipts to make room."}
 
 
 def _empty_fields() -> dict:
@@ -47,41 +54,61 @@ def quality_checks(quality: dict, corrections: list[dict], mean_conf: float | No
     return out
 
 
-def _process(data: bytes, ocr_on: bool) -> tuple[bytes, dict | None]:
-    decode(data)  # validates the image (format, pixel limit) before any work, raises ValueError
+def _process(data: bytes, kind: str, ocr_on: bool, saved_merchants: list[str]) -> tuple[bytes, dict | None]:
+    """(photo to store, parsed receipt or None when nothing can be read). ValueError: not a usable file."""
+    text_lines = None
+    if kind == "application/pdf":
+        text_lines, data = read_pdf(data)  # from here on `data` is the first page as an image
+    else:
+        decode(data)  # validates the image (format, pixel limit) before any work
     stored = shrink_jpeg(data)
+    if text_lines is not None:
+        parsed = parse_lines(text_lines, saved_merchants=saved_merchants)
+        parsed["ocr"] = {"mean_conf": 100.0, "skew": 0.0, "cropped": False, "variant": "pdf text", "reads": 0, "ms": 0,
+                         "lines": [{"text": ln.text, "conf": ln.conf} for ln in text_lines], "preview": None}
+        return stored, parsed
     if not ocr_on:
         return stored, None
     ocr = run_ocr(data, want_preview=True)
-    parsed = parse_lines(ocr["lines"])
+    parsed = parse_lines(ocr["lines"], saved_merchants=saved_merchants)
     parsed["checks"] = quality_checks(ocr["quality"], parsed["corrections"], ocr["mean_conf"]) + parsed["checks"]
-    parsed["ocr"] = {"mean_conf": ocr["mean_conf"], "skew": ocr["skew"], "cropped": ocr["cropped"],
-                     "variant": ocr["variant"], "ms": ocr["ms"], "timing_ms": ocr["timing_ms"],
-                     "quality": ocr["quality"], "corrections": parsed["corrections"],
-                     "lines": [{"text": l.text, "conf": l.conf} for l in ocr["lines"]],
-                     "preview": ocr.get("preview")}
+    parsed["ocr"] = {k: ocr[k] for k in ("mean_conf", "skew", "cropped", "variant", "reads", "ms", "timing_ms", "quality")} | {
+        "corrections": parsed["corrections"], "lines": [{"text": ln.text, "conf": ln.conf} for ln in ocr["lines"]],
+        "preview": ocr.get("preview")}
     return stored, parsed
 
 
 @router.post("/scan", status_code=201)
-async def scan(file: UploadFile = File(...), user: dict = Depends(current_user)):
+async def scan(request: Request, file: UploadFile = File(...), user: dict = Depends(current_user)):
     s = get_settings()
-    data, kind = await read_image_upload(file, s.max_upload_mb * 1024 * 1024)
+    ratelimit.count_demo_write(user)
+    # OCR is the heaviest thing this API does; limit it per account and per address (A8)
+    ratelimit.enforce(ratelimit.scan_per_user, str(user["_id"]),
+                      "You have scanned a lot of receipts in the last hour. Try again later, or add this one by hand.")
+    ratelimit.enforce(ratelimit.scan_per_ip, ratelimit.client_ip(request),
+                      "Too many scans from this network in the last hour. Try again later.")
+    data, kind = await read_upload(file, s.max_upload_mb * 1024 * 1024)
     status = ocr_status()
+    # shops this user has saved before are the best guess for a new receipt (B1)
+    saved = (await get_db().expenses.distinct("merchant", {"user_id": user["_id"]}))[:500]
     try:
-        stored, parsed = await run_in_threadpool(_process, data, status["available"])
+        stored, parsed = await run_in_threadpool(_process, data, kind, status["available"], saved)
     except ValueError as e:
         raise HTTPException(422, str(e))
     except RuntimeError as e:  # tesseract timeout / crash
         log.warning("OCR failed: %s", e)
         raise HTTPException(503, "Reading the receipt took too long. Try a smaller or sharper photo.")
 
-    now = datetime.now(timezone.utc)
-    receipt_id = await get_bucket().upload_from_stream(
-        "receipt.jpg", stored,  # never the client's file name
-        metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
-                  "original_bytes": len(data), "uploaded_at": now, "status": "pending"},
-    )
+    now = datetime.now(UTC)
+    receipt_id, full = None, (await photo_usage(user["_id"]))["bytes"] + len(stored) > s.photo_quota_mb * 1024 * 1024
+    if not full:
+        receipt_id = await get_bucket().upload_from_stream(
+            "receipt.jpg", stored,  # never the client's file name
+            metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
+                      "original_bytes": len(data), "uploaded_at": now, "status": "pending"},
+        )
+    if user.get("is_demo"):
+        await demo.trim_photos(get_db(), user)
     fields = parsed["fields"] if parsed else _empty_fields()
     items = parsed["items"] if parsed else []
     suggestion = await classifier.suggest(get_db(), user["_id"], fields["merchant"]["value"] or "",
@@ -92,18 +119,32 @@ async def scan(file: UploadFile = File(...), user: dict = Depends(current_user))
     log.info("scan stored=%dB ocr=%s fields=%s", len(stored), status["available"],
              {k: v["confidence"] for k, v in fields.items()})
     return {
-        "receipt_id": str(receipt_id),
-        "ocr_available": status["available"],
+        "receipt_id": str(receipt_id) if receipt_id else None,
+        "source_type": "pdf" if kind == "application/pdf" else "photo",
+        "ocr_available": parsed is not None,
         "fields": fields,
         "items": items,
         "category": suggestion,
-        "checks": parsed["checks"] if parsed else [],
+        "checks": ([STORAGE_FULL] if full else []) + (parsed["checks"] if parsed else []),
         "review_threshold": parsed["review_threshold"] if parsed else 0.6,
         "parser_version": parsed["parser_version"] if parsed else None,
         "ocr": parsed["ocr"] if parsed else None,
-        "stored_bytes": len(stored),
+        "stored_bytes": 0 if full else len(stored),
         "expires_hours": s.orphan_receipt_hours,
     }
+
+
+async def photo_usage(user_id) -> dict:
+    rows = await get_db()["receipts.files"].aggregate([
+        {"$match": {"metadata.user_id": user_id}},
+        {"$group": {"_id": None, "bytes": {"$sum": "$length"}, "photos": {"$sum": 1}}}]).to_list(1)
+    return {"bytes": rows[0]["bytes"], "photos": rows[0]["photos"]} if rows else {"bytes": 0, "photos": 0}
+
+
+@router.get("/usage")
+async def usage(user: dict = Depends(current_user)):
+    """How much photo storage this account uses, for the meter in the UI."""
+    return await photo_usage(user["_id"]) | {"quota_bytes": get_settings().photo_quota_mb * 1024 * 1024}
 
 
 async def _owned(receipt_id: str, user) -> dict:
@@ -138,7 +179,7 @@ async def mark_attached(receipt_oid) -> None:
 async def cleanup_orphans(hours: int | None = None) -> int:
     """Delete pending scans older than `hours`. Returns how many were removed."""
     hours = get_settings().orphan_receipt_hours if hours is None else hours
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     bucket = get_bucket()
     removed = 0
     async for doc in get_db()["receipts.files"].find(

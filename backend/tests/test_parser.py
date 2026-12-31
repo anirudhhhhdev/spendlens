@@ -1,10 +1,9 @@
 from datetime import date
 
 import pytest
-
-from app.pipeline.ocr import OcrLine
 from app.pipeline.extract import match_known_merchant
 from app.pipeline.normalise import amounts_in, find_dates
+from app.pipeline.ocr import OcrLine
 from app.pipeline.receipt import parse_lines as parse_receipt
 
 
@@ -150,3 +149,60 @@ def test_fallback_ignores_cash_tendered():
     lines = L("POPULAR BOOK CO", "R RING 500'S 2.65", "Total RM Inel. of GST 9.65", "Cash -50.00", "CHANGE 40.35")
     assert parse_receipt(lines)["fields"]["total"]["value"] == 9.65
     assert parse_receipt(lines, version="1.2")["fields"]["total"]["value"] == 50.0
+
+
+# ---------- parser 1.4 ----------
+
+def _line(text, conf=90.0, h=30):
+    from app.pipeline.ocr import OcrLine, OcrWord
+    return OcrLine(text, conf, [OcrWord(text, conf, 0, 0, 100, h)])
+
+
+def _merchant(*lines, **kw):
+    return parse_receipt(list(lines), **kw)["fields"]["merchant"]
+
+
+def test_shop_name_beats_a_persons_name_above_it():
+    m = _merchant(_line("tan chay yee"), _line("QWERTY MARKETING PVT LTD"), _line("NO 2 MAIN ROAD"), _line("GSTIN: 29AAB"))
+    assert m["value"] == "Qwerty Marketing Pvt Ltd" and m["source"] == "header" and m["line"] == 1
+
+
+def test_large_print_wins_and_noise_words_never_do():
+    m = _merchant(_line("ORIGINAL"), _line("TAX INVOICE"), _line("Zorbon", h=75), _line("Main Bazaar Street"),
+                  _line("Date 01/02/2026"))
+    assert m["value"] == "Zorbon"
+
+
+def test_registration_number_and_split_name():
+    assert _merchant(_line("GRENADIA BAKERS (KL) SDN BHD (139386 X)"))["value"] == "Grenadia Bakers (kl) Sdn Bhd"
+    assert _merchant(_line("PLINKER BOOK"), _line("CO. (M) SDN BHD"))["value"] == "Plinker Book Co. (m) Sdn Bhd"
+
+
+def test_nothing_below_the_gstin_is_a_merchant():
+    m = _merchant(_line("%% 77"), _line("GSTIN: 29AABCU9603R1ZM"), _line("RAMESH KUMAR"))
+    assert m["value"] == ""
+
+
+def test_merchants_saved_before_are_recognised_despite_ocr_errors():
+    lines = [_line("SH0RYA TlFFIN R00M", 60), _line("Total 120.00")]
+    m = _merchant(*lines, saved_merchants=["Shorya Tiffin Room", "Other Place"])
+    assert m["value"] == "Shorya Tiffin Room" and m["source"] == "saved" and m["confidence"] > 0.6
+
+
+def test_total_candidates_for_one_tap_correction():
+    lines = L("SHOP", "Item A 120.00", "Sub Total 250.00", "CGST 6.25", "Total 262.50", "Total Qty: 9", "Cash 500.00")
+    f = parse_receipt(lines)["fields"]["total"]
+    values = [c["value"] for c in f["candidates"]]
+    assert values[0] == f["value"] == 262.5 and 250.0 in values and 9.0 not in values and len(values) == 3
+    assert all(isinstance(c["line"], int) for c in f["candidates"])
+
+
+def test_second_ocr_read_only_when_unsure(monkeypatch):
+    from app.pipeline import ocr
+    from ml.receipts_synth import generate
+    calls = []
+    for conf, expected in ((90.0, 1), (40.0, 2)):
+        calls.clear()
+        monkeypatch.setattr(ocr, "run_tesseract",
+                            lambda img, psm=6, oem=1, c=conf: calls.append(1) or [_line("Total 5.00", c)])
+        assert ocr.run_ocr(generate(1, seed=3)[0][0])["reads"] == expected == len(calls)

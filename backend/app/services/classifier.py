@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
@@ -58,7 +58,7 @@ class CategoryModel:
                 raise RuntimeError(f"model was saved with scikit-learn {bundle.get('sklearn')}, "
                                    f"this environment has {sklearn.__version__}")
             names = bundle["model"].named_steps["tfidf"].get_feature_names_out()
-            card = json.loads(self.card_path.read_text()) if self.card_path.exists() else None
+            card = json.loads(self.card_path.read_text(encoding="utf-8")) if self.card_path.exists() else None
         except Exception as e:  # missing, corrupt, incompatible pickle
             self._degrade(str(e))
             if auto_rebuild:
@@ -81,7 +81,7 @@ class CategoryModel:
             with self._lock:
                 self.status = "rebuilding"
             from ml.evaluate_classifier import save_production_model
-            old = self.card or (json.loads(self.card_path.read_text()) if self.card_path.exists() else {})
+            old = self.card or (json.loads(self.card_path.read_text(encoding="utf-8")) if self.card_path.exists() else {})
             cfg = old.get("run_config") or {"seed": 7, "target_accuracy": 0.9}
             evaluation = dict(old.get("evaluation") or {"note": "Experiment not run in this environment."})
             kind = old.get("kind", "logreg")
@@ -171,13 +171,17 @@ def build_text(merchant: str, items: list[str] | None = None) -> str:
     return " ".join([merchant or "", *(items or [])]).strip()
 
 
-async def suggest(db, user_id, merchant: str, items: list[str] | None = None) -> dict:
+async def suggest(db, user_id, merchant: str, items: list[str] | None = None, learned: dict[str, str] | None = None) -> dict:
     """Backward compatible: always has category / confidence / source / alternatives.
-    New: status, abstained, threshold, explanation, model_version."""
+    New: status, abstained, threshold, explanation, model_version.
+    `learned` {merchant_key: category} saves one query per row when many are classified at once."""
     model = get_model()
     key = merchant_key(merchant)
     if key:
-        ov = await db.merchant_overrides.find_one({"user_id": user_id, "merchant_key": key})
+        if learned is None:
+            ov = await db.merchant_overrides.find_one({"user_id": user_id, "merchant_key": key})
+        else:
+            ov = {"category": learned[key]} if key in learned else None
         if ov:
             return {"category": ov["category"], "confidence": 1.0, "source": "your correction", "alternatives": [],
                     "status": "override", "abstained": False, "threshold": model.threshold,
@@ -211,13 +215,15 @@ def resolved_category(s: dict) -> str:
     return UNCATEGORISED if s.get("abstained") else s["category"]
 
 
-async def record_correction(db, user_id, merchant: str, items: list[str], category: str, suggested: str | None) -> None:
+async def record_correction(db, user_id, merchant: str, items: list[str], category: str, suggested: str | None,
+                            demo: bool = False) -> None:
     """User picked a category different from the suggestion: remember it for this merchant and keep
-    the example so an admin retrain can fold it into the global model."""
+    the example for later (offline) retraining. Corrections made in the public demo account only change
+    that account's own suggestions and are never kept as training examples (A2)."""
     if category not in MODEL_CATEGORIES:
         return
     key = merchant_key(merchant)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if key:
         await db.merchant_overrides.update_one(
             {"user_id": user_id, "merchant_key": key},
@@ -225,28 +231,9 @@ async def record_correction(db, user_id, merchant: str, items: list[str], catego
              "$setOnInsert": {"created_at": now}},
             upsert=True,
         )
+    if demo:
+        return
     await db.category_feedback.insert_one({
         "user_id": user_id, "text": build_text(merchant, items), "merchant": merchant,
         "category": category, "suggested": suggested, "created_at": now,
     })
-
-
-def retrain_with_feedback(feedback: list[dict]) -> dict:
-    """Refit on the synthetic base set + user corrections (each repeated 5x). Keeps the calibration
-    temperature and threshold of the evaluated model (the card says so). CPU-bound: call in a thread."""
-    from ml.evaluate_classifier import save_production_model
-    model = get_model()
-    card = model.card or {}
-    fb = [(f["text"], f["category"]) for f in feedback if f.get("text") and f.get("category") in MODEL_CATEGORIES]
-    X = [t for t, _ in fb for _ in range(5)]
-    y = [c for _, c in fb for _ in range(5)]
-    evaluation = dict(card.get("evaluation") or {})
-    evaluation["note"] = ("Metrics describe the evaluated model before user corrections were added; "
-                          "the retrained model has not been re-evaluated.")
-    kind = (model.bundle or {}).get("kind") or card.get("kind", "logreg")
-    res = save_production_model(card.get("run_config") or {"seed": 7}, evaluation, kind,
-                                (model.bundle or {}).get("temperature", 1.0), model.threshold,
-                                extra_X=X, extra_y=y, feedback_rows=len(fb), path=model.path)
-    model.load(auto_rebuild=False)
-    return {"trained_on": model.bundle.get("trained_on") if model.bundle else None, "feedback_rows": len(fb),
-            "kind": kind, "version": res["version"]}
