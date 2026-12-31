@@ -4,8 +4,9 @@ New session: read this file, then `PROJECT_AUDIT.md`, then `git status` and `git
 
 - **Stage:** 10 of 11 finished (roadmap in `PROJECT_AUDIT.md`). Stage 11, going live, waits for the owner.
 - **Merged:** pull requests [2](https://github.com/anirudhhhhdev/spendlens/pull/2) and [3](https://github.com/anirudhhhhdev/spendlens/pull/3) are in `main` since 2026-12-31, on the owner's word.
-- **Deployment:** Render runs the new code (`c961b98`), but `/api/health` says `degraded`: Atlas refuses the password again. The owner's new
-  `MONGO_URI` worked from 20:22 to at least 20:26 UTC, so the password in Atlas was probably changed once more after it was put into Render.
+- **Deployment:** Render runs the new code (`c961b98`), but `/api/health` says `degraded`: Atlas refuses the password. A new password worked twice on
+  2026-12-31 (20:22 and 20:53 UTC) and was refused again within the hour. Probable cause: the owner's other apps use the same database user, and each
+  new password for one of them locks out the rest. Remedy: a database user only for SpendLens (`docs/DEPLOYMENT.md`).
 - **Open branch:** `claude/keen-gates-abrugh`: a clear 503 when the database refuses the login. Merging needs the owner's go-ahead.
 
 ## Finished
@@ -15,7 +16,7 @@ analytics page · classifier comparison · turned photos · noise-removal measur
 ## Pending
 | what | needs |
 |---|---|
-| live API, live tests, live speed | owner: matching password in Atlas and Render (`docs/DEPLOYMENT.md`) |
+| live API, live tests, live speed | owner: a database user only for SpendLens (`docs/DEPLOYMENT.md`) |
 | accuracy on real Indian bills | 30-50 photos from the owner (`docs/REAL_RECEIPTS.md`) |
 | converting live amounts to paise | owner's go-ahead, after the release |
 | password reset by email | owner chooses a provider |
@@ -42,5 +43,5 @@ Backend 322 passed, frontend 35 passed, browser 7 passed, accessibility check 0 
 `frontend/src/components/{DuplicateGuard,BillDetailsFields,Purchases,Columns}.tsx`, `experiments/{acceptance,anomaly_compare,pattern_alerts,turned_photos,skip_denoise}.py`
 
 ## Next
-1. Owner makes the password in Atlas and the one in Render's `MONGO_URI` the same. 2. Check `/api/health`, demo, one scan, one import, analytics.
+1. Owner creates the database user `spendlens-app` and puts it into Render's `MONGO_URI`. 2. Check `/api/health`, demo, one scan, one import, analytics.
 3. `python -m experiments.live_latency --api https://spendlens-api-kcqz.onrender.com --label after`.
