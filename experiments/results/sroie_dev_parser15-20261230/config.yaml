@@ -1,0 +1,10 @@
+# Parser 1.5: bill details, GST summary rows no longer taken for the total, sum check knows discount and service charge.
+# Frozen on the SROIE train split first. Same receipts and same OCR as the parser 1.4 run.
+name: sroie_dev_parser15
+task: receipt_extraction
+dataset: sroie_train
+n: 150
+seed: 0
+variants:
+  - {name: parser_1_5, ocr: {preprocess: true, dual: auto, psm: 6}}
+  - {name: parser_1_4_same_ocr, ocr: {preprocess: true, dual: auto, psm: 6}, parser: {version: "1.4"}}

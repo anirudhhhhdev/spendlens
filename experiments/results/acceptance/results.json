@@ -1,0 +1,2128 @@
+{
+ "run_at": "2026-12-30T14:33+00:00",
+ "python": "3.13.18",
+ "scenarios": [
+  {
+   "area": "Image processing",
+   "test": "Clear photo",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 91",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Tilted by 8°",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 90",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Taken sideways (90°)",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 92",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Upside down (180°)",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 91",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Low light (35% brightness)",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 93",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Shadow across the bill",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 85",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Small photo (half size)",
+   "expected": "total 378.0",
+   "actual": "total 378.0, OCR confidence 91",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Very blurred photo",
+   "expected": "a warning; no silent guess",
+   "actual": "total None; the user is told: The photo looks blurred. Hold the phone steady and tap to focus.",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Unsupported file (text named .jpg)",
+   "expected": "HTTP 415 or 422 with a reason",
+   "actual": "HTTP 415: That file isn't a JPG, PNG or WebP image or a PDF",
+   "result": "PASS"
+  },
+  {
+   "area": "Image processing",
+   "test": "Corrupted JPEG",
+   "expected": "HTTP 415 or 422 with a reason, no crash",
+   "actual": "HTTP 422: Could not read the image. Upload a JPG, PNG or WebP photo.",
+   "result": "PASS"
+  },
+  {
+   "area": "OCR",
+   "test": "English text",
+   "expected": "at least 90% of the printed words",
+   "actual": "33 of 33 printed words read",
+   "result": "PASS"
+  },
+  {
+   "area": "OCR",
+   "test": "GST bill",
+   "expected": "tax 18.0",
+   "actual": "tax 18.0",
+   "result": "PASS"
+  },
+  {
+   "area": "OCR",
+   "test": "Date formats",
+   "expected": "7 of 7 formats read as 5 November 2026",
+   "actual": "7 of 7 formats read",
+   "result": "PASS"
+  },
+  {
+   "area": "OCR",
+   "test": "Currency formats",
+   "expected": "5 of 5 formats read as 1,23,456.50",
+   "actual": "5 of 5 formats read",
+   "result": "PASS"
+  },
+  {
+   "area": "OCR",
+   "test": "Missing date and total",
+   "expected": "left empty and pointed out, never invented",
+   "actual": "total None, date None; told: No amount found on the bill. Enter the total. No date found - defaulted to today.",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Merchant",
+   "expected": "DMart",
+   "actual": "DMart",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Date",
+   "expected": "2026-12-27",
+   "actual": "None",
+   "result": "FAIL"
+  },
+  {
+   "area": "Extraction",
+   "test": "Total",
+   "expected": "378.0",
+   "actual": "378.0",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "GST split",
+   "expected": "CGST = SGST = half of 18.0",
+   "actual": "CGST 9.0, SGST 9.0",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Items",
+   "expected": "4 items with quantity and amount",
+   "actual": "4 items",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Ten more bills from different shops",
+   "expected": "each field right on at least 9 of 10",
+   "actual": "merchant 10 of 10, date 10 of 10, total 10 of 10",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Several totals",
+   "expected": "45 (the final one), not the 40 or 5 beside it",
+   "actual": "45.0",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Two totals that disagree",
+   "expected": "one chosen, the other named in a warning",
+   "actual": "45.0; Two amounts look like the total: ₹45.00 and ₹33.00. Picked ₹45.00. Check it against the bill. No date found - defaulted to today.",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Misread characters",
+   "expected": "1,204.50 from “T0TAL 1,2O4.5O”",
+   "actual": "1204.5",
+   "result": "PASS"
+  },
+  {
+   "area": "Extraction",
+   "test": "Unreadable text",
+   "expected": "no total, no invented fields",
+   "actual": "None",
+   "result": "PASS"
+  },
+  {
+   "area": "Classification",
+   "test": "Clear shop",
+   "expected": "Groceries",
+   "actual": "Groceries (100%, confident)",
+   "result": "PASS"
+  },
+  {
+   "area": "Classification",
+   "test": "Ambiguous shop, items decide",
+   "expected": "Health",
+   "actual": "Health (95%, confident)",
+   "result": "PASS"
+  },
+  {
+   "area": "Classification",
+   "test": "Unknown name",
+   "expected": "“not sure”, saved as Uncategorised",
+   "actual": "Food & Dining (25%, low_confidence)",
+   "result": "PASS"
+  },
+  {
+   "area": "Classification",
+   "test": "Wrong suggestion corrected by the user",
+   "expected": "remembered for that user only",
+   "actual": "next time: Education (100%, override); for others: Entertainment (56%, confident)",
+   "result": "PASS"
+  },
+  {
+   "area": "Classification",
+   "test": "Low confidence",
+   "expected": "alternatives offered instead of a guess",
+   "actual": "Food & Dining, Education, Shopping",
+   "result": "PASS"
+  },
+  {
+   "area": "Unusual spending",
+   "test": "Ordinary purchase",
+   "expected": "not flagged",
+   "actual": "not flagged",
+   "result": "PASS"
+  },
+  {
+   "area": "Unusual spending",
+   "test": "10× the usual amount",
+   "expected": "flagged with the reason",
+   "actual": "10.2× what you usually pay here",
+   "result": "PASS"
+  },
+  {
+   "area": "Unusual spending",
+   "test": "Same payment twice in a day",
+   "expected": "one alert naming both",
+   "actual": "['Croma ₹1,999, 2 times on the same day']",
+   "result": "PASS"
+  },
+  {
+   "area": "Unusual spending",
+   "test": "Sudden increase in one category",
+   "expected": "an alert for that category",
+   "actual": "['Food & Dining spending is up in December']",
+   "result": "PASS"
+  },
+  {
+   "area": "Unusual spending",
+   "test": "New user, no history",
+   "expected": "nothing flagged; says what is missing",
+   "actual": "Comparing months needs 3 earlier months of expenses; you have 0. 3 more to go. Spotting an unusually large purchase needs 6 expenses in a category.",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "Upload a photo",
+   "expected": "HTTP 201 and a stored receipt",
+   "actual": "HTTP 201",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "Correct the fields, save, open again",
+   "expected": "the corrected values and the photo",
+   "actual": "My Shop, 100.5, Shopping, 20067; photo HTTP 200",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "Same photo again",
+   "expected": "a warning about the saved expense",
+   "actual": "It has the same photo or file.",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "Analytics equal the expense list",
+   "expected": "every chart adds up to the same total",
+   "actual": "list 20044.0; charts [20044.0]",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "CSV and Excel equal the app",
+   "expected": "the same total",
+   "actual": "app 20044.0, CSV 20044.0, Excel 20044",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "Another person's data",
+   "expected": "HTTP 404",
+   "actual": "HTTP 404",
+   "result": "PASS"
+  },
+  {
+   "area": "Application",
+   "test": "Delete an expense",
+   "expected": "its photo is deleted too",
+   "actual": "photo afterwards: HTTP 404",
+   "result": "PASS"
+  }
+ ],
+ "suites": {
+  "backend": [
+   {
+    "group": "test_account",
+    "test": "test_change_password_needs_current_and_ends_other_sessions",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_logout_everywhere",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_tokens_from_before_versions_still_work",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_delete_account_removes_everything",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_json_export_has_all_my_data_and_nobody_elses",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_demo_account_is_protected[POST-/api/auth/change-password-body0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_demo_account_is_protected[POST-/api/auth/logout-all-None]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_account",
+    "test": "test_demo_account_is_protected[DELETE-/api/auth/me-body2]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_health_reports_ocr",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_requires_auth",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_scan_receipt_end_to_end",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_scan_without_tesseract_still_stores_image",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_scan_validation",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_manual_expense_gets_model_category",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_validation_errors_are_consistent",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_list_filter_search_paginate",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_update_category_records_override_and_isolation",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_budgets_and_projection",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_overview_and_anomalies",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_export_csv",
+    "result": "PASS"
+   },
+   {
+    "group": "test_api",
+    "test": "test_there_is_no_online_retraining",
+    "result": "PASS"
+   },
+   {
+    "group": "test_auth",
+    "test": "test_health",
+    "result": "PASS"
+   },
+   {
+    "group": "test_auth",
+    "test": "test_register_login_me",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[T0TAL 1,2O4.5O-TOTAL 1,204.50]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[TOTA1: 45.OO-TOTAL: 45.00]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[GRAND T0TAL l2.50-GRAND TOTAL 12.50]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[SUBT0TAL 12 . 50-SUBTOTAL 12.50]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[CGS7 @9% 4S.00-CGST @9% 45.00]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[Date: 1O/O3/2O18-Date: 10/03/2018]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[TOTAI 3.00-TOTAL 3.00]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_repairs[Item 1O0 pcs-Item 100 pcs]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_leaves_correct_text_alone[500g Sugar 2S]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_leaves_correct_text_alone[Grano Bakery]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_leaves_correct_text_alone[INV12345 Total 10.00]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_leaves_correct_text_alone[Tel 03-12345678]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_leaves_correct_text_alone[SALES TAX 6% 1.20]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_leaves_correct_text_alone[THANK YOU! VISIT AGAIN]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_correct",
+    "test": "test_change_log_and_parse_effect",
+    "result": "PASS"
+   },
+   {
+    "group": "test_cors",
+    "test": "test_cors_does_not_allow_credentials",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_neutralises_formulas[=HYPERLINK(\"http://evil\",\"x\")]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_neutralises_formulas[+1+1]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_neutralises_formulas[-2+3]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_neutralises_formulas[@SUM(A1)]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_neutralises_formulas[\\t=1]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_neutralises_formulas[\\r=1]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_csv_export",
+    "test": "test_csv_export_keeps_normal_text",
+    "result": "PASS"
+   },
+   {
+    "group": "test_dates",
+    "test": "test_impossible_dates_rejected[2099-01-01]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_dates",
+    "test": "test_impossible_dates_rejected[0001-01-01]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_dates",
+    "test": "test_impossible_dates_rejected[1999-12-31]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_dates",
+    "test": "test_today_and_tomorrow_in_india_are_allowed",
+    "result": "PASS"
+   },
+   {
+    "group": "test_dates",
+    "test": "test_patch_also_checks_dates",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_every_screen_has_something_to_show",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_data_is_good_on_any_calendar_day[2027-01-01]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_data_is_good_on_any_calendar_day[2027-02-28]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_data_is_good_on_any_calendar_day[2028-02-29]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_data_is_good_on_any_calendar_day[2027-07-31]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_old_data_is_replaced_on_login",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_two_logins_at_once_seed_only_once",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_seeded_receipt_photos_exist",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_demo_writes_are_capped",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_normal_accounts_are_not_capped_like_the_demo",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_demo_scans_cannot_fill_the_storage",
+    "result": "PASS"
+   },
+   {
+    "group": "test_demo",
+    "test": "test_demo_corrections_never_reach_the_training_data",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_all_details_of_an_indian_bill",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_nothing_is_invented_when_nothing_is_printed",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_gstin_check_character_and_repair",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_the_customers_own_details_are_not_taken",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[Time: 08:05-08:05]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[05/11/2026 6:30 PM-18:30]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[05-11-26 23:59:10-23:59]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[12:10 AM-00:10]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[Order Time : 18:07:35 Date :11/04/18-18:07]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[Ratio 3:20-None]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[Rate 10.50-None]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_times[Time: 25:10-None]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_bill_numbers[Bill No: 1234-1234]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_bill_numbers[Invoice # : OR18031002160274-OR18031002160274]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_bill_numbers[INV NO. gst/22-23/0091-GST/22-23/0091]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_bill_numbers[Receipt No : R000012-R000012]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_bill_numbers[Bill No: CASH-None]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_a_foreign_bill_is_pointed_out",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_unequal_cgst_and_sgst_are_pointed_out",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_igst_bill",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_gst_summary_row_is_not_the_total",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_tax_included_in_the_total_is_not_the_total",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_two_different_totals_are_flagged_unless_the_sum_settles_it",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_earlier_parser_versions_still_behave_as_measured",
+    "result": "PASS"
+   },
+   {
+    "group": "test_details",
+    "test": "test_generated_bills_read_back_exactly_without_ocr_noise",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_the_user_is_asked_before_a_probable_duplicate_is_saved",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_different_purchases_are_not_duplicates",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_other_people_do_not_count",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_an_imported_row_matches_on_the_same_day_whatever_its_name",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_same_bill_number_on_another_day",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_scanning_the_same_photo_twice_is_noticed",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_one_photo_cannot_belong_to_two_expenses",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_duplicate_check_endpoint",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_details_are_stored_in_paise_and_can_be_changed",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_date_range_and_merchant_filters",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_csv_uses_the_same_filters",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_excel_matches_the_app",
+    "result": "PASS"
+   },
+   {
+    "group": "test_duplicates_and_export",
+    "test": "test_an_empty_export_still_opens",
+    "result": "PASS"
+   },
+   {
+    "group": "test_eval_metrics",
+    "test": "test_label_dates",
+    "result": "PASS"
+   },
+   {
+    "group": "test_eval_metrics",
+    "test": "test_totals",
+    "result": "PASS"
+   },
+   {
+    "group": "test_eval_metrics",
+    "test": "test_text_normalisation",
+    "result": "PASS"
+   },
+   {
+    "group": "test_evaluations",
+    "test": "test_published_scores_match_the_saved_results",
+    "result": "PASS"
+   },
+   {
+    "group": "test_evaluations",
+    "test": "test_overview_says_when_there_is_too_little_history",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_public_health_says_only_status",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_health_details_in_development",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_health_degraded_not_500_when_database_down",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_database_outage_is_503_not_401",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_bad_token_is_still_401",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_app_starts_while_database_is_down_and_recovers",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_status_endpoint_tells_the_scan_page_about_ocr",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_model_page_does_not_expose_tesseract_path",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Sent Rs.250.00\\nFrom HDFC Bank A/C x1234\\nTo CHAI POINT\\nOn 05/11/26\\nRef 612345678901\\nNot You? Call 18002586161-250.0-debit-Chai Point-2026-11-05]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Rs 1,499.00 spent on HDFC Bank Card x4321 at DECATHLON SPORTS on 2026-11-07:19:22:10. Not you? Call 18002586161-1499.0-debit-Decathlon Sports-2026-11-07]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[HDFC Bank: Rs. 25000.00 credited to a/c XX1234 on 01-11-26 by a/c linked to VPA employer@okhdfcbank (UPI Ref No 6123)-25000.0-credit-employer@okhdfcbank-2026-11-01]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Dear UPI user A/C X5678 debited by 85.0 on date 03Nov26 trf to RAMESH KIRANA Refno 630712345678. If not u? call 1800111109. -SBI-85.0-debit-Ramesh Kirana-2026-11-03]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Your A/C XXXXX5678 has credit of Rs 1200.00 on 02/11/26 by NEFT from ACME TRADERS. -SBI-1200.0-credit-Acme Traders-2026-11-02]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[ICICI Bank Acct XX901 debited for Rs 640.00 on 06-Nov-26; SWIGGY credited. UPI:631122334455. Call 18002662 for dispute.-640.0-debit-Swiggy-2026-11-06]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[INR 2,350.75 spent using ICICI Bank Card XX3007 on 09-Nov-26 on AMAZON PAY IN E. Avl Limit: INR 1,20,000.00.-2350.75-debit-Amazon Pay In E-2026-11-09]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[INR 180.00 debited\\nA/c no. XX2468\\n08-11-26, 21:14:05\\nUPI/P2M/631300112233/RAPIDO\\nNot you? SMS BLOCKUPI-180.0-debit-Rapido-2026-11-08]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Spent INR 799\\nAxis Bank Card no. XX1357\\n10-11-26 11:20:44 IST\\nNETFLIX COM\\nAvl Limit: INR 90000-799.0-debit-Netflix Com-2026-11-10]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Sent Rs.60.00 from Kotak Bank AC X7788 to auto.driver22@ybl on 11-11-26.UPI Ref 631500998877. Not you, https://kotak.com/KBANKT/Fraud-60.0-debit-auto.driver22@ybl-2026-11-11]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Received Rs.500.00 in your Kotak Bank AC X7788 from priya.friend@okaxis on 12-11-26.UPI Ref:631600112211.-500.0-credit-priya.friend@okaxis-2026-11-12]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[You paid \\u20b9320.00 to MedPlus Pharmacy using Google Pay on 13 Nov 2026. UPI transaction ID: 631700554433-320.0-debit-MedPlus Pharmacy-2026-11-13]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Paid Rs. 45 to Balaji Tea Stall via PhonePe on 14/11/2026. Txn ID T2611141234-45.0-debit-Balaji Tea Stall-2026-11-14]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Paid Rs.999 to Airtel Prepaid from Paytm. UPI Ref: 631900001111; Order ID: 7788. 15 Nov 2026, 10:05 AM-999.0-debit-Airtel Prepaid-2026-11-15]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[\\u20b91,000 received from Suresh K on Google Pay. 16 Nov 2026-1000.0-credit-Suresh K-2026-11-16]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_formats[Rs 130.00 debited from A/c XX1111 for UPI to zomato@hdfcbank. Ref 1234567890-130.0-debit-zomato@hdfcbank-None]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[123456 is your OTP for txn of Rs 500.00 at FLIPKART. Do not share it with anyone.]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[Your electricity bill of Rs 1,860 is due on 05/11/26. Pay now at example.in]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[Get a personal loan of Rs 5,00,000 at 10.5%! Apply now.]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[Your a/c XX1234 balance is Rs 12,345.67 as on 05/11/26.]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[Rs 500 cashback is waiting for you, claim today!]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[UPI mandate: Rs 199 will be debited on 20/11/26 for NETFLIX.]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_messages_that_are_not_payments[Txn of Rs 899.00 at MYNTRA declined on card XX4321 due to insufficient balance.]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_sms_endpoint_returns_drafts_and_saves_nothing",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_csv_preview_finds_columns_and_skips_income",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_csv_mapping_can_be_corrected",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_duplicates_are_marked_and_bulk_save",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_bulk_is_all_or_nothing",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_quick_add_suggestions",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_text_pdf_is_read_without_ocr",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_scanned_pdf_goes_through_ocr",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_broken_pdf[%PDF-1.4 broken]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_imports",
+    "test": "test_broken_pdf[%PDF-]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_normal_months_raise_no_alert",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_category_increase_names_the_purchases",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_rent_paid_early_is_not_an_increase",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_total_increase",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_too_little_history_says_so_instead_of_guessing",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_repeated_payment",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_habits_and_small_amounts_are_not_repeats",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_a_monthly_bill_charged_twice_is_found",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_one_large_purchase_is_not_a_spending_trend",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_unusually_many_visits",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_monthly_subscription_and_varying_bill",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_irregular_shopping_and_stopped_payments_are_not_recurring",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_a_fee_hidden_between_ordinary_orders",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_weekly_and_yearly",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_series_include_empty_days_and_add_up",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_insights_name_their_purchases_and_numbers",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_no_insights_from_a_handful_of_purchases",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_analytics_endpoint_matches_the_ledger",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_analytics_is_private_and_validates_dates",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_overview_has_average_recent_and_alerts",
+    "result": "PASS"
+   },
+   {
+    "group": "test_insights",
+    "test": "test_month_helpers",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[DMart toor dal amul butter-Groceries]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[Swiggy chicken biryani delivery charge-Food & Dining]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[HP Petrol Pump speed petrol-Transport & Fuel]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[Apollo Pharmacy dolo 650 tab-Health]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[PVR INOX movie ticket popcorn combo-Entertainment]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[IRCTC train ticket 3a berth-Travel]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[BESCOM electricity bill-Bills & Utilities]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_predictions[Sri Sai Medicals paracetamol strip-Health]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_classifier_handles_empty_text",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_robust_stats_ignore_single_outlier",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_robust_stats_needs_history_and_handles_zero_mad",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_budget_projection",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_anomaly_rule_boundaries",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_a_large_but_regular_bill_is_not_flagged",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_a_large_bill_at_a_cheap_shop_is_found_even_when_the_category_hides_it",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_anomaly_explanation_text",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_calibration_helpers",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_keyword_baseline",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ml",
+    "test": "test_strict_split_is_disjoint",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[0.1-10]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[19.99-1999]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[1.005-101]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[2.675-268]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[1234567.89-123456789]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[0-0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_to_paise_rounds_half_up_on_the_written_value[None-0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_round_trip_is_exact",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_stored_as_integers",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_sums_are_exact_everywhere",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_csv_amounts",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_patch_and_get_use_rupees",
+    "result": "PASS"
+   },
+   {
+    "group": "test_money",
+    "test": "test_old_documents_work_before_and_after_migration",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_deskew_recovers_rotation[-6.0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_deskew_recovers_rotation[-2.5]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_deskew_recovers_rotation[0.0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_deskew_recovers_rotation[3.0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_deskew_recovers_rotation[7.0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_find_document_on_photo",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_decode_rejects_garbage",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_parse_accuracy_on_generated_receipts",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_ocr_timeout_can_be_set_in_the_env_file",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_a_turned_photo_is_read[90]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_a_turned_photo_is_read[180]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_a_turned_photo_is_read[270]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_ocr_pipeline",
+    "test": "test_a_photo_without_text_is_left_as_it_is",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[Date: 16/09/2026-expected0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[Dt: 16-09-26-expected1]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[Bill Dt: 05.08.2026-expected2]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[2026-07-01 18:40-expected3]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[Date 16-Sep-2026-expected4]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[16 Sept 2026-expected5]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[Sep 3, 2026-expected6]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_date_formats[09/25/2025-expected7]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_rejects_impossible_and_future_dates",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_amounts_handle_ocr_quirks",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_known_merchant_fuzzy",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_total_prefers_grand_total_over_subtotal_and_tax",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_total_repaired_by_receipt_arithmetic",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_total_fallback_to_largest_amount_is_low_confidence",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_unknown_merchant_uses_header_line",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_fuel_receipt",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_item_row_with_ocr_punctuation",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_checks_explain_why_a_total_is_flagged",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_checks_pass_repair_fallback_and_missing",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_field_evidence_points_at_source_line",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_tax_inclusive_total_line_is_a_total_candidate",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_fallback_ignores_cash_tendered",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_shop_name_beats_a_persons_name_above_it",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_large_print_wins_and_noise_words_never_do",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_registration_number_and_split_name",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_nothing_below_the_gstin_is_a_merchant",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_merchants_saved_before_are_recognised_despite_ocr_errors",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_total_candidates_for_one_tap_correction",
+    "result": "PASS"
+   },
+   {
+    "group": "test_parser",
+    "test": "test_second_ocr_read_only_when_unsure",
+    "result": "PASS"
+   },
+   {
+    "group": "test_passwords",
+    "test": "test_register_rejects_long_password_with_422_not_500",
+    "result": "PASS"
+   },
+   {
+    "group": "test_passwords",
+    "test": "test_register_counts_bytes_not_characters",
+    "result": "PASS"
+   },
+   {
+    "group": "test_passwords",
+    "test": "test_register_minimum_eight_characters",
+    "result": "PASS"
+   },
+   {
+    "group": "test_passwords",
+    "test": "test_login_with_73_byte_password_is_401_not_500",
+    "result": "PASS"
+   },
+   {
+    "group": "test_passwords",
+    "test": "test_verify_password_never_raises",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_threshold_methods_binary_text_dark[adaptive_gaussian]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_threshold_methods_binary_text_dark[adaptive_mean]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_threshold_methods_binary_text_dark[otsu]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_threshold_methods_binary_text_dark[sauvola]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_threshold_methods_binary_text_dark[none]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_denoise_reduces_noise[nlmeans]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_denoise_reduces_noise[nlmeans_adaptive]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_denoise_reduces_noise[median]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_denoise_reduces_noise[bilateral]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_denoise_reduces_noise[gaussian]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_denoise_reduces_noise[none]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_unknown_methods_rejected",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_preprocess_options",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_noise_sigma_estimate",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_quality_flags_follow_degradation",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[gaussian_blur]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[motion_blur]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[noise]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[jpeg]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[downscale]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[low_contrast]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[dark]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[shadow]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_every_corruption_decodes[rotation]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_wer_and_cer",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_precision_recall",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_percentile_and_spearman",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_ocr_cache_key_keeps_old_paths",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_scan_checks_from_quality_and_corrections",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_contrast_stretch_restores_faded_print",
+    "result": "PASS"
+   },
+   {
+    "group": "test_quality_and_metrics",
+    "test": "test_adaptive_denoise_strength_follows_noise",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_spoofed_forwarded_for_cannot_reset_the_counter",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_client_ip_takes_the_rightmost_trusted_entry",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_forwarded_headers_ignored_in_development",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_production_default_trusts_one_hop",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_attacker_ip_blocked_but_owner_can_still_sign_in",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_per_email_delay_grows_and_is_capped",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_successful_login_clears_the_email_delay",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_successful_logins_leave_no_entries",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_window_store_is_bounded_and_expires",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_checking_a_key_does_not_create_it",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_register_limited_per_ip",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_suggest_limited_per_user",
+    "result": "PASS"
+   },
+   {
+    "group": "test_rate_limits",
+    "test": "test_scan_limited_per_user",
+    "result": "PASS"
+   },
+   {
+    "group": "test_retrain",
+    "test": "test_one_person_cannot_steer_the_model",
+    "result": "PASS"
+   },
+   {
+    "group": "test_retrain",
+    "test": "test_two_people_who_agree_count_and_repeats_do_not",
+    "result": "PASS"
+   },
+   {
+    "group": "test_retrain",
+    "test": "test_disagreement_is_ignored_and_latest_vote_wins",
+    "result": "PASS"
+   },
+   {
+    "group": "test_retrain",
+    "test": "test_ships_a_new_version_when_not_worse",
+    "result": "PASS"
+   },
+   {
+    "group": "test_retrain",
+    "test": "test_refuses_a_worse_model",
+    "result": "PASS"
+   },
+   {
+    "group": "test_retrain",
+    "test": "test_real_comparison_runs",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_empty_upload",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_decompression_bomb_is_refused",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_wrong_declared_type_but_real_image_is_sniffed",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_non_image_content_type_rejected",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_blank_low_quality_image_gives_low_confidence_not_error",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_webp_upload",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_discard_and_orphan_cleanup",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_missing_model_file_degrades",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_corrupt_model_file_degrades",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_api_reports_unavailable_model",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_low_confidence_path_abstains",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_confident_suggestion_has_explanation",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_model_endpoint",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_login_rate_limit",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_placeholder_jwt_secret_refused_in_production[change-me-in-production]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_placeholder_jwt_secret_refused_in_production[short]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_placeholder_jwt_secret_refused_in_production[]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_robustness",
+    "test": "test_placeholder_jwt_secret_replaced_in_development",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_stored_photo_is_small[1]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_stored_photo_is_small[60]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_stored_photo_is_small[199]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_usage_and_quota",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_photo_can_be_dropped_after_saving",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_photo_is_deleted_with_its_expense",
+    "result": "PASS"
+   },
+   {
+    "group": "test_storage",
+    "test": "test_admin_report",
+    "result": "PASS"
+   }
+  ],
+  "browser": [
+   {
+    "group": "test_e2e",
+    "test": "test_full_journey",
+    "result": "PASS"
+   },
+   {
+    "group": "test_e2e",
+    "test": "test_import_and_quick_add",
+    "result": "PASS"
+   },
+   {
+    "group": "test_e2e",
+    "test": "test_settings_and_account_deletion",
+    "result": "PASS"
+   },
+   {
+    "group": "test_e2e",
+    "test": "test_demo_account_screens",
+    "result": "PASS"
+   },
+   {
+    "group": "test_e2e",
+    "test": "test_login_errors",
+    "result": "PASS"
+   },
+   {
+    "group": "test_e2e",
+    "test": "test_overview_and_analytics",
+    "result": "PASS"
+   },
+   {
+    "group": "test_e2e",
+    "test": "test_filters_exports_details_and_duplicates",
+    "result": "PASS"
+   }
+  ],
+  "frontend": [
+   {
+    "group": "src/components/Checks.test.tsx",
+    "test": "Checks > lists failures first and names the status for screen readers",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/Checks.test.tsx",
+    "test": "Checks > renders nothing without checks",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/Checks.test.tsx",
+    "test": "OcrOverlay > draws a box per word and counts low-confidence ones",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/Columns.test.tsx",
+    "test": "reads and opens columns with the keyboard",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/Columns.test.tsx",
+    "test": "draws no bar for zero",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/Columns.test.tsx",
+    "test": "covers the largest value with round steps",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/Columns.test.tsx",
+    "test": "bill details survive the form unchanged, and empty ones are left out",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/DuplicateGuard.test.tsx",
+    "test": "useSaveExpense > saves straight away when nothing matches",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/DuplicateGuard.test.tsx",
+    "test": "useSaveExpense > asks first, and saves only after a yes",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/DuplicateGuard.test.tsx",
+    "test": "useSaveExpense > saves nothing after a no",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/DuplicateGuard.test.tsx",
+    "test": "useSaveExpense > passes on other conflicts, such as a receipt that is already saved",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/ExpenseForm.test.tsx",
+    "test": "ExpenseForm > validates before submitting",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/ExpenseForm.test.tsx",
+    "test": "ExpenseForm > flags low-confidence OCR fields for review",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/ExpenseForm.test.tsx",
+    "test": "ExpenseForm > saves an abstained suggestion as Uncategorised and reports the best guess",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/ExpenseForm.test.tsx",
+    "test": "ExpenseForm > shows the server error when saving fails",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/ExpenseForm.test.tsx",
+    "test": "ExpenseForm > offers the other amounts on the bill as one-tap corrections",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/SuggestionNote.test.tsx",
+    "test": "SuggestionNote > shows a confident suggestion with the words that drove it",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/SuggestionNote.test.tsx",
+    "test": "SuggestionNote > abstains below the threshold and offers the alternatives as choices",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/SuggestionNote.test.tsx",
+    "test": "SuggestionNote > explains when the model is unavailable",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/SuggestionNote.test.tsx",
+    "test": "SuggestionNote > marks a user correction",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/SuggestionNote.test.tsx",
+    "test": "preselect > never pre-selects a category the model abstained on",
+    "result": "PASS"
+   },
+   {
+    "group": "src/components/WakeBanner.test.tsx",
+    "test": "explains the wait after 3 seconds and disappears when the server answers",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/api.test.ts",
+    "test": "api > waits for a sleeping server and repeats a read",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/api.test.ts",
+    "test": "api > never repeats a POST that could save an expense twice",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/api.test.ts",
+    "test": "api > does not treat the API's own 503 as a sleeping server",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/api.test.ts",
+    "test": "api > explains a rate limit",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/api.test.ts",
+    "test": "api > ends the session on 401, but not on a server problem",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/format.test.ts",
+    "test": "format > uses Indian digit grouping",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/format.test.ts",
+    "test": "format > shifts months across years",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/format.test.ts",
+    "test": "api error handling > turns validation errors into one readable message",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/format.test.ts",
+    "test": "api error handling > clears the session on 401 and reports network failures",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/pick.test.ts",
+    "test": "words tapped on the bill > reads amounts with Indian grouping and symbols",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/pick.test.ts",
+    "test": "words tapped on the bill > reads dates day first and refuses impossible ones",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/pick.test.ts",
+    "test": "words tapped on the bill > tidies shop names and refuses numbers",
+    "result": "PASS"
+   },
+   {
+    "group": "src/lib/pick.test.ts",
+    "test": "photo size before upload > limits big photos, keeps small ones and long narrow bills readable",
+    "result": "PASS"
+   }
+  ]
+ }
+}

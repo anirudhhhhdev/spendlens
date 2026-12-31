@@ -101,7 +101,8 @@ def test_delete_account_removes_everything(client):
 def test_json_export_has_all_my_data_and_nobody_elses(client):
     _, h = _signup(client)
     _, other = _signup(client)
-    client.post("/api/expenses", json={"merchant": "Mine", "amount": 12.5, "date": "2026-11-02"}, headers=h)
+    client.post("/api/expenses", json={"merchant": "Mine", "amount": 12.5, "date": "2026-11-02",
+                                         "details": {"cgst": 0.3, "bill_no": "A-7"}}, headers=h)
     client.post("/api/expenses", json={"merchant": "Theirs", "amount": 99, "date": "2026-11-02"}, headers=other)
     client.put("/api/budgets", json={"category": "Groceries", "amount": 5000}, headers=h)
     r = client.get("/api/auth/export", headers=h)
@@ -110,6 +111,7 @@ def test_json_export_has_all_my_data_and_nobody_elses(client):
     assert set(data) >= {"exported_at", "user", "expenses", "budgets", "merchant_overrides", "category_corrections",
                          "receipts"}
     assert [e["merchant"] for e in data["expenses"]] == ["Mine"] and len(data["budgets"]) == 1
+    assert data["expenses"][0]["details"] == {"cgst": 0.3, "bill_no": "A-7"} and "paise" not in r.text
     assert "password_hash" not in r.text and "user_id" not in r.text
 
 

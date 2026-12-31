@@ -1,0 +1,79 @@
+{
+  "synthetic": true,
+  "development": {
+    "users": 150,
+    "steady": {
+      "alerts_per_user": 0.35,
+      "by_kind": {
+        "category_increase": 26,
+        "merchant_activity": 8,
+        "repeated": 19
+      }
+    },
+    "category": {
+      "alerts_per_user": 2.67,
+      "by_kind": {
+        "category_increase": 148,
+        "merchant_activity": 209,
+        "repeated": 43
+      },
+      "found": 0.827
+    },
+    "shop": {
+      "alerts_per_user": 1.72,
+      "by_kind": {
+        "category_increase": 90,
+        "merchant_activity": 127,
+        "repeated": 41
+      },
+      "found": 0.82
+    },
+    "repeat": {
+      "alerts_per_user": 1.42,
+      "by_kind": {
+        "category_increase": 32,
+        "merchant_activity": 12,
+        "repeated": 169
+      },
+      "found": 1.0
+    }
+  },
+  "report": {
+    "users": 200,
+    "steady": {
+      "alerts_per_user": 0.34,
+      "by_kind": {
+        "category_increase": 38,
+        "merchant_activity": 4,
+        "repeated": 26
+      }
+    },
+    "category": {
+      "alerts_per_user": 2.48,
+      "by_kind": {
+        "category_increase": 179,
+        "merchant_activity": 258,
+        "repeated": 58
+      },
+      "found": 0.775
+    },
+    "shop": {
+      "alerts_per_user": 1.67,
+      "by_kind": {
+        "category_increase": 124,
+        "merchant_activity": 168,
+        "repeated": 41
+      },
+      "found": 0.8
+    },
+    "repeat": {
+      "alerts_per_user": 1.36,
+      "by_kind": {
+        "category_increase": 41,
+        "merchant_activity": 6,
+        "repeated": 225
+      },
+      "found": 1.0
+    }
+  }
+}

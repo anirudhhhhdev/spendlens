@@ -2,8 +2,9 @@ import { useEffect, useImperativeHandle, useRef, useState, type FormEvent, type 
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import { CATEGORIES, PAYMENT_MODES, UNCATEGORISED, type Category, type Suggestion } from "../lib/types";
-import { guessOf, preselect, type Draft, type SubmitBody } from "../lib/draft";
+import { detailsToBody, guessOf, preselect, type DetailKey, type Draft, type SubmitBody } from "../lib/draft";
 import { inr, pct, todayISO } from "../lib/format";
+import { BillDetailsFields } from "./BillDetailsFields";
 import { ItemsEditor } from "./ItemsEditor";
 import { SuggestionNote } from "./SuggestionNote";
 
@@ -12,6 +13,7 @@ export type FormHandle = { fill: (patch: Partial<Draft>) => void };
 type Props = {
   initial: Draft;
   confidence?: Partial<Record<"merchant" | "amount" | "date" | "tax" | "payment_mode", number>>;
+  detailConfidence?: Partial<Record<DetailKey, number>>;
   suggestion?: Suggestion | null;
   autoSuggest?: boolean;
   submitLabel: string;
@@ -32,7 +34,7 @@ function FlagNote({ c }: { c?: number }) {
   return <span className="conf">read {pct(c)}</span>;
 }
 
-export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion, autoSuggest, submitLabel, onSubmit, onCancel, extra, idPrefix = "f", otherTotals = [], ref }: Props) {
+export function ExpenseForm({ initial, confidence, detailConfidence, suggestion: initialSuggestion, autoSuggest, submitLabel, onSubmit, onCancel, extra, idPrefix = "f", otherTotals = [], ref }: Props) {
   const [d, setD] = useState<Draft>(initial);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(initialSuggestion ?? null);
   const [touchedCategory, setTouchedCategory] = useState(Boolean(initial.category) && !initialSuggestion);
@@ -78,7 +80,7 @@ export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion
         merchant: d.merchant.trim(), amount, date: d.date, category, tax: Number(d.tax) || 0,
         payment_mode: d.payment_mode, notes: d.notes.trim(),
         items: d.items.filter((i) => i.name.trim()).map((i) => ({ name: i.name.trim(), qty: Number(i.qty) || 0, price: Number(i.price) || 0 })),
-        suggested_category: guessOf(suggestion),
+        suggested_category: guessOf(suggestion), details: detailsToBody(d.details),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save");
@@ -142,6 +144,9 @@ export function ExpenseForm({ initial, confidence, suggestion: initialSuggestion
         <div className="field wide">
           <span style={{ fontSize: 13, fontWeight: 500, color: "var(--ink-2)" }}>Line items</span>
           <ItemsEditor items={d.items} onChange={(items) => set("items", items)} />
+        </div>
+        <div className="wide">
+          <BillDetailsFields value={d.details} confidence={detailConfidence} idPrefix={idPrefix} onChange={(v) => set("details", v)} />
         </div>
         <label className="field wide" htmlFor={id("notes")}>
           <span>Note</span>

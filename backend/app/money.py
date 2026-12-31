@@ -44,4 +44,26 @@ def items_to_db(items: list[dict]) -> list[dict]:
 
 
 def items_to_api(items: list[dict] | None) -> list[dict]:
-    return [{"name": i["name"], "qty": i["qty"], "price": to_rupees(paise_of(i, "price"))} for i in items or []]
+    """unit_price is what one costs: the row's amount divided by its quantity. None without a quantity."""
+    out = []
+    for i in items or []:
+        paise = paise_of(i, "price")
+        out.append({"name": i["name"], "qty": i["qty"], "price": to_rupees(paise),
+                    "unit_price": to_rupees(round(paise / i["qty"])) if i["qty"] else None})
+    return out
+
+
+DETAIL_AMOUNTS = ("subtotal", "cgst", "sgst", "igst", "other_tax", "service_charge", "discount", "round_off")
+
+
+def details_to_db(details: dict | None) -> dict | None:
+    """Bill details as stored: amounts in paise, empty ones left out."""
+    out = {(f"{k}_paise" if k in DETAIL_AMOUNTS else k): (to_paise(v) if k in DETAIL_AMOUNTS else v)
+           for k, v in (details or {}).items() if v not in (None, "")}
+    return out or None
+
+
+def details_to_api(details: dict | None) -> dict | None:
+    if not details:
+        return None
+    return {k.removesuffix("_paise"): (to_rupees(v) if k.endswith("_paise") else v) for k, v in details.items()}

@@ -12,7 +12,7 @@ def test_published_scores_match_the_saved_results(client, auth_headers):
     assert json.loads(OUT.read_text(encoding="utf-8")) == build(), "run: python -m experiments.publish"
     assert OUT.is_relative_to(ROOT / "backend")  # the Docker image contains only backend/
     shown = client.get("/api/model", headers=auth_headers).json()["evaluations"]
-    assert shown["receipts_real_sroie"]["run_id"] == "sroie_main_parser14-20261227"
+    assert shown["receipts_real_sroie"]["run_id"] == "sroie_main_turn-20261230"
     assert shown["receipts_synthetic_test"]["synthetic"] is True
 
 

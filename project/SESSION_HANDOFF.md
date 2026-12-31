@@ -1,8 +1,8 @@
 # Session handoff
 
 PROJECT NAME: SpendLens
-CURRENT DEVELOPMENT PHASE: all code and documents of the December 2026 brief are written; waiting for the owner
-LAST SUCCESSFULLY COMPLETED TASK: documentation (README, docs/, project/)
+CURRENT DEVELOPMENT PHASE: clean-up and the complete-app brief are both built; see SPENDLENS_PROGRESS.md; waiting for the owner
+LAST SUCCESSFULLY COMPLETED TASK: analytics, alerts, bill details, testing report (branch `claude/keen-gates-abrugh`, draft PR 3)
 CURRENT TASK: none that can be done without the owner, see TASK_TRACKER.md
 LAST TEST RESULTS: TESTING_STATUS.md
 CURRENT ERRORS: live API down (`bad auth` from Atlas), not caused by this branch

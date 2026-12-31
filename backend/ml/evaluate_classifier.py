@@ -31,7 +31,7 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from ml import dataset
 from ml.baselines import KeywordRules
 from ml.calibration import brier, fit_temperature, pick_threshold, reliability, softmax, threshold_reaches
-from ml.pipeline import make_cnb, make_logreg
+from ml.pipeline import make_cnb, make_logreg, make_mnb, make_svm
 
 ART = Path(__file__).resolve().parent / "artifacts"
 MODEL = ART / "category_model.joblib"
@@ -43,11 +43,15 @@ FACTORIES = {
     "keyword_rules": KeywordRules,
     "complement_nb": make_cnb,
     "logreg": make_logreg,
+    "multinomial_nb": make_mnb,
+    "linear_svm": make_svm,
 }
 
 
 def probs_for(model, X, name: str) -> np.ndarray:
-    return model.predict_proba(X)
+    if hasattr(model, "predict_proba"):
+        return model.predict_proba(X)
+    return softmax(model.decision_function(X))  # LinearSVC has scores only; temperature scaling makes them usable
 
 
 def logits_in_order(model, X) -> np.ndarray:
@@ -58,10 +62,12 @@ def logits_in_order(model, X) -> np.ndarray:
     return aligned(raw, list(model.classes_))
 
 
-CALIBRATABLE = ("logreg", "complement_nb")
+CALIBRATABLE = ("logreg", "complement_nb", "multinomial_nb", "linear_svm")
 ALGORITHMS = {
     "logreg": "TF-IDF (word 1-2 grams + char_wb 2-4 grams) -> multinomial LogisticRegression",
     "complement_nb": "TF-IDF (word 1-2 grams + char_wb 2-4 grams) -> ComplementNB",
+    "multinomial_nb": "TF-IDF (word 1-2 grams + char_wb 2-4 grams) -> MultinomialNB",
+    "linear_svm": "TF-IDF (word 1-2 grams + char_wb 2-4 grams) -> LinearSVC",
 }
 
 
@@ -77,6 +83,7 @@ def score(y: list[str], probs: np.ndarray, kinds: list[str]) -> dict:
     y_idx = np.array([CATEGORIES.index(c) for c in y])
     pred_idx = probs.argmax(1)
     pred = [CATEGORIES[i] for i in pred_idx]
+    report = classification_report(y, pred, labels=CATEGORIES, output_dict=True, zero_division=0)
     conf = probs.max(1)
     correct = pred_idx == y_idx
     ece, table = reliability(conf, correct)
@@ -87,14 +94,14 @@ def score(y: list[str], probs: np.ndarray, kinds: list[str]) -> dict:
     return {
         "accuracy": round(accuracy_score(y, pred), 4),
         "macro_f1": round(f1_score(y, pred, average="macro", labels=CATEGORIES, zero_division=0), 4),
+        "macro_precision": round(report["macro avg"]["precision"], 4), "macro_recall": round(report["macro avg"]["recall"], 4),
         "log_loss": round(log_loss(y_idx, np.clip(probs, 1e-12, 1), labels=list(range(len(CATEGORIES)))), 4),
         "brier": round(brier(probs, y_idx), 4),
         "ece": round(ece, 4),
         "mean_confidence": round(float(conf.mean()), 4),
         "by_input_kind": by_kind,
         "per_class": {k: {m: round(v[m], 3) for m in ("precision", "recall", "f1-score", "support")}
-                      for k, v in classification_report(y, pred, labels=CATEGORIES, output_dict=True,
-                                                         zero_division=0).items() if k in CATEGORIES},
+                      for k, v in report.items() if k in CATEGORIES},
         "_reliability": table,
     }
 

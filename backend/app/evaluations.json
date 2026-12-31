@@ -1,32 +1,32 @@
 {
   "receipts_real_sroie": {
-    "run_id": "sroie_main_parser14-20261227",
+    "run_id": "sroie_main_turn-20261230",
     "dataset": "ICDAR 2019 SROIE (deduplicated v2 mirror), test split",
     "synthetic": false,
     "n": 200,
     "merchant_exact": 0.455,
     "merchant_close": 0.755,
     "date_exact": 0.77,
-    "total_exact": 0.605,
+    "total_exact": 0.655,
     "cer": 0.1978,
-    "parser_version": "1.4",
+    "parser_version": "1.5",
     "note": "Test receipts. One rule for totals (1.2) was added after an earlier run on them."
   },
   "receipts_real_sroie_dev": {
-    "run_id": "sroie_dev_parser14-20261227",
+    "run_id": "sroie_dev_turn-20261230",
     "dataset": "ICDAR 2019 SROIE (deduplicated v2 mirror), train split - used as a DEVELOPMENT set",
     "synthetic": false,
     "n": 150,
     "merchant_exact": 0.44,
     "merchant_close": 0.76,
     "date_exact": 0.82,
-    "total_exact": 0.6242,
+    "total_exact": 0.6711,
     "cer": 0.1666,
-    "parser_version": "1.4",
+    "parser_version": "1.5",
     "note": "Receipts the rules were written against."
   },
   "receipts_real_cord": {
-    "run_id": "cord_main_parser14-20261227",
+    "run_id": "cord_main_turn-20261230",
     "dataset": "CORD v2 (Clova), test split",
     "synthetic": false,
     "n": 100,
@@ -34,12 +34,12 @@
     "merchant_close": null,
     "date_exact": null,
     "total_exact": 0.2526,
-    "cer": 0.5317,
-    "parser_version": "1.4",
+    "cer": 0.5341,
+    "parser_version": "1.5",
     "note": "Indonesian receipts; only the total is labelled."
   },
   "receipts_synthetic_test": {
-    "run_id": "synthetic_main_parser14-20261227",
+    "run_id": "synthetic_main_turn-20261230",
     "dataset": "synthetic",
     "synthetic": true,
     "n": 60,
@@ -48,7 +48,7 @@
     "date_exact": 1.0,
     "total_exact": 1.0,
     "cer": 0.0047,
-    "parser_version": "1.4",
+    "parser_version": "1.5",
     "note": "Clean generated Indian receipts."
   }
 }

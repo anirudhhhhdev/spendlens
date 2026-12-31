@@ -1,0 +1,9 @@
+# Photos that read very badly are turned and read again (sideways or upside down). Production since parser 1.5.
+name: sroie_main_turn
+task: receipt_extraction
+dataset: sroie
+n: 200
+seed: 0
+variants:
+  - {name: parser_1_5, ocr: {preprocess: true, dual: auto, psm: 6, turn: true}}
+  - {name: without_turning, ocr: {preprocess: true, dual: auto, psm: 6}}

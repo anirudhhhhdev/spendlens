@@ -1,0 +1,6 @@
+{"field": "tax", "expected": "7.00", "got": 3.5, "confidence": 0.83, "source": "components:1", "ocr_snippet": "Sub Total 140.00 | CGST @2.5% 3.50 | SGST @2.5% 300", "id": "synth-1234-006"}
+{"field": "tax", "expected": "39.50", "got": 19.75, "confidence": 0.83, "source": "components:1", "ocr_snippet": "Sub Total 790.00 | CGST @2.5% 19.75 | SGST @2.5% UG) 67/435", "id": "synth-1234-031"}
+{"field": "tax", "expected": "31.56", "got": 15.78, "confidence": 0.83, "source": "components:1", "ocr_snippet": "CGST @2.5% 157s | SGST @2.5% 15.78 | Round Off +0.44", "id": "synth-1234-039"}
+{"field": "tax", "expected": "34.24", "got": 17.12, "confidence": 0.83, "source": "components:1", "ocr_snippet": "CGST @2.5% Dyk | SGST @2.5% 17.12 | Round Off -0.24", "id": "synth-1234-044"}
+{"field": "tax", "expected": "41.50", "got": null, "confidence": 0.3, "source": "none", "ocr_snippet": "RELIANCE FRESH | RELIANCE RETAIL LIMITED | SECTOR 18, NOIDA 201301 | GSTIN: 20AABE6045K1Z7", "id": "synth-1234-013"}
+{"field": "tax", "expected": "54.24", "got": null, "confidence": 0.3, "source": "none", "ocr_snippet": "APOLLO PHARMACY | APOLLO HEALTHCO LIMITED | MG ROAD, BENGALURU 560001 | GSTIN: 26AABE4134K1Z24", "id": "synth-1234-016"}

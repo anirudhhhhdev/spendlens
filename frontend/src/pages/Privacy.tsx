@@ -18,6 +18,8 @@ export default function Privacy() {
         <ul>
           <li>Your name, your email and a bcrypt hash of your password. The password itself is never stored.</li>
           <li>The expenses, budgets and category corrections you save.</li>
+          <li>With a scanned expense, what the bill says about the shop (address, phone, GST number, bill number, taxes) and a
+            fingerprint of the photo, which only serves to notice the same bill again. You see all of it before saving and can clear it.</li>
           <li>A smaller copy of each receipt photo, at most 250 kB. For a PDF bill, a picture of its first page.
             You can turn photo storage off in Settings.</li>
         </ul>
@@ -26,7 +28,8 @@ export default function Privacy() {
         <ul>
           <li>Bank messages and statement files. They are read to make a draft and then dropped; only the rows you save are kept.</li>
           <li>Photos you don't save. They are deleted after about a day.</li>
-          <li>Card numbers or bank logins. The app never asks for them.</li>
+          <li>The full text of a bill. It is shown to you for checking and then dropped.</li>
+          <li>Card numbers or bank logins. The app never asks for them. A photo can show part of a card number, so cover it or turn photo storage off.</li>
         </ul>
 
         <h2>Who handles it</h2>

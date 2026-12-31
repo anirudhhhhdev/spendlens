@@ -139,7 +139,7 @@ def test_model_endpoint(client):
     assert m["category_model"]["status"] == "ready"
     assert "SYNTHETIC" in m["notes"][0]
     assert m["receipt_pipeline"]["review_threshold"] == 0.6
-    assert m["anomaly_rule"]["z_threshold"] == 3.5
+    assert m["anomaly_rule"]["z_threshold"] == 2.5
 
 
 def test_login_rate_limit(client, monkeypatch):

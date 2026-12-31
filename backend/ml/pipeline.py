@@ -2,8 +2,9 @@
 build exactly the same pipeline."""
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.naive_bayes import ComplementNB
+from sklearn.naive_bayes import ComplementNB, MultinomialNB
 from sklearn.pipeline import FeatureUnion, Pipeline
+from sklearn.svm import LinearSVC
 
 
 def features() -> FeatureUnion:
@@ -24,3 +25,11 @@ def make_logreg() -> Pipeline:
 
 def make_cnb() -> Pipeline:
     return Pipeline([("tfidf", features()), ("clf", ComplementNB(alpha=0.3))])
+
+
+def make_mnb() -> Pipeline:
+    return Pipeline([("tfidf", features()), ("clf", MultinomialNB(alpha=0.1))])
+
+
+def make_svm() -> Pipeline:
+    return Pipeline([("tfidf", features()), ("clf", LinearSVC(C=0.5, class_weight="balanced"))])

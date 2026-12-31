@@ -66,7 +66,7 @@ run on the live database.
 | npm audit | 7 (1 critical) | 0 | `npm audit` |
 | Seconds per receipt, one core | 2.18 | 1.93 | `scan_speed-one-core` |
 
-Accuracy: [EVALUATION.md](EVALUATION.md).
+Accuracy: [MODEL_EVALUATION.md](../MODEL_EVALUATION.md).
 
 **What got worse:** date on the SROIE test 78.5% → 77.0%; GST on synthetic bills 96% → 88%; with shrunk photos, recognisable
 shop names 92.5% → 87.5% on 40 receipts.

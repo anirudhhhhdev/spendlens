@@ -201,7 +201,7 @@ def test_second_ocr_read_only_when_unsure(monkeypatch):
     from app.pipeline import ocr
     from ml.receipts_synth import generate
     calls = []
-    for conf, expected in ((90.0, 1), (40.0, 2)):
+    for conf, expected in ((90.0, 1), (70.0, 2), (40.0, 6)):  # 40: also turned twice, two reads each
         calls.clear()
         monkeypatch.setattr(ocr, "run_tesseract",
                             lambda img, psm=6, oem=1, c=conf: calls.append(1) or [_line("Total 5.00", c)])

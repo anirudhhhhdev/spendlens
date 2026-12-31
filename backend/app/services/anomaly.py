@@ -1,22 +1,21 @@
-"""Robust per-category outlier detection (pipeline: insights).
+"""Unusually large purchases, one at a time (repeated payments, busy months and busy shops are in alerts.py).
 
-For each category we take the user's own last 180 days (a Mongo aggregation groups the amounts) and
-compute the median and the MAD (median absolute deviation). The modified z-score is
+A purchase is compared with this user's own last 180 days: with the other purchases at the same shop when there
+are at least 6 of them, else with its category. Spending amounts are skewed (many small, a few large), so the
+spread is measured on a logarithmic scale:
 
-    z = 0.6745 * (x - median) / MAD          (Iglewicz & Hoaglin, 1993)
+    z = 0.6745 * (ln x - median(ln)) / MAD(ln)         modified z-score, Iglewicz & Hoaglin 1993
+    flagged when z > 2.5 AND x >= 2.5 x the median
 
-0.6745 makes MAD comparable to a standard deviation for normal data, so z = 3.5 means roughly
-"3.5 sigma". An expense is flagged when BOTH
-    z > Z_THRESHOLD (3.5)          - far from this user's typical spend in the category, and
-    x >= MIN_RATIO (2) x median     - big in absolute terms (stops a category with near-zero spread
-                                      from flagging Rs 320 against a typical Rs 300).
-Needs MIN_HISTORY (6) expenses in the category. If MAD is 0 (all amounts equal) it falls back to
-10 % of the median.
+- The median and the MAD (median absolute deviation) barely move when one huge purchase is added, so it cannot hide
+  itself the way it does with a mean and a standard deviation.
+- MIN_SPREAD keeps a shop with near-equal amounts from flagging tiny differences.
+- A shop with 3 to 5 other purchases is too new for its own statistics, but a category flag is dropped when the
+  amount is normal there (at most 1.5 x its median). Rent is far above the phone bill, yet the same every month.
+- Fewer than 6 purchases in the category and at the shop: nothing is flagged, and the API says so.
 
-Why median/MAD and not mean/std: a single Rs 9,000 purchase inflates the std and hides itself; the
-median and MAD barely move. Why not IsolationForest: a new user has a handful of rows per category,
-and a per-category rule gives a sentence the user can check ("9.5x your usual Food & Dining spend").
-Only large, unusual *amounts* are detected - not duplicates, not frequency changes.
+Chosen with experiments/anomaly_compare.py (simulated spending): the earlier category-only rule, the IQR rule and an
+Isolation Forest were compared. Unusual never means wrong or fraudulent; the UI words it as "worth a look".
 """
 from __future__ import annotations
 
@@ -30,73 +29,103 @@ from ..money import WITH_PAISE, paise_of, to_rupees
 
 @dataclass(frozen=True)
 class AnomalyRule:
-    z_threshold: float = 3.5
-    min_ratio: float = 2.0
+    z_threshold: float = 2.5
+    min_ratio: float = 2.5
     min_history: int = 6
     window_days: int = 180
+    shop_known: int = 3        # other purchases at a shop before its usual amount can veto a category flag
+    shop_ratio: float = 1.5
 
 
 RULE = AnomalyRule()
-# kept for backwards compatibility with earlier imports
-MIN_HISTORY, Z_THRESHOLD, MIN_RATIO = RULE.min_history, RULE.z_threshold, RULE.min_ratio
+MIN_SPREAD = 0.1  # of the logarithm: amounts within about 10% of the median count as the same
+
+
+@dataclass
+class Stats:
+    """What is normal for one user. Falsy until some category or shop has enough history to compare with."""
+    category: dict[str, tuple[float, float]]
+    shop: dict[str, list[float]]  # every amount paid at the shop
+
+    def __bool__(self):
+        return bool(self.category) or any(len(a) > RULE.min_history for a in self.shop.values())
 
 
 def robust_stats(amounts: list[float], rule: AnomalyRule = RULE) -> tuple[float, float] | None:
-    if len(amounts) < rule.min_history:
+    """(median amount, MAD of the logarithms), or None with too little history."""
+    a = np.asarray([x for x in amounts if x > 0], dtype=float)
+    if len(a) < rule.min_history:
         return None
-    a = np.asarray(amounts, dtype=float)
-    med = float(np.median(a))
-    mad = float(np.median(np.abs(a - med)))
-    if mad == 0:
-        mad = max(1.0, 0.1 * med)
-    return med, mad
+    logs = np.log(a)
+    med = float(np.median(logs))
+    return float(np.exp(med)), max(MIN_SPREAD, float(np.median(np.abs(logs - med))))
 
 
 def score(amount: float, stats: tuple[float, float]) -> tuple[float, float]:
     med, mad = stats
-    return 0.6745 * (amount - med) / mad, amount / med if med > 0 else float("inf")
+    return 0.6745 * float(np.log(amount / med)) / mad, amount / med
 
 
 def is_anomaly(amount: float, stats: tuple[float, float] | None, rule: AnomalyRule = RULE) -> tuple[bool, float, float]:
-    if not stats:
+    if not stats or amount <= 0:
         return False, 0.0, 0.0
     z, ratio = score(amount, stats)
     return (z > rule.z_threshold and ratio >= rule.min_ratio), z, ratio
 
 
-def explain(category: str, amount: float, stats: tuple[float, float], rule: AnomalyRule = RULE) -> dict:
-    """Plain-language reason + the numbers behind it (shown in the UI tooltip)."""
+def judge(category: str, shop: str, amount: float, stats: Stats, rule: AnomalyRule = RULE) -> dict | None:
+    """The explanation if this purchase is unusual for the user, else None. `stats` includes the purchase itself."""
+    others = list(stats.shop.get(shop, []))
+    if amount in others:
+        others.remove(amount)
+    own = robust_stats(others, rule)
+    if own:
+        return explain(None, amount, own, rule) if is_anomaly(amount, own, rule)[0] else None
+    cat = stats.category.get(category)
+    if not is_anomaly(amount, cat, rule)[0]:
+        return None
+    if len(others) >= rule.shop_known and amount <= rule.shop_ratio * float(np.median(others)):
+        return None
+    return explain(category, amount, cat, rule)
+
+
+def explain(category: str | None, amount: float, stats: tuple[float, float], rule: AnomalyRule = RULE) -> dict:
+    """Plain-language reason + the numbers behind it (shown in the UI tooltip). category=None: compared with the shop."""
     z, ratio = score(amount, stats)
     med = stats[0]
+    usual = f"your usual {category} spend" if category else "what you usually pay here"
+    typical = f"A typical {category} expense" if category else "Your typical purchase at this shop"
     return {
         "z": round(z, 1), "ratio": round(ratio, 1), "median": round(med, 2),
-        "reason": f"{ratio:.1f}× your usual {category} spend",
-        "detail": (f"Typical {category} expense is ₹{med:,.0f}. This one is {ratio:.1f}× that "
+        "reason": f"{ratio:.1f}× {usual}",
+        "detail": (f"{typical} is ₹{med:,.0f}. This one is {ratio:.1f}× that "
                    f"(robust z = {z:.1f}; flagged above z {rule.z_threshold} and {rule.min_ratio:g}×)."),
         "rule": {"z_threshold": rule.z_threshold, "min_ratio": rule.min_ratio, "min_history": rule.min_history},
     }
 
 
-async def category_stats(db, user_id, days: int = RULE.window_days) -> dict[str, tuple[float, float]]:
+def stats_of(rows, rule: AnomalyRule = RULE) -> Stats:
+    """rows: (category, merchant_key, amount in rupees)."""
+    by_category: dict[str, list[float]] = {}
+    by_shop: dict[str, list[float]] = {}
+    for category, shop, amount in rows:
+        by_category.setdefault(category, []).append(amount)
+        by_shop.setdefault(shop, []).append(amount)
+    return Stats({c: st for c, a in by_category.items() if (st := robust_stats(a, rule))}, by_shop)
+
+
+async def load_stats(db, user_id, days: int = RULE.window_days) -> Stats:
     since = datetime.now(UTC) - timedelta(days=days)
     rows = db.expenses.aggregate([
         {"$match": {"user_id": user_id, "date": {"$gte": since}}},
         WITH_PAISE,
-        {"$group": {"_id": "$category", "amounts": {"$push": "$_amount"}}},
+        {"$project": {"_id": 0, "category": 1, "merchant_key": 1, "_amount": 1}},
     ])
-    out = {}
-    async for r in rows:
-        st = robust_stats([to_rupees(a) for a in r["amounts"]])
-        if st:
-            out[r["_id"]] = st
-    return out
+    return stats_of([(r["category"], r["merchant_key"], to_rupees(r["_amount"])) async for r in rows])
 
 
-def annotate(expenses: list[dict], stats: dict) -> list[dict]:
-    """Adds an 'anomaly' dict to expenses that are unusual for their category (None otherwise)."""
+def annotate(expenses: list[dict], stats: Stats) -> list[dict]:
+    """Adds an 'anomaly' dict to expenses that are unusual for the user (None otherwise)."""
     for e in expenses:
-        st = stats.get(e["category"])
-        amount = to_rupees(paise_of(e, "amount"))
-        flag, _, _ = is_anomaly(amount, st)
-        e["anomaly"] = explain(e["category"], amount, st) if flag else None
+        e["anomaly"] = judge(e["category"], e["merchant_key"], to_rupees(paise_of(e, "amount")), stats)
     return expenses

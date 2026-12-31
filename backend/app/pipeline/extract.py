@@ -213,10 +213,20 @@ def extract_date(lines) -> Field:
 # ---------- totals / tax ----------
 
 # "Total (incl. GST)", "Total Sales Inclusive GST @6%", "Total with GST": the payable total, even though
-# the line mentions GST. Added in parser 1.2 after error analysis (see docs/EVALUATION.md).
+# the line mentions GST. Added in parser 1.2 after error analysis (see MODEL_EVALUATION.md).
 TAX_INCLUSIVE_TOTAL = re.compile(
     r"tota\w*\b.{0,25}\b(incl\w*|inclusive|includes|with)\b.{0,6}(gst|tax|vat)"   # Total incl. GST
     r"|tota\w*\b.{0,12}\b(gst|tax|vat)\s*(incl\w*|inclusive)", re.I)                # TOTAL (GST INCL)
+
+
+# "TOTAL INCLUDES 6% GST 0.48": that amount is the tax
+TAX_SHARE = re.compile(r"includ\w*\s*[:@]?\s*\d+(\.\d+)?\s*%\s*(gst|tax|vat)", re.I)
+
+
+def tax_table_row(text: str) -> bool:
+    """The totals row of a GST summary, "Total 45.00 2.70": taxable value, then tax. Neither is the bill's total."""
+    vals = decimal_amounts(text)
+    return len(vals) >= 2 and vals[-1] < 0.5 * vals[0]
 
 
 def total_candidates(lines, chosen, k: int = 3) -> list[dict]:
@@ -242,7 +252,7 @@ def total_candidates(lines, chosen, k: int = 3) -> list[dict]:
     return out
 
 
-def extract_total(lines, tax_inclusive_rule: bool = True, skip_tendered: bool = True) -> Field:
+def extract_total(lines, tax_inclusive_rule: bool = True, skip_tendered: bool = True, skip_tax_rows: bool = True) -> Field:
     candidates: list[Field] = []
     n = len(lines)
     for i, ln in enumerate(lines):
@@ -250,6 +260,8 @@ def extract_total(lines, tax_inclusive_rule: bool = True, skip_tendered: bool = 
         keep = re.search(r"grand|net\s*(amount|payable)|bill\s*amount", text, re.I) or (
             tax_inclusive_rule and TAX_INCLUSIVE_TOTAL.search(text) and not re.search(r"sub\s*-?\s*tota", text, re.I))
         if NOT_TOTAL.search(text) and not keep:
+            continue
+        if skip_tax_rows and (TAX_SHARE.search(text) or tax_table_row(text)):  # parser 1.5
             continue
         for rx, strength in TOTAL_KEYS:
             m = re.search(rx, text, re.I)
@@ -331,9 +343,10 @@ def _fuel_item(lines) -> list[dict]:
     text = "\n".join(l.text for l in lines)
     prod = re.search(r"product\s*[:\-]?\s*([A-Za-z][A-Za-z ]{2,20})", text, re.I)
     vol = re.search(r"\b(volume|vol|qty|litres?)\b\s*(\(l\))?\s*[:\-]?\s*(\d+[.,]\d{1,3})", text, re.I)
+    rate = re.search(r"rate\s*/?\s*l\w*\s*[:\-]?\s*(\d+[.,]\d{2})", text, re.I)
     if prod and vol:
         return [{"name": nice_name(prod.group(1)), "qty": float(vol.group(3).replace(",", ".")), "price": None,
-                 "confidence": 0.6}]
+                 "unit_price": parse_amount(rate.group(1)) if rate else None, "confidence": 0.6}]
     return []
 
 
@@ -361,7 +374,7 @@ def extract_items(lines) -> list[dict]:
             if not ok and rate and abs(amt / rate - round(amt / rate)) < 0.01 and 0 < round(amt / rate) < 1000:
                 qty, ok = float(round(amt / rate)), True
             items.append({"name": nice_name(m.group("name")), "qty": qty, "price": amt,
-                          "confidence": C.item(ok, q(ln))})
+                          "unit_price": rate if ok else None, "confidence": C.item(ok, q(ln))})
             started = True
             continue
         if not started:
@@ -372,6 +385,6 @@ def extract_items(lines) -> list[dict]:
             if amt is None:
                 continue
             qty = float(m.groupdict().get("qty") or 1)
-            items.append({"name": nice_name(m.group("name")), "qty": qty, "price": amt,
+            items.append({"name": nice_name(m.group("name")), "qty": qty, "price": amt, "unit_price": None,
                           "confidence": C.item_loose(q(ln))})
     return items[:60] or _fuel_item(lines)

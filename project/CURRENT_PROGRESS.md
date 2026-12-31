@@ -1,3 +1,3 @@
 # Current progress
 
-All items of the December 2026 brief are built except the parts that need the owner. Table: `docs/CLEANUP_2026-12.md`.
+Moved to `SPENDLENS_PROGRESS.md` in the root. The December 2026 clean-up is listed in `docs/CLEANUP_2026-12.md`.

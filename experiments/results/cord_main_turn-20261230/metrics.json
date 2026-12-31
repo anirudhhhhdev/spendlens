@@ -1,0 +1,171 @@
+{
+  "dataset": {
+    "name": "cord",
+    "title": "CORD v2 (Clova), test split",
+    "sha256": "51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7",
+    "licence": "CC-BY-4.0",
+    "synthetic": false,
+    "region": "Indonesia (IDR, '.' as thousands separator, no decimals)",
+    "subset_ids_sha256_16": "94acab96a1159652",
+    "n_selected": 100
+  },
+  "variants": {
+    "parser_1_5": {
+      "n_receipts": 100,
+      "total": {
+        "n_labelled": 95,
+        "exact": 0.2526,
+        "normalised": 0.2842,
+        "coverage": 0.5368,
+        "within_1pct": 0.2737,
+        "precision": 0.4706,
+        "recall": 0.2526,
+        "f1": 0.3287,
+        "tp": 24,
+        "fp": 27,
+        "fn": 71,
+        "auto": {
+          "precision": 0.5714,
+          "recall": 0.2105,
+          "f1": 0.3077,
+          "tp": 20,
+          "fp": 15,
+          "fn": 75
+        },
+        "abs_error_median_when_wrong": 19970.0,
+        "accuracy_when_not_flagged": 0.5714,
+        "accuracy_when_flagged": 0.0667,
+        "share_flagged": 0.6316
+      },
+      "items": {
+        "n_labelled": 100,
+        "count_exact": 0.0
+      },
+      "ocr": {
+        "cer_mean": 0.5341,
+        "cer_median": 0.4455,
+        "wer_mean": 1.0529,
+        "wer_median": 0.8333,
+        "word_recall_mean": 0.5308
+      },
+      "ocr_seconds_mean": 2.1,
+      "latency_ms": {
+        "decode": {
+          "mean": 46.9,
+          "p50": 23.8,
+          "p95": 174.3
+        },
+        "preprocess": {
+          "mean": 543.1,
+          "p50": 480.1,
+          "p95": 978.2
+        },
+        "ocr": {
+          "mean": 1512.5,
+          "p50": 551.0,
+          "p95": 4754.5
+        },
+        "parse": {
+          "mean": 5.0,
+          "p50": 4.9,
+          "p95": 10.3
+        },
+        "total": {
+          "mean": 2107.6,
+          "p50": 1325.6,
+          "p95": 5230.8,
+          "max": 13862.5
+        }
+      },
+      "corrections_per_receipt": 0.06,
+      "ocr_failures": 0,
+      "parser_version": "1.5",
+      "wall_seconds": 142.4,
+      "ocr_settings": {
+        "preprocess": true,
+        "dual": "auto",
+        "psm": 6,
+        "turn": true
+      }
+    },
+    "without_turning": {
+      "n_receipts": 100,
+      "total": {
+        "n_labelled": 95,
+        "exact": 0.2526,
+        "normalised": 0.2842,
+        "coverage": 0.5368,
+        "within_1pct": 0.2737,
+        "precision": 0.4706,
+        "recall": 0.2526,
+        "f1": 0.3287,
+        "tp": 24,
+        "fp": 27,
+        "fn": 71,
+        "auto": {
+          "precision": 0.5714,
+          "recall": 0.2105,
+          "f1": 0.3077,
+          "tp": 20,
+          "fp": 15,
+          "fn": 75
+        },
+        "abs_error_median_when_wrong": 19970.0,
+        "accuracy_when_not_flagged": 0.5714,
+        "accuracy_when_flagged": 0.0667,
+        "share_flagged": 0.6316
+      },
+      "items": {
+        "n_labelled": 100,
+        "count_exact": 0.0
+      },
+      "ocr": {
+        "cer_mean": 0.5317,
+        "cer_median": 0.4455,
+        "wer_mean": 1.0534,
+        "wer_median": 0.8333,
+        "word_recall_mean": 0.5308
+      },
+      "ocr_seconds_mean": 1.2,
+      "latency_ms": {
+        "decode": {
+          "mean": 42.4,
+          "p50": 23.6,
+          "p95": 170.8
+        },
+        "preprocess": {
+          "mean": 660.5,
+          "p50": 511.8,
+          "p95": 1235.8
+        },
+        "ocr": {
+          "mean": 501.3,
+          "p50": 446.6,
+          "p95": 855.6
+        },
+        "parse": {
+          "mean": 3.4,
+          "p50": 4.0,
+          "p95": 5.7
+        },
+        "total": {
+          "mean": 1207.6,
+          "p50": 1026.7,
+          "p95": 2488.5,
+          "max": 5018.2
+        }
+      },
+      "corrections_per_receipt": 0.06,
+      "ocr_failures": 0,
+      "parser_version": "1.5",
+      "wall_seconds": 0.4,
+      "ocr_settings": {
+        "preprocess": true,
+        "dual": "auto",
+        "psm": 6
+      }
+    }
+  },
+  "run_id": "cord_main_turn-20261230",
+  "seconds": 143.3
+}

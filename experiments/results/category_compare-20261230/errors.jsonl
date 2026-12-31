@@ -1,0 +1,306 @@
+{"text": "Sapna Book House", "true": "Education", "predicted": "Shopping", "confidence": 0.991, "kind": "merchant_only", "merchant": "Sapna Book House", "abstained": false}
+{"text": "Sapna Book House", "true": "Education", "predicted": "Shopping", "confidence": 0.991, "kind": "merchant_only", "merchant": "Sapna Book House", "abstained": false}
+{"text": "Sapna Bok House", "true": "Education", "predicted": "Shopping", "confidence": 0.959, "kind": "merchant_only", "merchant": "Sapna Book House", "abstained": false}
+{"text": "porklng fee rte/l", "true": "Transport & Fuel", "predicted": "Education", "confidence": 0.946, "kind": "items_only", "merchant": "Essar Petrol Pump", "abstained": false}
+{"text": "Sapna Boo Hose", "true": "Education", "predicted": "Shopping", "confidence": 0.9, "kind": "merchant_only", "merchant": "Sapna Book House", "abstained": false}
+{"text": "MTR jeera rice", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.819, "kind": "merchant_items", "merchant": "MTR", "abstained": false}
+{"text": "Amazon Prime", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.817, "kind": "merchant_only", "merchant": "Amazon Prime", "abstained": false}
+{"text": "Amazon Prime", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.817, "kind": "merchant_only", "merchant": "Amazon Prime", "abstained": false}
+{"text": "Amazon Prime", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.817, "kind": "merchant_only", "merchant": "Amazon Prime", "abstained": false}
+{"text": "RELANCE JIO-BP", "true": "Transport & Fuel", "predicted": "Bills & Utilities", "confidence": 0.804, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": false}
+{"text": "Relance Jio-bp", "true": "Transport & Fuel", "predicted": "Bills & Utilities", "confidence": 0.804, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": false}
+{"text": "TATA CLIQ", "true": "Shopping", "predicted": "Health", "confidence": 0.765, "kind": "merchant_only", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "Tata CLiQ", "true": "Shopping", "predicted": "Health", "confidence": 0.765, "kind": "merchant_only", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "Tata CLiQ", "true": "Shopping", "predicted": "Health", "confidence": 0.765, "kind": "merchant_only", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "SapnBook House", "true": "Education", "predicted": "Shopping", "confidence": 0.751, "kind": "merchant_only", "merchant": "Sapna Book House", "abstained": false}
+{"text": "Blue Dart", "true": "Other", "predicted": "Food & Dining", "confidence": 0.715, "kind": "merchant_only", "merchant": "Blue Dart", "abstained": false}
+{"text": "Blue Dart", "true": "Other", "predicted": "Food & Dining", "confidence": 0.715, "kind": "merchant_only", "merchant": "Blue Dart", "abstained": false}
+{"text": "Blue Dart", "true": "Other", "predicted": "Food & Dining", "confidence": 0.715, "kind": "merchant_only", "merchant": "Blue Dart", "abstained": false}
+{"text": "brownie lassi cheesecake jeera rice", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.705, "kind": "items_only", "merchant": "MTR", "abstained": false}
+{"text": "Mainland China jeer rice cheesecake mc aloo tiki", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.695, "kind": "merchant_items", "merchant": "Mainland China", "abstained": false}
+{"text": "Tata CLiQ bedsheet", "true": "Shopping", "predicted": "Health", "confidence": 0.674, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "Cult.fit bandage consultation fee", "true": "Health", "predicted": "Education", "confidence": 0.663, "kind": "merchant_items", "merchant": "Cult.fit", "abstained": false}
+{"text": "lue Dart sitching charges", "true": "Other", "predicted": "Bills & Utilities", "confidence": 0.662, "kind": "merchant_items", "merchant": "Blue Dart", "abstained": false}
+{"text": "Tata CLiQ earphones", "true": "Shopping", "predicted": "Health", "confidence": 0.66, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "Blue Dart misc", "true": "Other", "predicted": "Food & Dining", "confidence": 0.653, "kind": "merchant_items", "merchant": "Blue Dart", "abstained": false}
+{"text": "Blue Dart msc", "true": "Other", "predicted": "Food & Dining", "confidence": 0.65, "kind": "merchant_items", "merchant": "Blue Dart", "abstained": false}
+{"text": "Amazon Prime water park", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.65, "kind": "merchant_items", "merchant": "Amazon Prime", "abstained": false}
+{"text": "VITMIN D3 OINTMENT DNTAL CLEANING BANDAE LIPID PROFILE", "true": "Health", "predicted": "Other", "confidence": 0.626, "kind": "items_only", "merchant": "Netmeds", "abstained": false}
+{"text": "MTR jeera rice brownie cheesecake mc aloo tikki", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.621, "kind": "merchant_items", "merchant": "MTR", "abstained": false}
+{"text": "SpiceJet tatkal pnr room charges", "true": "Travel", "predicted": "Bills & Utilities", "confidence": 0.618, "kind": "merchant_items", "merchant": "SpiceJet", "abstained": false}
+{"text": "Blinkit aashirvaad atta kurkure amul butter", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.61, "kind": "merchant_items", "merchant": "Blinkit", "abstained": false}
+{"text": "aashirvaad atta amul butter", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.6, "kind": "items_only", "merchant": "Star Bazaar", "abstained": false}
+{"text": "MTR jeera rice mc aloo tikki cheesecake lassi brownie", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.584, "kind": "merchant_items", "merchant": "MTR", "abstained": false}
+{"text": "Yatra train ticket", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.577, "kind": "merchant_items", "merchant": "Yatra", "abstained": false}
+{"text": "Reliance Jlop", "true": "Transport & Fuel", "predicted": "Shopping", "confidence": 0.571, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": false}
+{"text": "Tata CLiQ keyboard", "true": "Shopping", "predicted": "Health", "confidence": 0.571, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "SWIGGY INSTAMART SUGAR AML BUTTER POATO LAY5 CHIPS AASHIRVAAD ATTA", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.55, "kind": "merchant_items", "merchant": "Swiggy Instamart", "abstained": false}
+{"text": "kurkure sugar", "true": "Groceries", "predicted": "Shopping", "confidence": 0.549, "kind": "items_only", "merchant": "Swiggy Instamart", "abstained": false}
+{"text": "Blinit", "true": "Groceries", "predicted": "Health", "confidence": 0.546, "kind": "merchant_only", "merchant": "Blinkit", "abstained": false}
+{"text": "Yatra", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.539, "kind": "merchant_only", "merchant": "Yatra", "abstained": false}
+{"text": "Yatra", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.539, "kind": "merchant_only", "merchant": "Yatra", "abstained": false}
+{"text": "Yatra", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.539, "kind": "merchant_only", "merchant": "Yatra", "abstained": false}
+{"text": "bandage consultation fee ointment", "true": "Health", "predicted": "Education", "confidence": 0.529, "kind": "items_only", "merchant": "1mg", "abstained": false}
+{"text": "RYMONDBEDSHEET STORAGE BOX MIXER GRINDER", "true": "Shopping", "predicted": "Groceries", "confidence": 0.528, "kind": "merchant_items", "merchant": "Raymond", "abstained": false}
+{"text": "HOLDIRAM'S", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.525, "kind": "merchant_only", "merchant": "Haldiram's", "abstained": false}
+{"text": "Blinkit amul butter chana dal kurkure", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.523, "kind": "merchant_items", "merchant": "Blinkit", "abstained": false}
+{"text": "Cult.fit consultation fee lipid profile bandage", "true": "Health", "predicted": "Education", "confidence": 0.523, "kind": "merchant_items", "merchant": "Cult.fit", "abstained": false}
+{"text": "MYNTA STORAGE HOX SMARTPHONE CURINS KEYBOARD EARPHONES MIXER GRINDER", "true": "Shopping", "predicted": "Groceries", "confidence": 0.522, "kind": "merchant_items", "merchant": "Myntra", "abstained": false}
+{"text": "Netmeds consultation fee", "true": "Health", "predicted": "Education", "confidence": 0.514, "kind": "merchant_items", "merchant": "Netmeds", "abstained": false}
+{"text": "Netmeds ointment", "true": "Health", "predicted": "Bills & Utilities", "confidence": 0.509, "kind": "merchant_items", "merchant": "Netmeds", "abstained": false}
+{"text": "Tata CLiQ bedsheet keyboard curtains", "true": "Shopping", "predicted": "Health", "confidence": 0.504, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": false}
+{"text": "sugar amul butter surf excel lays chips", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.503, "kind": "items_only", "merchant": "Star Bazaar", "abstained": false}
+{"text": "keyboard smartphone mixer grinder charger storage box", "true": "Shopping", "predicted": "Groceries", "confidence": 0.501, "kind": "items_only", "merchant": "Lifestyle", "abstained": false}
+{"text": "RAYMOND CURTAINS BCDSHEET CHARGER MIXER GRINDER STORAGE BOX SMARTPHONE", "true": "Shopping", "predicted": "Groceries", "confidence": 0.483, "kind": "merchant_items", "merchant": "Raymond", "abstained": true}
+{"text": "Haldiram's", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.482, "kind": "merchant_only", "merchant": "Haldiram's", "abstained": true}
+{"text": "Haldiram's", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.482, "kind": "merchant_only", "merchant": "Haldiram's", "abstained": true}
+{"text": "Haldiram's", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.482, "kind": "merchant_only", "merchant": "Haldiram's", "abstained": true}
+{"text": "Haldiram's", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.482, "kind": "merchant_only", "merchant": "Haldiram's", "abstained": true}
+{"text": "Amazon Prime row f water park", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.48, "kind": "merchant_items", "merchant": "Amazon Prime", "abstained": true}
+{"text": "kurkure potato sugar lays chips", "true": "Groceries", "predicted": "Shopping", "confidence": 0.474, "kind": "items_only", "merchant": "Apna Bazaar", "abstained": true}
+{"text": "Reliance Jio-bp nozzle", "true": "Transport & Fuel", "predicted": "Bills & Utilities", "confidence": 0.467, "kind": "merchant_items", "merchant": "Reliance Jio-bp", "abstained": true}
+{"text": "Myntra mixer grinder charger smartphone bedsheet storage box curtains", "true": "Shopping", "predicted": "Groceries", "confidence": 0.465, "kind": "merchant_items", "merchant": "Myntra", "abstained": true}
+{"text": "Karim's cheesecake", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.46, "kind": "merchant_items", "merchant": "Karim's", "abstained": true}
+{"text": "Lifestyle charger mixer grinder eyboard", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.46, "kind": "merchant_items", "merchant": "Lifestyle", "abstained": true}
+{"text": "Croma keyboard smartphone mixer grinder", "true": "Shopping", "predicted": "Groceries", "confidence": 0.449, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Blue Dart notary charges", "true": "Other", "predicted": "Food & Dining", "confidence": 0.446, "kind": "merchant_items", "merchant": "Blue Dart", "abstained": true}
+{"text": "Paytm Transfer flowers bouquet", "true": "Other", "predicted": "Transport & Fuel", "confidence": 0.446, "kind": "merchant_items", "merchant": "Paytm Transfer", "abstained": true}
+{"text": "Reliance Jio-bp", "true": "Transport & Fuel", "predicted": "Groceries", "confidence": 0.443, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": true}
+{"text": "Reliance Jio-bp", "true": "Transport & Fuel", "predicted": "Groceries", "confidence": 0.443, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": true}
+{"text": "Reliance Jio-bp", "true": "Transport & Fuel", "predicted": "Groceries", "confidence": 0.443, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": true}
+{"text": "Reliance Jio-bp", "true": "Transport & Fuel", "predicted": "Groceries", "confidence": 0.443, "kind": "merchant_only", "merchant": "Reliance Jio-bp", "abstained": true}
+{"text": "Nature's Basket sugar lays chips surf excel aashirvaad atta kurkure amul butter", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.441, "kind": "merchant_items", "merchant": "Nature's Basket", "abstained": true}
+{"text": "Raymond besheet charger smartphonekeyboard storage box", "true": "Shopping", "predicted": "Groceries", "confidence": 0.44, "kind": "merchant_items", "merchant": "Raymond", "abstained": true}
+{"text": "Heo1thians lipid profile", "true": "Health", "predicted": "Shopping", "confidence": 0.433, "kind": "merchant_items", "merchant": "Healthians", "abstained": true}
+{"text": "Swiggy Instamart lays chips tomato kurkure aashirvaad atta", "true": "Groceries", "predicted": "Shopping", "confidence": 0.427, "kind": "merchant_items", "merchant": "Swiggy Instamart", "abstained": true}
+{"text": "EaseMyTrip train ticket", "true": "Travel", "predicted": "Entertainment", "confidence": 0.424, "kind": "merchant_items", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "Tata CLiQ smartphone earphones", "true": "Shopping", "predicted": "Health", "confidence": 0.424, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "Uniqlo", "true": "Shopping", "predicted": "Education", "confidence": 0.42, "kind": "merchant_only", "merchant": "Uniqlo", "abstained": true}
+{"text": "Uniqlo", "true": "Shopping", "predicted": "Education", "confidence": 0.42, "kind": "merchant_only", "merchant": "Uniqlo", "abstained": true}
+{"text": "FabIndia keyboard", "true": "Shopping", "predicted": "Travel", "confidence": 0.417, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "Reliance Jio-bp parking ee", "true": "Transport & Fuel", "predicted": "Groceries", "confidence": 0.416, "kind": "merchant_items", "merchant": "Reliance Jio-bp", "abstained": true}
+{"text": "Uniqlo storage box bedsheet mixer grinder", "true": "Shopping", "predicted": "Groceries", "confidence": 0.414, "kind": "merchant_items", "merchant": "Uniqlo", "abstained": true}
+{"text": "Netmeds ointment consultation fee", "true": "Health", "predicted": "Education", "confidence": 0.41, "kind": "merchant_items", "merchant": "Netmeds", "abstained": true}
+{"text": "PAYTM TRANSFE", "true": "Other", "predicted": "Entertainment", "confidence": 0.41, "kind": "merchant_only", "merchant": "Paytm Transfer", "abstained": true}
+{"text": "LIFESTY1E SMARTPHONE CURTAINS STORAGE BOX MIXER GRINDER", "true": "Shopping", "predicted": "Groceries", "confidence": 0.408, "kind": "merchant_items", "merchant": "Lifestyle", "abstained": true}
+{"text": "Tata CLiQ bedsheet storage box mixer grinder", "true": "Shopping", "predicted": "Groceries", "confidence": 0.407, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "YATRA NR", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.405, "kind": "merchant_items", "merchant": "Yatra", "abstained": true}
+{"text": "FABINDIA", "true": "Shopping", "predicted": "Travel", "confidence": 0.401, "kind": "merchant_only", "merchant": "FabIndia", "abstained": true}
+{"text": "FabIndia", "true": "Shopping", "predicted": "Travel", "confidence": 0.401, "kind": "merchant_only", "merchant": "FabIndia", "abstained": true}
+{"text": "FabIndia", "true": "Shopping", "predicted": "Travel", "confidence": 0.401, "kind": "merchant_only", "merchant": "FabIndia", "abstained": true}
+{"text": "Blue Dart flowers bouquet", "true": "Other", "predicted": "Food & Dining", "confidence": 0.398, "kind": "merchant_items", "merchant": "Blue Dart", "abstained": true}
+{"text": "Tata CLiQ storage box bedsheet charger", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.397, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "Netflix", "true": "Entertainment", "predicted": "Bills & Utilities", "confidence": 0.381, "kind": "merchant_only", "merchant": "Netflix", "abstained": true}
+{"text": "Netflix", "true": "Entertainment", "predicted": "Bills & Utilities", "confidence": 0.381, "kind": "merchant_only", "merchant": "Netflix", "abstained": true}
+{"text": "Netflix", "true": "Entertainment", "predicted": "Bills & Utilities", "confidence": 0.381, "kind": "merchant_only", "merchant": "Netflix", "abstained": true}
+{"text": "charger bedsheet", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.379, "kind": "items_only", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "Xerox Point", "true": "Other", "predicted": "Food & Dining", "confidence": 0.377, "kind": "merchant_only", "merchant": "Xerox Point", "abstained": true}
+{"text": "Xerox Point", "true": "Other", "predicted": "Food & Dining", "confidence": 0.377, "kind": "merchant_only", "merchant": "Xerox Point", "abstained": true}
+{"text": "Xerox Point", "true": "Other", "predicted": "Food & Dining", "confidence": 0.377, "kind": "merchant_only", "merchant": "Xerox Point", "abstained": true}
+{"text": "XEROX POINT", "true": "Other", "predicted": "Food & Dining", "confidence": 0.377, "kind": "merchant_only", "merchant": "Xerox Point", "abstained": true}
+{"text": "storage box charger bedsheet curtains", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.374, "kind": "items_only", "merchant": "Uniqlo", "abstained": true}
+{"text": "Paytm Transfer", "true": "Other", "predicted": "Entertainment", "confidence": 0.373, "kind": "merchant_only", "merchant": "Paytm Transfer", "abstained": true}
+{"text": "Paytm Transfer", "true": "Other", "predicted": "Entertainment", "confidence": 0.373, "kind": "merchant_only", "merchant": "Paytm Transfer", "abstained": true}
+{"text": "Paytm Transfer", "true": "Other", "predicted": "Entertainment", "confidence": 0.373, "kind": "merchant_only", "merchant": "Paytm Transfer", "abstained": true}
+{"text": "GO MECHANIC", "true": "Transport & Fuel", "predicted": "Health", "confidence": 0.364, "kind": "merchant_only", "merchant": "Go Mechanic", "abstained": true}
+{"text": "Go Mechanic", "true": "Transport & Fuel", "predicted": "Health", "confidence": 0.364, "kind": "merchant_only", "merchant": "Go Mechanic", "abstained": true}
+{"text": "KARIM'5", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.362, "kind": "merchant_only", "merchant": "Karim's", "abstained": true}
+{"text": "Tata CLiQ smartphone charger", "true": "Shopping", "predicted": "Health", "confidence": 0.354, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "Uniqlo mixer grinder smartphone keyboard charger curtains storage box", "true": "Shopping", "predicted": "Groceries", "confidence": 0.353, "kind": "merchant_items", "merchant": "Uniqlo", "abstained": true}
+{"text": "Croma bedsheet storage box charger smartphone keyboard", "true": "Shopping", "predicted": "Groceries", "confidence": 0.353, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Goibibo pnr tatkal", "true": "Travel", "predicted": "Shopping", "confidence": 0.352, "kind": "merchant_items", "merchant": "Goibibo", "abstained": true}
+{"text": "potato aashirvaad atta", "true": "Groceries", "predicted": "Shopping", "confidence": 0.349, "kind": "items_only", "merchant": "Apna Bazaar", "abstained": true}
+{"text": "Neteds", "true": "Health", "predicted": "Bills & Utilities", "confidence": 0.348, "kind": "merchant_only", "merchant": "Netmeds", "abstained": true}
+{"text": "amulbutter surf excel uar tomato", "true": "Groceries", "predicted": "Entertainment", "confidence": 0.341, "kind": "items_only", "merchant": "Nature's Basket", "abstained": true}
+{"text": "Croma earphones smartphone keyboard bedsheet mixer grinder charger", "true": "Shopping", "predicted": "Groceries", "confidence": 0.338, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Uniqlo bedsheet keyboard mixer grinder smartphone curtains", "true": "Shopping", "predicted": "Groceries", "confidence": 0.336, "kind": "merchant_items", "merchant": "Uniqlo", "abstained": true}
+{"text": "NPTEL", "true": "Education", "predicted": "Bills & Utilities", "confidence": 0.336, "kind": "merchant_only", "merchant": "NPTEL", "abstained": true}
+{"text": "Go Mechanic rate/ltr", "true": "Transport & Fuel", "predicted": "Health", "confidence": 0.331, "kind": "merchant_items", "merchant": "Go Mechanic", "abstained": true}
+{"text": "NETFLLX", "true": "Entertainment", "predicted": "Bills & Utilities", "confidence": 0.331, "kind": "merchant_only", "merchant": "Netflix", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "DELHIVERY", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Delhivery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.33, "kind": "merchant_only", "merchant": "Delhivery", "abstained": true}
+{"text": "Max ashin", "true": "Shopping", "predicted": "Health", "confidence": 0.33, "kind": "merchant_only", "merchant": "Max Fashion", "abstained": true}
+{"text": "aashirvaad atta potato sugar", "true": "Groceries", "predicted": "Shopping", "confidence": 0.325, "kind": "items_only", "merchant": "Apna Bazaar", "abstained": true}
+{"text": "SpiceJet train ticket tatkal", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.322, "kind": "merchant_items", "merchant": "SpiceJet", "abstained": true}
+{"text": "FabIndia bedsheet", "true": "Shopping", "predicted": "Travel", "confidence": 0.32, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "Haldiram's lassi mc aloo tikki cheesecake", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.319, "kind": "merchant_items", "merchant": "Haldiram's", "abstained": true}
+{"text": "earphones charger curtains", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.317, "kind": "items_only", "merchant": "Myntra", "abstained": true}
+{"text": "GREAT 1ERNING", "true": "Education", "predicted": "Other", "confidence": 0.317, "kind": "merchant_only", "merchant": "Great Learning", "abstained": true}
+{"text": "CROMA CHARGEREARPHONES", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.316, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Starbucks", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.315, "kind": "merchant_only", "merchant": "Starbucks", "abstained": true}
+{"text": "Starbucks", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.315, "kind": "merchant_only", "merchant": "Starbucks", "abstained": true}
+{"text": "Starbucks", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.315, "kind": "merchant_only", "merchant": "Starbucks", "abstained": true}
+{"text": "1g bandage", "true": "Health", "predicted": "Groceries", "confidence": 0.313, "kind": "merchant_items", "merchant": "1mg", "abstained": true}
+{"text": "FabIndia mixer grinder", "true": "Shopping", "predicted": "Other", "confidence": 0.313, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "Tata CLiQ bedsheet storage box mixer grinder earphones", "true": "Shopping", "predicted": "Groceries", "confidence": 0.309, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "PlayStation Store", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.309, "kind": "merchant_only", "merchant": "PlayStation Store", "abstained": true}
+{"text": "PlayStation Store", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.309, "kind": "merchant_only", "merchant": "PlayStation Store", "abstained": true}
+{"text": "PlayStation Store", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.309, "kind": "merchant_only", "merchant": "PlayStation Store", "abstained": true}
+{"text": "PlayStation Store", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.309, "kind": "merchant_only", "merchant": "PlayStation Store", "abstained": true}
+{"text": "Tata CLiQ storage box", "true": "Shopping", "predicted": "Health", "confidence": 0.306, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "Swiggy Instamart aashirvaad atta sugar", "true": "Groceries", "predicted": "Shopping", "confidence": 0.306, "kind": "merchant_items", "merchant": "Swiggy Instamart", "abstained": true}
+{"text": "LIFESTYLE SORAGEHOX CHARGER", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.305, "kind": "merchant_items", "merchant": "Lifestyle", "abstained": true}
+{"text": "Blinkit aashirvaad atta", "true": "Groceries", "predicted": "Shopping", "confidence": 0.304, "kind": "merchant_items", "merchant": "Blinkit", "abstained": true}
+{"text": "SpiceJet train ticket", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.302, "kind": "merchant_items", "merchant": "SpiceJet", "abstained": true}
+{"text": "Archies Gallery flowers bouquet", "true": "Other", "predicted": "Shopping", "confidence": 0.299, "kind": "merchant_items", "merchant": "Archies Gallery", "abstained": true}
+{"text": "Imagica", "true": "Entertainment", "predicted": "Food & Dining", "confidence": 0.295, "kind": "merchant_only", "merchant": "Imagica", "abstained": true}
+{"text": "Imagica", "true": "Entertainment", "predicted": "Food & Dining", "confidence": 0.295, "kind": "merchant_only", "merchant": "Imagica", "abstained": true}
+{"text": "Imagica", "true": "Entertainment", "predicted": "Food & Dining", "confidence": 0.295, "kind": "merchant_only", "merchant": "Imagica", "abstained": true}
+{"text": "Imagica", "true": "Entertainment", "predicted": "Food & Dining", "confidence": 0.295, "kind": "merchant_only", "merchant": "Imagica", "abstained": true}
+{"text": "Imagica", "true": "Entertainment", "predicted": "Food & Dining", "confidence": 0.295, "kind": "merchant_only", "merchant": "Imagica", "abstained": true}
+{"text": "Imagica", "true": "Entertainment", "predicted": "Food & Dining", "confidence": 0.295, "kind": "merchant_only", "merchant": "Imagica", "abstained": true}
+{"text": "Raymond curtains charger keyboard", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.294, "kind": "merchant_items", "merchant": "Raymond", "abstained": true}
+{"text": "TATA CLQ BEDSHEE SMARTPHONE CHARGER MIXCR GINDER EARPHONES EYBOARD", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.292, "kind": "merchant_items", "merchant": "Tata CLiQ", "abstained": true}
+{"text": "Raymond", "true": "Shopping", "predicted": "Health", "confidence": 0.292, "kind": "merchant_only", "merchant": "Raymond", "abstained": true}
+{"text": "Raymond", "true": "Shopping", "predicted": "Health", "confidence": 0.292, "kind": "merchant_only", "merchant": "Raymond", "abstained": true}
+{"text": "Raymond", "true": "Shopping", "predicted": "Health", "confidence": 0.292, "kind": "merchant_only", "merchant": "Raymond", "abstained": true}
+{"text": "Raymond", "true": "Shopping", "predicted": "Health", "confidence": 0.292, "kind": "merchant_only", "merchant": "Raymond", "abstained": true}
+{"text": "pnr tatkal", "true": "Travel", "predicted": "Shopping", "confidence": 0.288, "kind": "items_only", "merchant": "Yatra", "abstained": true}
+{"text": "IELTS IDP", "true": "Education", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "IELTS IDP", "abstained": true}
+{"text": "IELTS IDP", "true": "Education", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "IELTS IDP", "abstained": true}
+{"text": "IELTS IDP", "true": "Education", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "IELTS IDP", "abstained": true}
+{"text": "IELTS IDP", "true": "Education", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "IELTS IDP", "abstained": true}
+{"text": "Goibibo", "true": "Travel", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "Goibibo", "abstained": true}
+{"text": "Goibibo", "true": "Travel", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "Goibibo", "abstained": true}
+{"text": "Goibibo", "true": "Travel", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "Goibibo", "abstained": true}
+{"text": "Goibibo", "true": "Travel", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "Goibibo", "abstained": true}
+{"text": "Goibibo", "true": "Travel", "predicted": "Shopping", "confidence": 0.286, "kind": "merchant_only", "merchant": "Goibibo", "abstained": true}
+{"text": "Theobroma lassi", "true": "Food & Dining", "predicted": "Entertainment", "confidence": 0.285, "kind": "merchant_items", "merchant": "Theobroma", "abstained": true}
+{"text": "Nature'5 Basket tomato surf excel sugaramul buttcr kurkure", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.284, "kind": "merchant_items", "merchant": "Nature's Basket", "abstained": true}
+{"text": "charger storage box mixer grinder earphones", "true": "Shopping", "predicted": "Groceries", "confidence": 0.283, "kind": "items_only", "merchant": "Poorvika Mobiles", "abstained": true}
+{"text": "SpiceJet tour package pnr", "true": "Travel", "predicted": "Other", "confidence": 0.281, "kind": "merchant_items", "merchant": "SpiceJet", "abstained": true}
+{"text": "LIC due date", "true": "Bills & Utilities", "predicted": "Groceries", "confidence": 0.28, "kind": "merchant_items", "merchant": "LIC", "abstained": true}
+{"text": "Lifestyle", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.276, "kind": "merchant_only", "merchant": "Lifestyle", "abstained": true}
+{"text": "Lifestyle", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.276, "kind": "merchant_only", "merchant": "Lifestyle", "abstained": true}
+{"text": "NETMEDS", "true": "Health", "predicted": "Shopping", "confidence": 0.276, "kind": "merchant_only", "merchant": "Netmeds", "abstained": true}
+{"text": "Archies Gallery", "true": "Other", "predicted": "Food & Dining", "confidence": 0.274, "kind": "merchant_only", "merchant": "Archies Gallery", "abstained": true}
+{"text": "SpiceJet train ticket pnr", "true": "Travel", "predicted": "Transport & Fuel", "confidence": 0.274, "kind": "merchant_items", "merchant": "SpiceJet", "abstained": true}
+{"text": "FabIndia earphones storage box mixer grinder charger curtains", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.274, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "Raymond charger curtains smartphone keyboard bedsheet", "true": "Shopping", "predicted": "Groceries", "confidence": 0.273, "kind": "merchant_items", "merchant": "Raymond", "abstained": true}
+{"text": "EaseMyTrip", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "EaseMyTrip", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "EaseMyTrip", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "EaseMyTrip", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "EaseMyTrip", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "EaseMyTrip", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "ASEMYTRIP", "true": "Travel", "predicted": "Entertainment", "confidence": 0.272, "kind": "merchant_only", "merchant": "EaseMyTrip", "abstained": true}
+{"text": "DELHI JL BOORD", "true": "Bills & Utilities", "predicted": "Transport & Fuel", "confidence": 0.271, "kind": "merchant_only", "merchant": "Delhi Jal Board", "abstained": true}
+{"text": "RAYMOND MIXER GRINDER CURTAINS", "true": "Shopping", "predicted": "Groceries", "confidence": 0.267, "kind": "merchant_items", "merchant": "Raymond", "abstained": true}
+{"text": "FabIndia charger smartphone", "true": "Shopping", "predicted": "Transport & Fuel", "confidence": 0.267, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "FabIndia storage box", "true": "Shopping", "predicted": "Travel", "confidence": 0.266, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "FabIndia kcyboard mixer rinder sorage box curtains charger martphone", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.265, "kind": "merchant_items", "merchant": "FabIndia", "abstained": true}
+{"text": "Delhi Jal Board due date", "true": "Bills & Utilities", "predicted": "Groceries", "confidence": 0.265, "kind": "merchant_items", "merchant": "Delhi Jal Board", "abstained": true}
+{"text": "Blinkit tomato surf excel", "true": "Groceries", "predicted": "Entertainment", "confidence": 0.263, "kind": "merchant_items", "merchant": "Blinkit", "abstained": true}
+{"text": "Uniqlo curtains charger earphones", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.261, "kind": "merchant_items", "merchant": "Uniqlo", "abstained": true}
+{"text": "Great Learning", "true": "Education", "predicted": "Other", "confidence": 0.26, "kind": "merchant_only", "merchant": "Great Learning", "abstained": true}
+{"text": "Great Learning", "true": "Education", "predicted": "Other", "confidence": 0.26, "kind": "merchant_only", "merchant": "Great Learning", "abstained": true}
+{"text": "Great Learning", "true": "Education", "predicted": "Other", "confidence": 0.26, "kind": "merchant_only", "merchant": "Great Learning", "abstained": true}
+{"text": "Great Learning", "true": "Education", "predicted": "Other", "confidence": 0.26, "kind": "merchant_only", "merchant": "Great Learning", "abstained": true}
+{"text": "Crma earphones bedsheet mixergrinder curtains charger storage box", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.255, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Xerox Pint", "true": "Other", "predicted": "Food & Dining", "confidence": 0.253, "kind": "merchant_only", "merchant": "Xerox Point", "abstained": true}
+{"text": "Raymond keyboard curtains bedsheet charger mixer grinder", "true": "Shopping", "predicted": "Groceries", "confidence": 0.251, "kind": "merchant_items", "merchant": "Raymond", "abstained": true}
+{"text": "KFC lassi", "true": "Food & Dining", "predicted": "Entertainment", "confidence": 0.248, "kind": "merchant_items", "merchant": "KFC", "abstained": true}
+{"text": "Great Learning ncert", "true": "Education", "predicted": "Shopping", "confidence": 0.247, "kind": "merchant_items", "merchant": "Great Learning", "abstained": true}
+{"text": "charer bedshee keyboard storage box", "true": "Shopping", "predicted": "Groceries", "confidence": 0.245, "kind": "items_only", "merchant": "Max Fashion", "abstained": true}
+{"text": "Rapido tyre puncture rate/ltr nozzle", "true": "Transport & Fuel", "predicted": "Food & Dining", "confidence": 0.245, "kind": "merchant_items", "merchant": "Rapido", "abstained": true}
+{"text": "Starbucks lassi", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.244, "kind": "merchant_items", "merchant": "Starbucks", "abstained": true}
+{"text": "Croma storage box keyboard", "true": "Shopping", "predicted": "Groceries", "confidence": 0.24, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Goihibo", "true": "Travel", "predicted": "Shopping", "confidence": 0.24, "kind": "merchant_only", "merchant": "Goibibo", "abstained": true}
+{"text": "STAR BZAR", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.239, "kind": "merchant_only", "merchant": "Star Bazaar", "abstained": true}
+{"text": "SpiceJet", "true": "Travel", "predicted": "Groceries", "confidence": 0.239, "kind": "merchant_only", "merchant": "SpiceJet", "abstained": true}
+{"text": "ointment glucometer strips", "true": "Health", "predicted": "Bills & Utilities", "confidence": 0.238, "kind": "items_only", "merchant": "Wellness Forever", "abstained": true}
+{"text": "Archie5 Gallcry", "true": "Other", "predicted": "Food & Dining", "confidence": 0.235, "kind": "merchant_only", "merchant": "Archies Gallery", "abstained": true}
+{"text": "Croma", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.233, "kind": "merchant_only", "merchant": "Croma", "abstained": true}
+{"text": "Croma", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.233, "kind": "merchant_only", "merchant": "Croma", "abstained": true}
+{"text": "Croma", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.233, "kind": "merchant_only", "merchant": "Croma", "abstained": true}
+{"text": "Croma", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.233, "kind": "merchant_only", "merchant": "Croma", "abstained": true}
+{"text": "Rapido", "true": "Transport & Fuel", "predicted": "Food & Dining", "confidence": 0.227, "kind": "merchant_only", "merchant": "Rapido", "abstained": true}
+{"text": "Rapido", "true": "Transport & Fuel", "predicted": "Food & Dining", "confidence": 0.227, "kind": "merchant_only", "merchant": "Rapido", "abstained": true}
+{"text": "Rapido", "true": "Transport & Fuel", "predicted": "Food & Dining", "confidence": 0.227, "kind": "merchant_only", "merchant": "Rapido", "abstained": true}
+{"text": "Rapido", "true": "Transport & Fuel", "predicted": "Food & Dining", "confidence": 0.227, "kind": "merchant_only", "merchant": "Rapido", "abstained": true}
+{"text": "Agoda", "true": "Travel", "predicted": "Food & Dining", "confidence": 0.227, "kind": "merchant_only", "merchant": "Agoda", "abstained": true}
+{"text": "Agoda", "true": "Travel", "predicted": "Food & Dining", "confidence": 0.227, "kind": "merchant_only", "merchant": "Agoda", "abstained": true}
+{"text": "BECOM due date", "true": "Bills & Utilities", "predicted": "Food & Dining", "confidence": 0.223, "kind": "merchant_items", "merchant": "BESCOM", "abstained": true}
+{"text": "Agoda tatkal", "true": "Travel", "predicted": "Food & Dining", "confidence": 0.222, "kind": "merchant_items", "merchant": "Agoda", "abstained": true}
+{"text": "Uniqlo curtains charger earphones mixer grinder", "true": "Shopping", "predicted": "Food & Dining", "confidence": 0.219, "kind": "merchant_items", "merchant": "Uniqlo", "abstained": true}
+{"text": "Blnkit", "true": "Groceries", "predicted": "Shopping", "confidence": 0.218, "kind": "merchant_only", "merchant": "Blinkit", "abstained": true}
+{"text": "Wonderla", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.217, "kind": "merchant_only", "merchant": "Wonderla", "abstained": true}
+{"text": "Wonderla", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.217, "kind": "merchant_only", "merchant": "Wonderla", "abstained": true}
+{"text": "Wonderla", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.217, "kind": "merchant_only", "merchant": "Wonderla", "abstained": true}
+{"text": "Wonderla", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.217, "kind": "merchant_only", "merchant": "Wonderla", "abstained": true}
+{"text": "Wonderla", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.217, "kind": "merchant_only", "merchant": "Wonderla", "abstained": true}
+{"text": "Wonderla", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.217, "kind": "merchant_only", "merchant": "Wonderla", "abstained": true}
+{"text": "Swiggy Instamart surf excel", "true": "Groceries", "predicted": "Travel", "confidence": 0.215, "kind": "merchant_items", "merchant": "Swiggy Instamart", "abstained": true}
+{"text": "MakeMyTri", "true": "Travel", "predicted": "Food & Dining", "confidence": 0.214, "kind": "merchant_only", "merchant": "MakeMyTrip", "abstained": true}
+{"text": "LIC", "true": "Bills & Utilities", "predicted": "Health", "confidence": 0.214, "kind": "merchant_only", "merchant": "LIC", "abstained": true}
+{"text": "LIC", "true": "Bills & Utilities", "predicted": "Health", "confidence": 0.214, "kind": "merchant_only", "merchant": "LIC", "abstained": true}
+{"text": "LIC", "true": "Bills & Utilities", "predicted": "Health", "confidence": 0.214, "kind": "merchant_only", "merchant": "LIC", "abstained": true}
+{"text": "LIC", "true": "Bills & Utilities", "predicted": "Health", "confidence": 0.214, "kind": "merchant_only", "merchant": "LIC", "abstained": true}
+{"text": "LIC", "true": "Bills & Utilities", "predicted": "Health", "confidence": 0.214, "kind": "merchant_only", "merchant": "LIC", "abstained": true}
+{"text": "Siggy Instamart tomato aashirvaad atta sugar surf excc", "true": "Groceries", "predicted": "Shopping", "confidence": 0.212, "kind": "merchant_items", "merchant": "Swiggy Instamart", "abstained": true}
+{"text": "KFC MC ALOO TIKKI BROWNIE", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.212, "kind": "merchant_items", "merchant": "KFC", "abstained": true}
+{"text": "Croma keyboard smartphone charger", "true": "Shopping", "predicted": "Groceries", "confidence": 0.211, "kind": "merchant_items", "merchant": "Croma", "abstained": true}
+{"text": "Blinkit", "true": "Groceries", "predicted": "Health", "confidence": 0.211, "kind": "merchant_only", "merchant": "Blinkit", "abstained": true}
+{"text": "Blinkit", "true": "Groceries", "predicted": "Health", "confidence": 0.211, "kind": "merchant_only", "merchant": "Blinkit", "abstained": true}
+{"text": "Blinkit", "true": "Groceries", "predicted": "Health", "confidence": 0.211, "kind": "merchant_only", "merchant": "Blinkit", "abstained": true}
+{"text": "Blinkit", "true": "Groceries", "predicted": "Health", "confidence": 0.211, "kind": "merchant_only", "merchant": "Blinkit", "abstained": true}
+{"text": "Blinkit", "true": "Groceries", "predicted": "Health", "confidence": 0.211, "kind": "merchant_only", "merchant": "Blinkit", "abstained": true}
+{"text": "Delhi Jal Board", "true": "Bills & Utilities", "predicted": "Groceries", "confidence": 0.211, "kind": "merchant_only", "merchant": "Delhi Jal Board", "abstained": true}
+{"text": "DELHI JAL BOARD", "true": "Bills & Utilities", "predicted": "Groceries", "confidence": 0.211, "kind": "merchant_only", "merchant": "Delhi Jal Board", "abstained": true}
+{"text": "Yulu nozzle", "true": "Transport & Fuel", "predicted": "Health", "confidence": 0.21, "kind": "merchant_items", "merchant": "Yulu", "abstained": true}
+{"text": "misc ntary chares", "true": "Other", "predicted": "Food & Dining", "confidence": 0.208, "kind": "items_only", "merchant": "Blue Dart", "abstained": true}
+{"text": "MAKEMYTRIP", "true": "Travel", "predicted": "Other", "confidence": 0.208, "kind": "merchant_only", "merchant": "MakeMyTrip", "abstained": true}
+{"text": "MakeMyTrip", "true": "Travel", "predicted": "Other", "confidence": 0.208, "kind": "merchant_only", "merchant": "MakeMyTrip", "abstained": true}
+{"text": "MakeMyTrip", "true": "Travel", "predicted": "Other", "confidence": 0.208, "kind": "merchant_only", "merchant": "MakeMyTrip", "abstained": true}
+{"text": "Theobroma", "true": "Food & Dining", "predicted": "Health", "confidence": 0.207, "kind": "merchant_only", "merchant": "Theobroma", "abstained": true}
+{"text": "THEOBROMA", "true": "Food & Dining", "predicted": "Health", "confidence": 0.207, "kind": "merchant_only", "merchant": "Theobroma", "abstained": true}
+{"text": "Theobroma", "true": "Food & Dining", "predicted": "Health", "confidence": 0.207, "kind": "merchant_only", "merchant": "Theobroma", "abstained": true}
+{"text": "Theobroma", "true": "Food & Dining", "predicted": "Health", "confidence": 0.207, "kind": "merchant_only", "merchant": "Theobroma", "abstained": true}
+{"text": "Theobroma", "true": "Food & Dining", "predicted": "Health", "confidence": 0.207, "kind": "merchant_only", "merchant": "Theobroma", "abstained": true}
+{"text": "BESCOM", "true": "Bills & Utilities", "predicted": "Travel", "confidence": 0.206, "kind": "merchant_only", "merchant": "BESCOM", "abstained": true}
+{"text": "BESCOM", "true": "Bills & Utilities", "predicted": "Travel", "confidence": 0.206, "kind": "merchant_only", "merchant": "BESCOM", "abstained": true}
+{"text": "BESCOM", "true": "Bills & Utilities", "predicted": "Travel", "confidence": 0.206, "kind": "merchant_only", "merchant": "BESCOM", "abstained": true}
+{"text": "BESCOM", "true": "Bills & Utilities", "predicted": "Travel", "confidence": 0.206, "kind": "merchant_only", "merchant": "BESCOM", "abstained": true}
+{"text": "BESCOM", "true": "Bills & Utilities", "predicted": "Travel", "confidence": 0.206, "kind": "merchant_only", "merchant": "BESCOM", "abstained": true}
+{"text": "Mainland China", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.2, "kind": "merchant_only", "merchant": "Mainland China", "abstained": true}
+{"text": "Mainland China", "true": "Food & Dining", "predicted": "Groceries", "confidence": 0.2, "kind": "merchant_only", "merchant": "Mainland China", "abstained": true}
+{"text": "Theobroma mc aloo tikki", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.2, "kind": "merchant_items", "merchant": "Theobroma", "abstained": true}
+{"text": "MTR MC ALOOTIKKI", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.198, "kind": "merchant_items", "merchant": "MTR", "abstained": true}
+{"text": "THEOBROM CHESECAKE MC ALOO TIKKI BROWNIE", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.198, "kind": "merchant_items", "merchant": "Theobroma", "abstained": true}
+{"text": "Blinkit t0mato", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.197, "kind": "merchant_items", "merchant": "Blinkit", "abstained": true}
+{"text": "Go Mechanc", "true": "Transport & Fuel", "predicted": "Entertainment", "confidence": 0.192, "kind": "merchant_only", "merchant": "Go Mechanic", "abstained": true}
+{"text": "Uniqlo mixer grinder earphones charger keyboard", "true": "Shopping", "predicted": "Bills & Utilities", "confidence": 0.19, "kind": "merchant_items", "merchant": "Uniqlo", "abstained": true}
+{"text": "SonyLIV", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.19, "kind": "merchant_only", "merchant": "SonyLIV", "abstained": true}
+{"text": "SonyLIV", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.19, "kind": "merchant_only", "merchant": "SonyLIV", "abstained": true}
+{"text": "SONYLIV", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.19, "kind": "merchant_only", "merchant": "SonyLIV", "abstained": true}
+{"text": "SonyLIV", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.19, "kind": "merchant_only", "merchant": "SonyLIV", "abstained": true}
+{"text": "SonyLIV", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.19, "kind": "merchant_only", "merchant": "SonyLIV", "abstained": true}
+{"text": "SonyLIV", "true": "Entertainment", "predicted": "Shopping", "confidence": 0.19, "kind": "merchant_only", "merchant": "SonyLIV", "abstained": true}
+{"text": "Blinkit sugar potato", "true": "Groceries", "predicted": "Food & Dining", "confidence": 0.188, "kind": "merchant_items", "merchant": "Blinkit", "abstained": true}
+{"text": "Go Mechanic tyre puncture nozzle", "true": "Transport & Fuel", "predicted": "Food & Dining", "confidence": 0.186, "kind": "merchant_items", "merchant": "Go Mechanic", "abstained": true}
+{"text": "MTR", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.181, "kind": "merchant_only", "merchant": "MTR", "abstained": true}
+{"text": "MTR", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.181, "kind": "merchant_only", "merchant": "MTR", "abstained": true}
+{"text": "MTR mc aloo tikki", "true": "Food & Dining", "predicted": "Shopping", "confidence": 0.18, "kind": "merchant_items", "merchant": "MTR", "abstained": true}
+{"text": "Spiceet tatkal", "true": "Travel", "predicted": "Groceries", "confidence": 0.176, "kind": "merchant_items", "merchant": "SpiceJet", "abstained": true}
+{"text": "Udupi Grand", "true": "Food & Dining", "predicted": "Education", "confidence": 0.175, "kind": "merchant_only", "merchant": "Udupi Grand", "abstained": true}
+{"text": "Udupi Grand", "true": "Food & Dining", "predicted": "Education", "confidence": 0.175, "kind": "merchant_only", "merchant": "Udupi Grand", "abstained": true}
+{"text": "Udupi Grand", "true": "Food & Dining", "predicted": "Education", "confidence": 0.175, "kind": "merchant_only", "merchant": "Udupi Grand", "abstained": true}
+{"text": "Udupi Grand", "true": "Food & Dining", "predicted": "Education", "confidence": 0.175, "kind": "merchant_only", "merchant": "Udupi Grand", "abstained": true}
+{"text": "Udupi Grand", "true": "Food & Dining", "predicted": "Education", "confidence": 0.175, "kind": "merchant_only", "merchant": "Udupi Grand", "abstained": true}
+{"text": "Zee5", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.168, "kind": "merchant_only", "merchant": "Zee5", "abstained": true}
+{"text": "ZEE5", "true": "Entertainment", "predicted": "Groceries", "confidence": 0.168, "kind": "merchant_only", "merchant": "Zee5", "abstained": true}
+{"text": "GEAT LCARNING", "true": "Education", "predicted": "Shopping", "confidence": 0.163, "kind": "merchant_only", "merchant": "Great Learning", "abstained": true}
+{"text": "KFC", "true": "Food & Dining", "predicted": "Travel", "confidence": 0.162, "kind": "merchant_only", "merchant": "KFC", "abstained": true}
+{"text": "Myntra keyboard bedsheet curtains", "true": "Shopping", "predicted": "Other", "confidence": 0.16, "kind": "merchant_items", "merchant": "Myntra", "abstained": true}
+{"text": "OINTMCNT BANDAGE GLUCOMETER STRIPS", "true": "Health", "predicted": "Groceries", "confidence": 0.158, "kind": "items_only", "merchant": "PharmEasy", "abstained": true}
+{"text": "Myntra", "true": "Shopping", "predicted": "Transport & Fuel", "confidence": 0.135, "kind": "merchant_only", "merchant": "Myntra", "abstained": true}
+{"text": "Myntra", "true": "Shopping", "predicted": "Transport & Fuel", "confidence": 0.135, "kind": "merchant_only", "merchant": "Myntra", "abstained": true}
+{"text": "Myntra", "true": "Shopping", "predicted": "Transport & Fuel", "confidence": 0.135, "kind": "merchant_only", "merchant": "Myntra", "abstained": true}
+{"text": "Myntra", "true": "Shopping", "predicted": "Transport & Fuel", "confidence": 0.135, "kind": "merchant_only", "merchant": "Myntra", "abstained": true}
+{"text": "Myntra", "true": "Shopping", "predicted": "Transport & Fuel", "confidence": 0.135, "kind": "merchant_only", "merchant": "Myntra", "abstained": true}

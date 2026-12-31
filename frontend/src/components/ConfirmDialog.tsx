@@ -5,12 +5,15 @@ type Props = {
   title: string;
   body: string;
   confirmLabel: string;
+  cancelLabel?: string;
+  /** The usual look is for deleting; this one is for an ordinary "are you sure". */
+  calm?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
 /** Native <dialog>: focus trap, Esc to cancel and backdrop come from the browser. */
-export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ open, title, body, confirmLabel, cancelLabel = "Cancel", calm, onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -27,8 +30,8 @@ export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onCa
             <p className="muted" style={{ marginTop: 8 }}>{body}</p>
           </div>
           <div className="form-actions" style={{ margin: 0, padding: "12px 16px" }}>
-            <button type="button" className="btn" onClick={onCancel} autoFocus>Cancel</button>
-            <button type="submit" className="btn btn-danger-solid">{confirmLabel}</button>
+            <button type="button" className="btn" onClick={onCancel} autoFocus>{cancelLabel}</button>
+            <button type="submit" className={`btn ${calm ? "btn-primary" : "btn-danger-solid"}`}>{confirmLabel}</button>
           </div>
         </form>
       )}

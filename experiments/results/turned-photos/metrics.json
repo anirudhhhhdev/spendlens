@@ -1,0 +1,127 @@
+{
+  "receipts": 40,
+  "real_sroie_train": {
+    "0": {
+      "n": 25,
+      "before": {
+        "total_right": 0.72,
+        "mean_confidence": 73.3,
+        "seconds": 1.74,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 0.72,
+        "mean_confidence": 73.3,
+        "seconds": 2.35,
+        "turned": 0
+      }
+    },
+    "90": {
+      "n": 25,
+      "before": {
+        "total_right": 0.0,
+        "mean_confidence": 39.1,
+        "seconds": 3.85,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 0.72,
+        "mean_confidence": 73.0,
+        "seconds": 6.95,
+        "turned": 24
+      }
+    },
+    "180": {
+      "n": 25,
+      "before": {
+        "total_right": 0.0,
+        "mean_confidence": 31.9,
+        "seconds": 2.2,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 0.68,
+        "mean_confidence": 73.5,
+        "seconds": 4.79,
+        "turned": 25
+      }
+    },
+    "270": {
+      "n": 25,
+      "before": {
+        "total_right": 0.0,
+        "mean_confidence": 39.9,
+        "seconds": 4.08,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 0.68,
+        "mean_confidence": 72.1,
+        "seconds": 7.0,
+        "turned": 23
+      }
+    }
+  },
+  "synthetic": {
+    "0": {
+      "n": 15,
+      "before": {
+        "total_right": 1.0,
+        "mean_confidence": 91.7,
+        "seconds": 0.8,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 1.0,
+        "mean_confidence": 91.7,
+        "seconds": 0.72,
+        "turned": 0
+      }
+    },
+    "90": {
+      "n": 15,
+      "before": {
+        "total_right": 0.0,
+        "mean_confidence": 32.9,
+        "seconds": 2.01,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 1.0,
+        "mean_confidence": 92.0,
+        "seconds": 3.48,
+        "turned": 15
+      }
+    },
+    "180": {
+      "n": 15,
+      "before": {
+        "total_right": 0.0,
+        "mean_confidence": 35.6,
+        "seconds": 1.19,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 1.0,
+        "mean_confidence": 92.0,
+        "seconds": 2.74,
+        "turned": 15
+      }
+    },
+    "270": {
+      "n": 15,
+      "before": {
+        "total_right": 0.0,
+        "mean_confidence": 35.3,
+        "seconds": 2.57,
+        "turned": 0
+      },
+      "after": {
+        "total_right": 1.0,
+        "mean_confidence": 92.1,
+        "seconds": 4.43,
+        "turned": 15
+      }
+    }
+  }
+}

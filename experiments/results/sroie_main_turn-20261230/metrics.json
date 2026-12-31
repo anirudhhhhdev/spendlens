@@ -1,0 +1,249 @@
+{
+  "dataset": {
+    "name": "sroie",
+    "title": "ICDAR 2019 SROIE (deduplicated v2 mirror), test split",
+    "sha256": "695057e834bc72fdd84c2f09d0a7e93ecdd439cbda16318bc17eb1d0a5e9a893",
+    "licence": "Mirror card declares CC-BY-2.0; the original ICDAR 2019 RRC data is distributed for research use after registration. Used here for evaluation only; not redistributed.",
+    "synthetic": false,
+    "region": "Malaysia (MYR, English receipts)",
+    "subset_ids_sha256_16": "4d54f37c189f915c",
+    "n_selected": 200
+  },
+  "variants": {
+    "parser_1_5": {
+      "n_receipts": 200,
+      "merchant": {
+        "n_labelled": 200,
+        "exact": 0.455,
+        "normalised": 0.495,
+        "partial": 0.755,
+        "coverage": 0.975,
+        "precision": 0.4667,
+        "recall": 0.455,
+        "f1": 0.4608,
+        "tp": 91,
+        "fp": 104,
+        "fn": 109,
+        "auto": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 200
+        }
+      },
+      "date": {
+        "n_labelled": 200,
+        "exact": 0.77,
+        "normalised": 0.77,
+        "coverage": 0.865,
+        "precision": 0.8902,
+        "recall": 0.77,
+        "f1": 0.8257,
+        "tp": 154,
+        "fp": 19,
+        "fn": 46,
+        "auto": {
+          "precision": 0.8917,
+          "recall": 0.7,
+          "f1": 0.7843,
+          "tp": 140,
+          "fp": 17,
+          "fn": 60
+        },
+        "labels_unparseable": 0,
+        "day_month_swapped": 0
+      },
+      "total": {
+        "n_labelled": 200,
+        "exact": 0.655,
+        "normalised": 0.66,
+        "coverage": 0.965,
+        "within_1pct": 0.745,
+        "precision": 0.6788,
+        "recall": 0.655,
+        "f1": 0.6667,
+        "tp": 131,
+        "fp": 62,
+        "fn": 69,
+        "auto": {
+          "precision": 0.7748,
+          "recall": 0.585,
+          "f1": 0.6667,
+          "tp": 117,
+          "fp": 34,
+          "fn": 83
+        },
+        "abs_error_median_when_wrong": 8.2,
+        "accuracy_when_not_flagged": 0.7748,
+        "accuracy_when_flagged": 0.2857,
+        "share_flagged": 0.245
+      },
+      "ocr": {
+        "cer_mean": 0.1978,
+        "cer_median": 0.1558,
+        "wer_mean": 0.4414,
+        "wer_median": 0.3952,
+        "word_recall_mean": 0.749
+      },
+      "ocr_seconds_mean": 2.14,
+      "latency_ms": {
+        "decode": {
+          "mean": 66.2,
+          "p50": 10.3,
+          "p95": 365.4
+        },
+        "preprocess": {
+          "mean": 979.0,
+          "p50": 863.0,
+          "p95": 1730.8
+        },
+        "ocr": {
+          "mean": 1093.4,
+          "p50": 658.4,
+          "p95": 4212.1
+        },
+        "parse": {
+          "mean": 9.3,
+          "p50": 7.6,
+          "p95": 21.1
+        },
+        "total": {
+          "mean": 2147.9,
+          "p50": 1802.9,
+          "p95": 4906.6,
+          "max": 12460.2
+        }
+      },
+      "corrections_per_receipt": 0.46,
+      "ocr_failures": 0,
+      "parser_version": "1.5",
+      "wall_seconds": 91.2,
+      "ocr_settings": {
+        "preprocess": true,
+        "dual": "auto",
+        "psm": 6,
+        "turn": true
+      }
+    },
+    "without_turning": {
+      "n_receipts": 200,
+      "merchant": {
+        "n_labelled": 200,
+        "exact": 0.455,
+        "normalised": 0.495,
+        "partial": 0.755,
+        "coverage": 0.975,
+        "precision": 0.4667,
+        "recall": 0.455,
+        "f1": 0.4608,
+        "tp": 91,
+        "fp": 104,
+        "fn": 109,
+        "auto": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 200
+        }
+      },
+      "date": {
+        "n_labelled": 200,
+        "exact": 0.77,
+        "normalised": 0.77,
+        "coverage": 0.865,
+        "precision": 0.8902,
+        "recall": 0.77,
+        "f1": 0.8257,
+        "tp": 154,
+        "fp": 19,
+        "fn": 46,
+        "auto": {
+          "precision": 0.8917,
+          "recall": 0.7,
+          "f1": 0.7843,
+          "tp": 140,
+          "fp": 17,
+          "fn": 60
+        },
+        "labels_unparseable": 0,
+        "day_month_swapped": 0
+      },
+      "total": {
+        "n_labelled": 200,
+        "exact": 0.655,
+        "normalised": 0.66,
+        "coverage": 0.965,
+        "within_1pct": 0.745,
+        "precision": 0.6788,
+        "recall": 0.655,
+        "f1": 0.6667,
+        "tp": 131,
+        "fp": 62,
+        "fn": 69,
+        "auto": {
+          "precision": 0.7748,
+          "recall": 0.585,
+          "f1": 0.6667,
+          "tp": 117,
+          "fp": 34,
+          "fn": 83
+        },
+        "abs_error_median_when_wrong": 8.2,
+        "accuracy_when_not_flagged": 0.7748,
+        "accuracy_when_flagged": 0.2857,
+        "share_flagged": 0.245
+      },
+      "ocr": {
+        "cer_mean": 0.1978,
+        "cer_median": 0.1558,
+        "wer_mean": 0.4414,
+        "wer_median": 0.3952,
+        "word_recall_mean": 0.749
+      },
+      "ocr_seconds_mean": 1.81,
+      "latency_ms": {
+        "decode": {
+          "mean": 66.0,
+          "p50": 10.3,
+          "p95": 365.4
+        },
+        "preprocess": {
+          "mean": 1000.4,
+          "p50": 901.5,
+          "p95": 1730.8
+        },
+        "ocr": {
+          "mean": 742.0,
+          "p50": 658.0,
+          "p95": 1354.7
+        },
+        "parse": {
+          "mean": 7.1,
+          "p50": 6.8,
+          "p95": 10.1
+        },
+        "total": {
+          "mean": 1815.5,
+          "p50": 1736.4,
+          "p95": 2890.9,
+          "max": 4126.4
+        }
+      },
+      "corrections_per_receipt": 0.46,
+      "ocr_failures": 0,
+      "parser_version": "1.5",
+      "wall_seconds": 1.5,
+      "ocr_settings": {
+        "preprocess": true,
+        "dual": "auto",
+        "psm": 6
+      }
+    }
+  },
+  "run_id": "sroie_main_turn-20261230",
+  "seconds": 93.1
+}

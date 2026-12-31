@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends, Query
+from datetime import date, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..db import get_db
 from ..money import WITH_PAISE, to_rupees
 from ..security import current_user
-from ..services import anomaly
-from ..utils import current_month, days_in_month, month_bounds, shift_month, today
+from ..services import alerts, anomaly, insights
+from ..services.ledger import load_rows
+from ..utils import current_month, days_in_month, month_bounds, month_name, shift_month, today
 from .budgets import budget_status
 from .expenses import public
 
@@ -67,15 +70,30 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
     upto = min(today().day, len(prev_daily)) if in_progress else len(prev_daily)
     prev_to_date = prev_daily[upto - 1]["cumulative"] if prev_daily else 0.0
 
-    stats = await anomaly.category_stats(db, uid)
+    stats = await anomaly.load_stats(db, uid)
     rows = anomaly.annotate(f["month_rows"], stats)
     anomalies = [public(r) for r in rows if r.get("anomaly")][:6]
+    # 13 months back: enough for monthly, quarterly and yearly payments and for comparing months
+    last = min(today(), end.date() - timedelta(days=1)) if in_progress else end.date() - timedelta(days=1)
+    ledger = await load_rows(db, uid, start.date() - timedelta(days=400), end.date())
+    this_month = [r for r in ledger if r.month == month]
+    first = month_bounds(prev)[0].date()
+    before = [r for r in ledger if r.month == prev and r.day.day <= (upto if in_progress else 31)]
+    if not insights.complete(ledger, first, start.date()):
+        before = []
+    regular = insights.recurring([r for r in ledger if r.day <= last], last)
     prev_cat = {r["_id"]: r["total"] for r in f["prev_by_category"]}
 
     return {
         "month": month,
         "total": total,
         "count": count,
+        "average": to_rupees(round(100 * total / count)) if count else 0.0,
+        "recent": [r.public() for r in this_month[::-1][:6]],
+        "insights": insights.write(this_month, before, regular,
+                                   f"the same days of {month_name(prev)}" if in_progress else month_name(prev)),
+        "alerts": alerts.find(ledger, month),
+        "history": alerts.history(ledger, month, stats),
         "tax": to_rupees(f["totals"][0]["tax"]) if f["totals"] else 0.0,
         "previous_month": prev,
         "previous_total": prev_total,
@@ -91,4 +109,47 @@ async def overview(month: str = Query(default_factory=current_month, pattern=r"^
         "anomalies": anomalies,
         "anomalies_ready": bool(stats),  # False until some category has enough past expenses to compare with
         "budgets": await budget_status(db, uid, month),
+    }
+
+
+MAX_DAYS = 731
+
+
+@router.get("/analytics")
+async def analytics(start: date | None = None, end: date | None = None, user: dict = Depends(current_user)):
+    """Everything the Analytics page shows for a period (both dates included). Without dates: the last six months."""
+    db, uid = get_db(), user["_id"]
+    end = end or today()
+    start = start or month_bounds(shift_month(f"{end:%Y-%m}", -5))[0].date()
+    if start > end:
+        raise HTTPException(422, "The start date is after the end date")
+    if (end - start).days >= MAX_DAYS:
+        raise HTTPException(422, "Pick a period of two years or less")
+    length = end - start
+    before_end = start - timedelta(days=1)
+    before_start = before_end - length
+    month = f"{end:%Y-%m}"
+    ledger = await load_rows(db, uid, min(before_start, end - timedelta(days=400)), end)
+    rows = [r for r in ledger if start <= r.day]
+    comparable = insights.complete(ledger, before_start, before_end)
+    before = [r for r in ledger if before_start <= r.day <= before_end] if comparable else []
+    stats = await anomaly.load_stats(db, uid)
+    large = []
+    for r in sorted(rows, key=lambda r: -r.paise):
+        why = anomaly.judge(r.category, r.key, to_rupees(r.paise), stats) if len(large) < 10 else None
+        if why:
+            large.append(r.public() | {"anomaly": why})
+    regular = insights.recurring(ledger, end)
+    return {
+        "start": start.isoformat(), "end": end.isoformat(),
+        "previous": {"start": before_start.isoformat(), "end": before_end.isoformat(), "comparable": comparable,
+                     "total": to_rupees(sum(r.paise for r in before)), "count": len(before)},
+        "summary": insights.summary(rows, start, end),
+        "daily": insights.daily(rows, start, end), "weekly": insights.weekly(rows, start, end),
+        "monthly": insights.monthly(rows, start, end),
+        "by_category": insights.by_category(rows, before), "by_merchant": insights.by_merchant(rows),
+        "recurring": regular,
+        "insights": insights.write(rows, before, regular, f"the {length.days + 1} days before"),
+        "large": large, "alerts": alerts.find(ledger, month), "alerts_month": month,
+        "history": alerts.history(ledger, month, stats),
     }

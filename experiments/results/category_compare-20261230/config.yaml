@@ -1,0 +1,12 @@
+# December 2026: the B2 training data, with Multinomial NB and a linear SVM added to the comparison.
+# The model is chosen on validation macro-F1; the test part is only reported.
+name: category_compare
+task: category_classifier
+seed: 7
+per_merchant: 30
+holdout_items: true
+extra_lexicon: true
+models: [majority, keyword_rules, multinomial_nb, complement_nb, linear_svm, logreg]
+selected: auto
+target_accuracy: 0.8
+save_model: false

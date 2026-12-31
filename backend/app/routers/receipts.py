@@ -3,8 +3,9 @@ saving an expense with that receipt_id marks it "attached". Pending scans are di
 (DELETE) or by the periodic cleanup after ORPHAN_RECEIPT_HOURS."""
 from __future__ import annotations
 
+import hashlib
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
@@ -15,11 +16,12 @@ from .. import ratelimit
 from ..categories import UNCATEGORISED
 from ..config import get_settings
 from ..db import get_bucket, get_db
+from ..money import to_paise
 from ..pipeline.ocr import ocr_status, run_ocr
 from ..pipeline.preprocess import decode, quality_issues
 from ..pipeline.receipt import parse_lines
 from ..security import current_user
-from ..services import classifier, demo
+from ..services import classifier, demo, duplicates
 from ..services.images import shrink_jpeg
 from ..services.pdf import read_pdf
 from ..services.uploads import read_upload
@@ -64,15 +66,17 @@ def _process(data: bytes, kind: str, ocr_on: bool, saved_merchants: list[str]) -
     stored = shrink_jpeg(data)
     if text_lines is not None:
         parsed = parse_lines(text_lines, saved_merchants=saved_merchants)
-        parsed["ocr"] = {"mean_conf": 100.0, "skew": 0.0, "cropped": False, "variant": "pdf text", "reads": 0, "ms": 0,
-                         "lines": [{"text": ln.text, "conf": ln.conf} for ln in text_lines], "preview": None}
+        parsed["ocr"] = {"mean_conf": 100.0, "skew": 0.0, "turned": 0, "cropped": False,
+                         "variant": "pdf text", "reads": 0, "ms": 0, "preview": None,
+                         "lines": [{"text": ln.text, "conf": ln.conf} for ln in text_lines]}
         return stored, parsed
     if not ocr_on:
         return stored, None
     ocr = run_ocr(data, want_preview=True)
     parsed = parse_lines(ocr["lines"], saved_merchants=saved_merchants)
     parsed["checks"] = quality_checks(ocr["quality"], parsed["corrections"], ocr["mean_conf"]) + parsed["checks"]
-    parsed["ocr"] = {k: ocr[k] for k in ("mean_conf", "skew", "cropped", "variant", "reads", "ms", "timing_ms", "quality")} | {
+    shown = ("mean_conf", "skew", "turned", "cropped", "variant", "reads", "ms", "timing_ms", "quality")
+    parsed["ocr"] = {k: ocr[k] for k in shown} | {
         "corrections": parsed["corrections"], "lines": [{"text": ln.text, "conf": ln.conf} for ln in ocr["lines"]],
         "preview": ocr.get("preview")}
     return stored, parsed
@@ -99,13 +103,13 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
         log.warning("OCR failed: %s", e)
         raise HTTPException(503, "Reading the receipt took too long. Try a smaller or sharper photo.")
 
-    now = datetime.now(UTC)
+    now, sha = datetime.now(UTC), hashlib.sha256(data).hexdigest()
     receipt_id, full = None, (await photo_usage(user["_id"]))["bytes"] + len(stored) > s.photo_quota_mb * 1024 * 1024
     if not full:
         receipt_id = await get_bucket().upload_from_stream(
             "receipt.jpg", stored,  # never the client's file name
             metadata={"user_id": user["_id"], "content_type": "image/jpeg", "original_type": kind,
-                      "original_bytes": len(data), "uploaded_at": now, "status": "pending"},
+                      "original_bytes": len(data), "uploaded_at": now, "status": "pending", "sha256": sha},
         )
     if user.get("is_demo"):
         await demo.trim_photos(get_db(), user)
@@ -116,6 +120,11 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
     if parsed is None:
         suggestion.update(confidence=0.0, status="unavailable", abstained=True, category=UNCATEGORISED,
                           detail="OCR is off, so there is no text to classify yet.")
+    day = fields["date"]["value"]
+    same = await duplicates.find(get_db(), user["_id"], merchant=fields["merchant"]["value"] or "",
+                                 paise=to_paise(fields["total"]["value"]) or None, day=date.fromisoformat(day) if day else None,
+                                 bill_no=parsed["details"]["bill_no"]["value"] if parsed else None, sha=sha)
+    # confidences only: never what the bill says
     log.info("scan stored=%dB ocr=%s fields=%s", len(stored), status["available"],
              {k: v["confidence"] for k, v in fields.items()})
     return {
@@ -123,6 +132,8 @@ async def scan(request: Request, file: UploadFile = File(...), user: dict = Depe
         "source_type": "pdf" if kind == "application/pdf" else "photo",
         "ocr_available": parsed is not None,
         "fields": fields,
+        "details": parsed["details"] if parsed else None,
+        "duplicates": same,
         "items": items,
         "category": suggestion,
         "checks": ([STORAGE_FULL] if full else []) + (parsed["checks"] if parsed else []),

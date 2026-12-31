@@ -4,10 +4,11 @@ import { AlertTriangle, Camera, Check, CheckCircle2, FileImage, FileInput, FileT
 import { api, ApiError, uploadFile } from "../lib/api";
 import type { Expense, ScanResult, ServerStatus } from "../lib/types";
 import { ExpenseForm, type FormHandle } from "../components/ExpenseForm";
-import { emptyDraft, preselect, type Draft, type SubmitBody } from "../lib/draft";
+import { detailsToDraft, emptyDraft, preselect, type DetailKey, type Draft, type SubmitBody } from "../lib/draft";
 import { shrinkPhoto } from "../lib/image";
 import { pickValue, type PickField } from "../lib/pick";
 import { ReceiptImage } from "../components/ReceiptImage";
+import { describe, useSaveExpense } from "../components/DuplicateGuard";
 import { Checks } from "../components/Checks";
 import { OcrOverlay } from "../components/OcrOverlay";
 import { useToast } from "../components/Toast";
@@ -34,6 +35,7 @@ export default function Scan() {
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const { notify } = useToast();
+  const { save: saveExpense, dialog } = useSaveExpense();
 
   useEffect(() => { api<ServerStatus>("/api/status").then(setServer).catch(() => undefined); }, []);
 
@@ -78,7 +80,8 @@ export default function Scan() {
   }
 
   async function save(body: SubmitBody, receiptId?: string | null) {
-    const expense = await api<Expense>("/api/expenses", { method: "POST", json: { ...body, receipt_id: receiptId ?? null } });
+    const expense = await saveExpense({ ...body, receipt_id: receiptId ?? null });
+    if (!expense) return;
     if (stage.kind === "review" && stage.preview) URL.revokeObjectURL(stage.preview);
     setStage({ kind: "saved", expense });
     notify(`Saved ${expense.merchant} to your ledger`);
@@ -93,11 +96,12 @@ export default function Scan() {
         </div>
         {stage.kind !== "idle" && stage.kind !== "reading" && (
           <button className="btn" onClick={reset}>
-            <RotateCcw aria-hidden />{stage.kind === "review" ? "Discard scan" : "Start over"}
+            <RotateCcw aria-hidden />{stage.kind === "review" ? "Remove or replace photo" : "Start over"}
           </button>
         )}
       </div>
 
+      {dialog}
       {ocrOff && stage.kind !== "saved" && (
         <div className="notice" role="status" style={{ marginBottom: 20 }}>
           <AlertTriangle aria-hidden />
@@ -217,7 +221,10 @@ function Review({ stage, onSave, onCancel }: {
     payment_mode: f.payment_mode.value ?? "Unknown",
     notes: "",
     items: r.items.map((i) => ({ name: i.name, qty: i.qty, price: i.price })),
+    details: detailsToDraft(Object.fromEntries(Object.entries(r.details ?? {}).map(([k, v]) => [k, v?.value]))),
   };
+  const detailConfidence = Object.fromEntries(Object.entries(r.details ?? {})
+    .map(([k, v]) => [k, v?.confidence ?? 0])) as Partial<Record<DetailKey, number>>;
   const confidence = r.ocr_available ? {
     merchant: f.merchant.confidence, amount: f.total.confidence, date: f.date.confidence,
     tax: f.tax.confidence, payment_mode: f.payment_mode.confidence,
@@ -278,6 +285,7 @@ function Review({ stage, onSave, onCancel }: {
           <>
             <div className="ocr-meta num">
               <span>{r.ocr.variant === "pdf text" ? "Text taken from the PDF, no OCR needed" : `OCR confidence ${Math.round(r.ocr.mean_conf)}%`}</span>
+              {Boolean(r.ocr.turned) && <span>turned the right way up</span>}
               {r.ocr.cropped && <span>edges found and flattened</span>}
               {Math.abs(r.ocr.skew) > 0.3 && <span>straightened {Math.abs(r.ocr.skew).toFixed(1)}°</span>}
               {r.ocr.ms > 0 && <span>{(r.ocr.ms / 1000).toFixed(1)} s</span>}
@@ -301,8 +309,13 @@ function Review({ stage, onSave, onCancel }: {
             : "Everything read cleanly. Give it a glance and save."}
           {" "}Nothing is saved until you press Save; an unsaved photo is deleted after about {r.expires_hours ?? 24} hours.
         </p>
+        {r.duplicates && r.duplicates.length > 0 && (
+          <div className="notice" role="status" data-testid="scan-duplicate" style={{ marginBottom: 12 }}>
+            <AlertTriangle aria-hidden /><span><b>You may have saved this bill already.</b> {describe(r.duplicates[0])}</span>
+          </div>
+        )}
         <Checks checks={r.checks ?? []} />
-        <ExpenseForm ref={form} initial={initial} confidence={confidence}
+        <ExpenseForm ref={form} initial={initial} confidence={confidence} detailConfidence={detailConfidence}
           otherTotals={(f.total.candidates ?? []).map((c) => c.value)} suggestion={r.category}
           autoSuggest={!r.ocr_available} submitLabel="Save expense" idPrefix="scan"
           onSubmit={(b) => onSave(b, r.receipt_id)} onCancel={onCancel} />

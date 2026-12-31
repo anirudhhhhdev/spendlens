@@ -9,7 +9,7 @@
 `q` is Tesseract's mean word confidence for the line the value came from, divided by 100.
 The constants are hand-set, not learned: they order the evidence sensibly (a labelled "Date:" line
 beats a stray date; "Grand Total" beats "Total"), and REVIEW_THRESHOLD is where the UI starts asking
-the user to check a field. They are *scores*, not calibrated probabilities - see docs/ARCHITECTURE.md.
+the user to check a field. They are *scores*, not calibrated probabilities - see PROJECT_ARCHITECTURE.md.
 """
 from __future__ import annotations
 

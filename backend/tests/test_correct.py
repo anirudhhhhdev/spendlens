@@ -40,7 +40,7 @@ def test_change_log_and_parse_effect():
     out = parse_lines(lines)
     assert out["fields"]["total"]["value"] == 1204.5
     assert out["fields"]["date"]["value"] == "2024-03-12"
-    assert out["parser_version"] == "1.4" and len(out["corrections"]) == 3
+    assert out["parser_version"] == "1.5" and len(out["corrections"]) == 3
     old = parse_lines(lines, correct_ocr=False)
-    assert old["parser_version"] == "1.4-nocorrect" and old["corrections"] == []
+    assert old["parser_version"] == "1.5-nocorrect" and old["corrections"] == []
     assert parse_lines(lines, version="1.2")["parser_version"] == "1.2"

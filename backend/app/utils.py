@@ -55,3 +55,8 @@ def days_in_month(month: str) -> int:
 
 def to_utc_midnight(d: date) -> datetime:
     return datetime(d.year, d.month, d.day, tzinfo=UTC)
+
+
+def month_name(month: str) -> str:
+    """'2026-09' -> 'September'."""
+    return date(int(month[:4]), int(month[5:]), 1).strftime("%B")

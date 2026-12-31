@@ -12,4 +12,4 @@ One row per item with state and evidence: `docs/CLEANUP_2026-12.md`. Open work o
 | A15 | least-privilege database user | owner, docs/DEPLOYMENT.md |
 | A10 | password reset by email | owner chooses a provider |
 | A17 | real bill photo in the README | one photo |
-| B3 | recurring expenses (optional) | nothing, not started |
+| B3 | recurring expenses: done in `services/insights.py` | nothing |

@@ -508,3 +508,40 @@ dialog.confirm { max-width: min(420px, 92vw); }
 @media (prefers-reduced-motion: reduce) { .dropzone { transition: none; } }
 .cat-bars td a { display: inline-block; padding: 4px 0; }
 .models .section, .models .grid-2 > * { min-width: 0; }
+
+/* ---------- analytics, insights, bill details ---------- */
+.plain { background: none; border: 0; padding: 2px 0; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.plain:hover { text-decoration: underline; text-underline-offset: 3px; }
+.date-range { display: inline-flex; align-items: center; gap: 6px; }
+.date-range .input { width: 150px; }
+.merchant-filter { max-width: 200px; }
+.chart-focus { border-radius: var(--r2); }
+.section-head { flex-wrap: wrap; }
+.section-head .segmented { margin-bottom: 0; }
+.evidence { margin-top: 4px; font-size: 13px; }
+.section-head a { padding: 3px 0; }
+.evidence summary { cursor: pointer; color: var(--green-ink); padding: 4px 0; width: fit-content; }
+.purchases { list-style: none; margin: 4px 0 6px; padding: 0; }
+.purchases li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--s2); padding: 3px 0; }
+.purchases li.muted { display: block; }
+.insights { list-style: none; margin: 0; padding: 0; }
+.insights li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.alert-icon { width: 14px; height: 14px; color: var(--terra); margin-right: 6px; vertical-align: -2px; }
+.heat { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 13px; }
+.heat th { font-weight: 500; text-align: left; padding: 4px 6px 4px 0; white-space: nowrap; }
+.heat thead th { color: var(--muted); }
+.heat .amt, .heat td { text-align: right; padding: 4px 8px; }
+.bill-details { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; }
+.bill-details summary { cursor: pointer; font-size: 14px; color: var(--green-ink); padding: 4px 0; }
+.details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: var(--s3) 0; }
+.details-grid .wide { grid-column: 1 / -1; }
+.bill-details .flag-note { white-space: nowrap; }
+@media (max-width: 720px) {
+  .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .date-range { flex: 1 1 100%; }
+  .date-range .input { width: auto; flex: 1; }
+  .merchant-filter { max-width: none; }
+  .toolbar > label:not(.search) { flex: 1 1 40%; }
+  .toolbar > label .select { width: 100%; }
+  .evidence summary, .bill-details summary { padding: 8px 0; }
+}

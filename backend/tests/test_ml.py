@@ -28,7 +28,7 @@ def test_classifier_handles_empty_text():
 def test_robust_stats_ignore_single_outlier():
     amounts = [300, 320, 280, 350, 310, 290, 5000]
     med, mad = anomaly.robust_stats(amounts)
-    assert med == 310 and mad == 20
+    assert med == pytest.approx(310) and mad == anomaly.MIN_SPREAD
     flag, z, ratio = anomaly.is_anomaly(1200, (med, mad))
     assert flag and ratio > 3
     assert not anomaly.is_anomaly(340, (med, mad))[0]
@@ -37,7 +37,7 @@ def test_robust_stats_ignore_single_outlier():
 def test_robust_stats_needs_history_and_handles_zero_mad():
     assert anomaly.robust_stats([100, 200]) is None
     med, mad = anomaly.robust_stats([500] * 8)
-    assert med == 500 and mad == 50  # fallback to 10% of median
+    assert med == pytest.approx(500) and mad == anomaly.MIN_SPREAD  # equal amounts: about 10% either way is normal
     assert anomaly.is_anomaly(1500, (med, mad))[0]
 
 
@@ -48,22 +48,38 @@ def test_budget_projection():
 
 
 def test_anomaly_rule_boundaries():
-    stats = (300.0, 20.0)  # median, MAD
-    rule = anomaly.RULE
+    import math
+    rule, stats = anomaly.RULE, (300.0, 0.4)  # median, MAD of the logarithms
     # z exactly at the threshold is NOT flagged (strictly greater is required)
-    x_at = 300 + rule.z_threshold * 20 / 0.6745
-    assert not anomaly.is_anomaly(x_at, stats)[0]
-    # far above in z but below 2x the median: not flagged
-    assert not anomaly.is_anomaly(590, stats)[0]
-    # exactly 2x the median and z > 3.5: flagged
-    flag, z, ratio = anomaly.is_anomaly(600, stats)
-    assert flag and ratio == 2.0 and z > rule.z_threshold
-    # below-median outliers are never flagged (we only warn about unusually large spends)
-    assert not anomaly.is_anomaly(10, stats)[0]
+    x_at = 300 * math.exp(rule.z_threshold * 0.4 / 0.6745)
+    assert not anomaly.is_anomaly(x_at - 0.01, stats)[0] and anomaly.is_anomaly(x_at + 1, stats)[0]
+    # far above in z but below 2.5x the median: not flagged
+    assert not anomaly.is_anomaly(745, (300.0, 0.1))[0]
+    assert anomaly.is_anomaly(751, (300.0, 0.1))[0]
+    # small amounts are never flagged (we only warn about unusually large spends)
+    assert not anomaly.is_anomaly(10, stats)[0] and not anomaly.is_anomaly(0, stats)[0]
+
+
+def test_a_large_but_regular_bill_is_not_flagged():
+    rows = [("Bills & Utilities", "phone", 299.0)] * 6 + [("Bills & Utilities", "landlord", 14000.0)] * 4
+    stats = anomaly.stats_of(rows)
+    assert anomaly.judge("Bills & Utilities", "landlord", 14000.0, stats) is None  # normal for this shop
+    first = anomaly.stats_of(rows[:7])
+    assert anomaly.judge("Bills & Utilities", "landlord", 14000.0, first)  # the first one stands out
+    more = anomaly.stats_of([*rows, ("Bills & Utilities", "landlord", 40000.0)])
+    assert anomaly.judge("Bills & Utilities", "landlord", 40000.0, more)
+
+
+def test_a_large_bill_at_a_cheap_shop_is_found_even_when_the_category_hides_it():
+    rows = [("Food & Dining", "tea", a) for a in (20.0, 25, 20, 30, 20, 25, 400)] + \
+           [("Food & Dining", "restaurant", a) for a in (900.0, 700, 1200, 800, 650, 1000, 760, 940)]
+    why = anomaly.judge("Food & Dining", "tea", 400.0, anomaly.stats_of(rows))
+    assert why["reason"].endswith("what you usually pay here") and "₹22" in why["detail"]
+    assert anomaly.judge("Food & Dining", "restaurant", 1200.0, anomaly.stats_of(rows)) is None
 
 
 def test_anomaly_explanation_text():
-    e = anomaly.explain("Health", 2890, (400.0, 80.0))
+    e = anomaly.explain("Health", 2890, (400.0, 0.3))
     assert e["reason"] == "7.2× your usual Health spend"
     assert "₹400" in e["detail"] and "robust z" in e["detail"]
     assert e["rule"]["min_history"] == 6

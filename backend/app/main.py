@@ -85,7 +85,8 @@ app.add_middleware(
 
 @app.middleware("http")
 async def access_log(request: Request, call_next):
-    """One line per API request: method, path, status, duration. No bodies, no headers, no query strings."""
+    """One line per API request: method, path, status, duration. No bodies, no headers, no query strings: they hold
+    searches and shop names. Uvicorn's own access log would print them, so the Dockerfile turns it off."""
     t = time.perf_counter()
     response = await call_next(request)
     if request.url.path.startswith("/api/") and request.url.path != "/api/health":

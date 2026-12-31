@@ -66,7 +66,7 @@ subtotal, tax, quantity or change are left out. Without any such line the larges
 same way, the sums agree on a wrong number.
 
 **9. Is a confidence of 0.7 a 70% chance?** No. It is a hand-made score that orders the evidence. On the SROIE test,
-totals not marked for review were right 70.6% of the time and marked ones 27.7%, so it separates, but it is no
+totals not marked for review were right 77.5% of the time and marked ones 28.6%, so it separates, but it is no
 probability.
 
 **10. Why read the image a second time only sometimes?** Reading is the slow part. On 120 development receipts the
@@ -152,7 +152,7 @@ so nothing is stored twice.
 **34. How would it handle 10,000 users?** Move reading to a queue with separate workers, photos to file storage and limits to
 Redis. The API itself is mostly waiting for the database.
 
-**35. What do your tests cover?** 257 backend tests with a real MongoDB, 27 frontend tests and 5 browser journeys. CI also
+**35. What do your tests cover?** 322 backend tests with a real MongoDB, 35 frontend tests and 7 browser journeys. CI also
 builds the production image and starts it without a database.
 
 **36. Tell me about a change that made something worse.** Reader version 1.4 raised exact shop names from 23.5% to 45.5%, but the

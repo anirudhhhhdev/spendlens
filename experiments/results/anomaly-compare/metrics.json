@@ -1,0 +1,97 @@
+{
+  "synthetic": true,
+  "development": {
+    "users": 40,
+    "purchases": 17050,
+    "planted": 240,
+    "rules": {
+      "earlier_category_rule": {
+        "precision": 0.0907,
+        "recall": 0.8417,
+        "f1": 0.1638,
+        "false_alarms_per_user_month": 8.44,
+        "monthly_bills_flagged": 264,
+        "ms_per_user": 0.4
+      },
+      "app_rule_shop_and_category_log": {
+        "precision": 0.6594,
+        "recall": 0.8792,
+        "f1": 0.7536,
+        "false_alarms_per_user_month": 0.45,
+        "monthly_bills_flagged": 0,
+        "ms_per_user": 8.8
+      },
+      "iqr_1_5": {
+        "precision": 0.1109,
+        "recall": 0.775,
+        "f1": 0.1941,
+        "false_alarms_per_user_month": 6.21,
+        "monthly_bills_flagged": 240,
+        "ms_per_user": 0.3
+      },
+      "iqr_3": {
+        "precision": 0.1464,
+        "recall": 0.6083,
+        "f1": 0.2361,
+        "false_alarms_per_user_month": 3.55,
+        "monthly_bills_flagged": 0,
+        "ms_per_user": 0.3
+      },
+      "isolation_forest": {
+        "precision": 0.729,
+        "recall": 0.7958,
+        "f1": 0.761,
+        "false_alarms_per_user_month": 0.3,
+        "monthly_bills_flagged": 0,
+        "ms_per_user": 112.5
+      }
+    }
+  },
+  "report": {
+    "users": 100,
+    "purchases": 41997,
+    "planted": 600,
+    "rules": {
+      "earlier_category_rule": {
+        "precision": 0.0867,
+        "recall": 0.7867,
+        "f1": 0.1562,
+        "false_alarms_per_user_month": 8.28,
+        "monthly_bills_flagged": 642,
+        "ms_per_user": 0.2
+      },
+      "app_rule_shop_and_category_log": {
+        "precision": 0.693,
+        "recall": 0.8467,
+        "f1": 0.7622,
+        "false_alarms_per_user_month": 0.38,
+        "monthly_bills_flagged": 0,
+        "ms_per_user": 10.1
+      },
+      "iqr_1_5": {
+        "precision": 0.1008,
+        "recall": 0.6883,
+        "f1": 0.1759,
+        "false_alarms_per_user_month": 6.14,
+        "monthly_bills_flagged": 600,
+        "ms_per_user": 0.4
+      },
+      "iqr_3": {
+        "precision": 0.1297,
+        "recall": 0.5333,
+        "f1": 0.2086,
+        "false_alarms_per_user_month": 3.58,
+        "monthly_bills_flagged": 0,
+        "ms_per_user": 0.4
+      },
+      "isolation_forest": {
+        "precision": 0.6989,
+        "recall": 0.7233,
+        "f1": 0.7109,
+        "false_alarms_per_user_month": 0.31,
+        "monthly_bills_flagged": 0,
+        "ms_per_user": 98.5
+      }
+    }
+  }
+}

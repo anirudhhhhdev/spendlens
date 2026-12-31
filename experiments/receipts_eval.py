@@ -98,8 +98,10 @@ def label_total(s) -> float | None:
 
 # ---------- OCR with cache ----------
 
+# turn (retry sideways photos) is on in production since parser 1.5; the default stays off so older runs reproduce.
 # normalize (contrast stretch) and nlmeans_adaptive are experimental options, off in production.
-OCR_DEFAULTS = {"oem": 1, "threshold": "adaptive_gaussian", "denoise": "nlmeans", "deskew": True, "normalize": False}
+OCR_DEFAULTS = {"oem": 1, "threshold": "adaptive_gaussian", "denoise": "nlmeans", "deskew": True,
+                "normalize": False, "turn": False}
 
 
 def ocr_key(ocr_cfg: dict) -> str:
@@ -126,6 +128,13 @@ def cached_ocr(dataset: str, rec: dict, ocr_cfg: dict, tag: str = ""):
             d = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:  # half-written by an interrupted run: recompute
             d = None
+    if d is None and ocr_cfg.get("turn"):  # turning only happens after a very unsure read; the others are unchanged
+        from app.pipeline.ocr import TURN_BELOW
+        plain = cached_ocr(dataset, rec, {k: v for k, v in ocr_cfg.items() if k != "turn"}, tag)
+        if plain["mean_conf"] >= TURN_BELOW:
+            d = {k: v for k, v in plain.items() if k != "lines_obj"}
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(d), encoding="utf-8")
     if d is None:
         t = time.perf_counter()
         try:
