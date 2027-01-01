@@ -124,3 +124,14 @@ def test_demo_corrections_never_reach_the_training_data(client, h):
                                        "category": "Travel", "suggested_category": "Groceries"}, headers=h)
     assert _db().category_feedback.count_documents({"user_id": uid}) == 0
     assert any(o["merchant"] == "Poison Shop" for o in client.get("/api/categories/overrides", headers=h).json())
+
+
+def test_demo_bills_are_recurring_expenses(client):
+    """Each monthly bill has a rule, and no bill is in the ledger twice for one month."""
+    h = {"Authorization": f"Bearer {client.post('/api/auth/demo').json()['token']}"}
+    rules = client.get("/api/recurring", headers=h).json()
+    assert {r["merchant"] for r in rules} >= {m[0] for m in demo.MONTHLY}
+    bills = [e for p in (1, 2, 3, 4) for e in client.get(f"/api/expenses?limit=100&page={p}", headers=h).json()["items"]
+             if e["source"] == "recurring"]
+    months = [(e["merchant"], e["date"][:7]) for e in bills]
+    assert months and len(months) == len(set(months))

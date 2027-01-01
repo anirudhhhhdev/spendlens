@@ -83,6 +83,22 @@ delete it when everything is fine.
 
 All settings: [SETUP.md](SETUP.md#settings).
 
+## Password reset emails
+
+Render's free plan blocks the ordinary mail ports, so the app uses the HTTPS API of [Brevo](https://www.brevo.com). Its free plan
+allows 300 emails a day (checked 2027-01-01); the app stops at 120 links a day.
+
+1. Create a free Brevo account.
+2. **Settings → Senders**: add the address the emails should come from and confirm it with the code Brevo sends you.
+3. **Settings → SMTP & API → API keys**: create a key. Brevo shows it only once. Do not put it in a file, a chat or GitHub.
+4. Render → *spendlens-api* → **Environment**: add `BREVO_API_KEY` (the key), `MAIL_FROM` (the confirmed address) and
+   `SITE_URL` (`https://spendlens-anirudh-ed2c.vercel.app`), then save. Render restarts the API.
+5. Sign out, choose *Forgot your password?* and check that the email arrives, also in the spam folder.
+
+If no email arrives, look in the Render log for `email not sent`. `401` means a wrong key or an address Brevo does not accept:
+after 30 days Brevo can start to refuse server addresses it has not seen before, and Render sends from more than one. Turn that off under
+**Settings → Security → Authorized IPs**.
+
 ## Check that both services use the right repository
 
 - Vercel → project *spendlens* → **Settings → Git**: `anirudhhhhdev/spendlens`, production branch `main`.

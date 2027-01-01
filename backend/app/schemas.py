@@ -116,6 +116,45 @@ class ExpensePatch(BaseModel):
     _date = field_validator("date")(lambda v: check_date(v))
 
 
+def check_next_date(v: Date | None) -> Date | None:
+    """From today (yesterday, for a device whose clock is behind) to a year and a bit ahead. Not further back: the
+    missing months would be added at once, next to the same payments the user may have entered by hand."""
+    if v is not None and not today() - timedelta(days=1) <= v <= today() + timedelta(days=400):
+        raise ValueError("the next date must be between today and a year from now")
+    return v
+
+
+class RecurringIn(BaseModel):
+    merchant: str = Field(min_length=1, max_length=80)
+    amount: float = Field(ge=0.01, le=10_000_000)
+    category: str
+    every: Literal["week", "month", "year"] = "month"
+    next_date: Date
+    payment_mode: str = "Unknown"
+    notes: str = Field(default="", max_length=300)
+
+    _cat = field_validator("category")(lambda v: check_category(v))
+    _pm = field_validator("payment_mode")(lambda v: check_payment(v))
+    _next = field_validator("next_date")(lambda v: check_next_date(v))
+    _strip = field_validator("merchant", "notes", mode="before")(lambda v: v.strip() if isinstance(v, str) else v)
+
+
+class RecurringPatch(BaseModel):
+    merchant: str | None = Field(default=None, min_length=1, max_length=80)
+    amount: float | None = Field(default=None, ge=0.01, le=10_000_000)
+    category: str | None = None
+    every: Literal["week", "month", "year"] | None = None
+    next_date: Date | None = None
+    payment_mode: str | None = None
+    notes: str | None = Field(default=None, max_length=300)
+    active: bool | None = None
+
+    _cat = field_validator("category")(lambda v: check_category(v))
+    _pm = field_validator("payment_mode")(lambda v: check_payment(v))
+    _next = field_validator("next_date")(lambda v: check_next_date(v))
+    _strip = field_validator("merchant", "notes", mode="before")(lambda v: v.strip() if isinstance(v, str) else v)
+
+
 class BudgetIn(BaseModel):
     category: str
     amount: float = Field(gt=0, le=10_000_000)

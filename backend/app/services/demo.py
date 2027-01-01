@@ -21,6 +21,7 @@ from ..db import get_bucket, get_db
 from ..money import items_to_db, to_paise
 from ..security import hash_password
 from ..utils import merchant_key, month_bounds, shift_month, to_utc_midnight, today
+from . import recurring
 from .images import shrink_jpeg
 
 log = logging.getLogger(__name__)
@@ -70,7 +71,7 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
     rng = random.Random(11)
     docs: list[dict] = []
 
-    def add(d: date, merchant, category, amount, mode, items, notes=""):
+    def add(d: date, merchant, category, amount, mode, items, notes="", source="manual"):
         at = to_utc_midnight(d)
         docs.append({
             "user_id": user_id, "merchant": merchant, "merchant_key": merchant_key(merchant),
@@ -78,7 +79,7 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
             "tax_paise": to_paise(amount * 0.05) if category in ("Groceries", "Food & Dining") else 0,
             "date": at, "category": category, "suggested_category": None, "payment_mode": mode, "items": [],
             "notes": notes or ("Demo: " + ", ".join(items) if items else "Demo data"),
-            "receipt_id": None, "source": "manual", "demo": True,
+            "receipt_id": None, "source": source, "demo": True,
             "created_at": min(now, at + timedelta(hours=rng.randint(9, 21))), "updated_at": now})
 
     month_start = day.replace(day=1)
@@ -91,7 +92,7 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
                     rng.choice(modes), rng.sample(items, k=min(2, len(items))))
         for merchant, category, amount, dom, mode in MONTHLY:
             if d.day == dom:
-                add(d, merchant, category, amount, mode, [])
+                add(d, merchant, category, amount, mode, [], source="recurring")
         d += timedelta(days=1)
     for merchant, category, amount, mode, items in TODAY:
         add(day, merchant, category, amount, mode, items)
@@ -102,6 +103,17 @@ def build_expenses(user_id, day: date, now: datetime) -> list[dict]:
         add(max(month_start, day - timedelta(days=2)), "Decathlon", "Shopping", 1299, "UPI", ["Water bottle"])
     add(day - timedelta(days=36), "Croma", "Shopping", 8999, "Card", ["Earphones", "Power bank"])
     return docs
+
+
+def build_rules(user_id, day: date, now: datetime) -> list[dict]:
+    """The monthly bills as recurring expenses. build_expenses stops before `day`, so a bill of today is still due."""
+    rules = []
+    for merchant, category, amount, dom, mode in MONTHLY:
+        start = to_utc_midnight(recurring.next_from(day.replace(day=dom), "month", day))
+        rules.append({"user_id": user_id, "merchant": merchant, "amount_paise": to_paise(amount), "category": category,
+                      "payment_mode": mode, "notes": "Demo data", "every": "month", "start": start, "next_date": start,
+                      "active": True, "created_at": now, "updated_at": now})
+    return rules
 
 
 def is_stale(user: dict, now: datetime | None = None) -> bool:
@@ -134,9 +146,11 @@ async def reset(db, user: dict) -> list:
         for r in rows:
             await db[coll].replace_one({"user_id": uid, key: r[key]},
                                        {"user_id": uid, **r, "updated_at": now, "demo_batch": batch}, upsert=True)
-    for coll in ("expenses", "budgets", "merchant_overrides"):
+    await db.recurring.insert_many([r | {"demo_batch": batch} for r in build_rules(uid, today(), now)])
+    for coll in ("expenses", "budgets", "merchant_overrides", "recurring"):
         await db[coll].delete_many({"user_id": uid, "demo_batch": {"$ne": batch}})
     await db.category_feedback.delete_many({"user_id": uid})
+    await recurring.refresh(db, uid)
     await db.users.update_one({"_id": uid}, {"$set": {"demo_seeded_at": now, "name": "Demo User", "is_demo": True,
                                                       "password_hash": hash_password(PASSWORD)},
                                              "$unset": {"demo_reset_started": ""}})

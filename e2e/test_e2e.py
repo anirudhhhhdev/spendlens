@@ -433,3 +433,43 @@ def test_filters_exports_details_and_duplicates(page: Page):
     page.get_by_label("To", exact=True).fill("2020-01-02")
     page.get_by_label("From", exact=True).fill("2020-01-01")
     expect(page.get_by_text("No expenses: 01 Jan 2020 to 02 Jan 2020")).to_be_visible()
+
+
+def test_recurring_expenses(page: Page):
+    """Rent typed once: added today, known to the budget, changed, paused and removed without touching the ledger."""
+    _sign_up(page)
+    page.get_by_role("navigation").get_by_role("link", name="Expenses").click()
+    page.get_by_role("link", name="Recurring").click()
+    expect(page.get_by_text("Nothing repeats yet")).to_be_visible()
+    page.get_by_role("button", name="Add recurring").click()
+    page.get_by_label("Merchant or name").fill("House rent")
+    page.get_by_label("Amount (₹)").fill("18000")
+    page.get_by_label("Category").select_option("Bills & Utilities")
+    page.get_by_role("button", name="Save", exact=True).click()
+    row = page.get_by_test_id("recurring-row")
+    expect(row).to_contain_text("Every month")
+    expect(row).to_contain_text("₹18,000.00")
+
+    row.get_by_role("button", name="Edit House rent").click()
+    page.get_by_label("Amount (₹)").fill("19000")
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(row).to_contain_text("₹19,000.00")
+    row.get_by_role("button", name="Pause House rent").click()
+    expect(row).to_contain_text("Paused")
+    row.get_by_role("button", name="Resume House rent").click()
+    expect(row).not_to_contain_text("Paused")
+
+    page.goto(f"{BASE}/app/budgets")
+    budget = page.get_by_test_id("budget-Bills & Utilities")
+    budget.get_by_role("spinbutton").fill("20000")
+    budget.get_by_role("button", name="Set").click()
+    expect(budget).to_contain_text("₹18,000")  # projected too: one rent a month, on whatever day this runs
+    expect(budget).to_contain_text("On track")
+
+    page.goto(f"{BASE}/app/recurring")
+    row.get_by_role("button", name="Delete House rent").click()
+    page.get_by_role("dialog", name="Stop repeating this?").get_by_role("button", name="Delete").click()
+    expect(page.get_by_text("Nothing repeats yet")).to_be_visible()
+    page.get_by_role("link", name="Expenses").first.click()
+    expect(page.get_by_test_id("expense-row")).to_have_count(1)
+    expect(page.get_by_test_id("expense-row")).to_contain_text("₹18,000.00")

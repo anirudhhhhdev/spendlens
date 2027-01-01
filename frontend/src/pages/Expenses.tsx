@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ChevronLeft, ChevronRight, Download, FileInput, FileSpreadsheet, Loader2, Plus, ReceiptText, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Download, FileInput, FileSpreadsheet, Loader2, Plus, ReceiptText, Repeat, Search, Trash2, X } from "lucide-react";
 import { api, downloadFile } from "../lib/api";
 import { CATEGORIES, type Expense, type ExpensePage } from "../lib/types";
 import { ExpenseForm } from "../components/ExpenseForm";
@@ -155,6 +155,7 @@ export default function Expenses() {
             {exporting === "xlsx" ? <Loader2 className="spin" aria-hidden /> : <FileSpreadsheet aria-hidden />}Excel
           </button>
           <Link className="btn" to="/app/import"><FileInput aria-hidden />Import</Link>
+          <Link className="btn" to="/app/recurring"><Repeat aria-hidden />Recurring</Link>
           <button className="btn btn-primary" onClick={() => setEditing("new")}><Plus aria-hidden />Add expense</button>
         </div>
       </div>
@@ -255,6 +256,7 @@ export default function Expenses() {
                       <span className="merchant-name">
                         {e.merchant}
                         {e.demo && <span className="pill demo" title="Seeded demo data, not a real purchase">demo</span>}
+                        {e.source === "recurring" && <span title="Added by a recurring expense"><Repeat aria-label="Recurring" size={13} /></span>}
                       </span>
                       <span className="small muted show-sm">{e.category}</span>
                       {e.anomaly && (

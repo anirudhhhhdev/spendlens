@@ -13,6 +13,8 @@ Interactive version on your own computer: <http://127.0.0.1:8002/docs>. Errors l
 | POST | `/api/auth/demo` | *public.* Enter the shared demo account; it is rebuilt when older than 12 hours |
 | GET, PATCH | `/api/auth/me` | the user; change settings such as storing photos |
 | POST | `/api/auth/change-password`, `/api/auth/logout-all` | both end every other session |
+| GET | `/api/auth/options` | public: `{"password_reset": true}` when the emails are set up |
+| POST | `/api/auth/forgot-password`, `/api/auth/reset-password` | public: email a link (same answer for unknown emails), then `{token, new_password}` |
 | GET | `/api/auth/export` | everything stored about the user, as JSON |
 | DELETE | `/api/auth/me` | delete the account and all its data; needs the password |
 | GET | `/api/status` | is text reading available |
@@ -27,6 +29,7 @@ Interactive version on your own computer: <http://127.0.0.1:8002/docs>. Errors l
 | GET | `/api/expenses/recent-merchants` | for quick add |
 | GET | `/api/expenses/export` | the listed expenses: same filters as the list, `format=csv` or `xlsx` (with a summary sheet), `all_time=true` for everything; cells that a spreadsheet would run as a formula are neutralised |
 | POST | `/api/import/sms`, `/api/import/csv` | drafts from bank messages or a statement. Nothing is saved; likely duplicates are marked |
+| GET, POST, PATCH, DELETE | `/api/recurring`, `/api/recurring/{id}` | rules: `every` week, month or year, `next_date`, `active`. Due ones are added on the next request |
 | GET, PUT, DELETE | `/api/budgets` | monthly limits with status and projection |
 | GET | `/api/insights/overview` | one month: totals, average, comparison, pace, categories, recent, insights, unusual amounts and patterns, missing history |
 | GET | `/api/insights/analytics` | `start, end` (at most two years): per day, week, month, category and shop, comparison, regular payments, insights with their purchases |

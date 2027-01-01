@@ -10,11 +10,14 @@ import { Footer } from "./components/Footer";
 import { WakeBanner } from "./components/WakeBanner";
 
 // visitors of the public page do not download the app itself
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Overview = lazy(() => import("./pages/Overview"));
 const Scan = lazy(() => import("./pages/Scan"));
 const Expenses = lazy(() => import("./pages/Expenses"));
 const Import = lazy(() => import("./pages/Import"));
 const Analytics = lazy(() => import("./pages/Analytics"));
+const Recurring = lazy(() => import("./pages/Recurring"));
 const Budgets = lazy(() => import("./pages/Budgets"));
 const Models = lazy(() => import("./pages/Models"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -98,6 +101,7 @@ function SignedIn() {
           <Route path="scan" element={<Scan />} />
           <Route path="expenses" element={<Expenses />} />
           <Route path="import" element={<Import />} />
+          <Route path="recurring" element={<Recurring />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="budgets" element={<Budgets />} />
           <Route path="models" element={<Models />} />
@@ -118,6 +122,8 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/login" element={user ? <AfterLogin /> : <Login />} />
+        <Route path="/forgot-password" element={<Suspense fallback={<Loading />}><ForgotPassword /></Suspense>} />
+        <Route path="/reset-password" element={<Suspense fallback={<Loading />}><ResetPassword /></Suspense>} />
         <Route path="/app/*" element={<SignedIn />} />
         {OLD_PATHS.map((p) => <Route key={p} path={`/${p}`} element={<Navigate to={`/app/${p}`} replace />} />)}
         <Route path="*" element={<Navigate to="/" replace />} />

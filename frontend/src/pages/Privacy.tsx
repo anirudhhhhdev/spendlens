@@ -17,7 +17,7 @@ export default function Privacy() {
         <h2>What is stored</h2>
         <ul>
           <li>Your name, your email and a bcrypt hash of your password. The password itself is never stored.</li>
-          <li>The expenses, budgets and category corrections you save.</li>
+          <li>The expenses, recurring expenses, budgets and category corrections you save.</li>
           <li>With a scanned expense, what the bill says about the shop (address, phone, GST number, bill number, taxes) and a
             fingerprint of the photo, which only serves to notice the same bill again. You see all of it before saving and can clear it.</li>
           <li>A smaller copy of each receipt photo, at most 250 kB. For a PDF bill, a picture of its first page.
@@ -35,7 +35,8 @@ export default function Privacy() {
         <h2>Who handles it</h2>
         <p>The website is served by Vercel, the server runs on Render and the database is MongoDB Atlas. They process requests
           for the app and keep their own technical logs, which can include your IP address. There are no ads, no analytics and no
-          trackers. Receipts are read on the app's own server and are not sent to any AI service.</p>
+          trackers. If you ask for a password reset, your email address and the link are sent through the email service
+          Brevo. Receipts are read on the app's own server and are not sent to any AI service.</p>
         <p>Your sign-in is kept in this browser's storage until you sign out or it expires.</p>
 
         <h2>Your category corrections</h2>

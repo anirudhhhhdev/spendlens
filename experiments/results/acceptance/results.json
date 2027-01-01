@@ -1,5 +1,5 @@
 {
- "run_at": "2027-01-01T10:26+00:00",
+ "run_at": "2027-01-01T11:15+00:00",
  "python": "3.13.18",
  "scenarios": [
   {
@@ -622,6 +622,11 @@
     "result": "PASS"
    },
    {
+    "group": "test_demo",
+    "test": "test_demo_bills_are_recurring_expenses",
+    "result": "PASS"
+   },
+   {
     "group": "test_details",
     "test": "test_all_details_of_an_indian_bill",
     "result": "PASS"
@@ -859,6 +864,21 @@
    {
     "group": "test_forecast",
     "test": "test_forecast_starts_on_day_five[31-74300]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_recurring_expenses_are_counted_once[10-2500000-2000000-0-3550000]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_recurring_expenses_are_counted_once[10-500000-0-2000000-3550000]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_recurring_expenses_are_counted_once[1-2000000-2000000-50000-2050000]",
     "result": "PASS"
    },
    {
@@ -1562,6 +1582,51 @@
     "result": "PASS"
    },
    {
+    "group": "test_password_reset",
+    "test": "test_reset_changes_the_password_once_and_signs_out",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_unknown_email_and_demo_get_the_same_answer_and_no_mail",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_database_holds_no_usable_token",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_expired_wrong_and_outdated_links",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_using_one_link_ends_the_others",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_limits",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_off_until_configured",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_a_refused_email_is_logged_without_address_or_link",
+    "result": "PASS"
+   },
+   {
+    "group": "test_password_reset",
+    "test": "test_deleting_the_account_removes_open_links",
+    "result": "PASS"
+   },
+   {
     "group": "test_passwords",
     "test": "test_register_rejects_long_password_with_422_not_500",
     "result": "PASS"
@@ -1807,6 +1872,121 @@
     "result": "PASS"
    },
    {
+    "group": "test_recurring",
+    "test": "test_the_31st_stays_the_31st",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_years_and_weeks",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_next_from_never_skips_a_date[week]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_next_from_never_skips_a_date[month]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_next_from_never_skips_a_date[year]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_future_rule_adds_nothing_yet_and_today_adds_at_once",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_catches_up_with_the_real_dates",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_requests_at_the_same_moment_add_it_once",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_deleted_expense_does_not_come_back",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_change_affects_only_what_comes_next",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_pause_skips_what_falls_into_it",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_delete_keeps_the_ledger",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_other_users_cannot_touch_it",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad0]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad1]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad2]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad3]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad4]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad5]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad6]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_bad_input_is_refused[bad7]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_export_and_account_deletion_include_them",
+    "result": "PASS"
+   },
+   {
+    "group": "test_recurring",
+    "test": "test_budget_forecast_knows_the_rent",
+    "result": "PASS"
+   },
+   {
     "group": "test_retrain",
     "test": "test_one_person_cannot_steer_the_model",
     "result": "PASS"
@@ -1959,43 +2139,6 @@
    {
     "group": "test_storage",
     "test": "test_admin_report",
-    "result": "PASS"
-   }
-  ],
-  "browser": [
-   {
-    "group": "test_e2e",
-    "test": "test_full_journey",
-    "result": "PASS"
-   },
-   {
-    "group": "test_e2e",
-    "test": "test_import_and_quick_add",
-    "result": "PASS"
-   },
-   {
-    "group": "test_e2e",
-    "test": "test_settings_and_account_deletion",
-    "result": "PASS"
-   },
-   {
-    "group": "test_e2e",
-    "test": "test_demo_account_screens",
-    "result": "PASS"
-   },
-   {
-    "group": "test_e2e",
-    "test": "test_login_errors",
-    "result": "PASS"
-   },
-   {
-    "group": "test_e2e",
-    "test": "test_overview_and_analytics",
-    "result": "PASS"
-   },
-   {
-    "group": "test_e2e",
-    "test": "test_filters_exports_details_and_duplicates",
     "result": "PASS"
    }
   ],
@@ -2178,6 +2321,36 @@
    {
     "group": "src/pages/Expenses.test.tsx",
     "test": "two quick filter changes both count, even before the page has drawn the first",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/PasswordReset.test.tsx",
+    "test": "from sign in to the emailed link, keeping the typed email",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/PasswordReset.test.tsx",
+    "test": "the sign-in page says so when reset is not available",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/PasswordReset.test.tsx",
+    "test": "the emailed link: token leaves the address bar, passwords must match, then back to sign in",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/PasswordReset.test.tsx",
+    "test": "a link without its token explains itself",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/Recurring.test.tsx",
+    "test": "editing a paused one does not send its old date, which the server would refuse",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/Recurring.test.tsx",
+    "test": "resume, and delete only after the question",
     "result": "PASS"
    }
   ]

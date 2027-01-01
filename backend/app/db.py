@@ -49,4 +49,6 @@ async def ensure_indexes() -> None:
     await db.budgets.create_index([("user_id", 1), ("category", 1)], unique=True)
     await db.merchant_overrides.create_index([("user_id", 1), ("merchant_key", 1)], unique=True)
     await db.category_feedback.create_index([("created_at", -1)])
+    await db.recurring.create_index([("user_id", 1), ("next_date", 1)])
+    await db.password_resets.create_index("expires_at", expireAfterSeconds=0)  # MongoDB deletes expired links
     await db["receipts.files"].create_index([("metadata.user_id", 1)])

@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -10,7 +11,9 @@ from pymongo.errors import PyMongoError
 
 from .config import get_settings
 from .db import get_db
+from .services import recurring
 
+log = logging.getLogger("spendlens")
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -73,6 +76,11 @@ async def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bear
     # tokens issued before versions existed have no "ver" and users without the field are at version 0
     if not user or payload.get("ver", 0) != user.get("token_version", 0):
         raise _bad_session()
+    if recurring.is_due(user):
+        try:
+            await recurring.add_due(get_db(), user)
+        except PyMongoError as e:  # the page still opens; the next request tries again
+            log.error("recurring expenses not added: %s", type(e).__name__)
     return user
 
 
