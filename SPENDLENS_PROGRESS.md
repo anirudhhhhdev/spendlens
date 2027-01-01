@@ -8,7 +8,9 @@ New session: read this file, then `PROJECT_AUDIT.md`, then `git status` and `git
 - **Deployment:** Render runs `5b85318` since 2027-01-01 10:30 UTC and `/api/health` says `ok`. The app has its own Atlas user `spendlens-app`
   (`readWrite` on the database `spendlens` only), so a new password for another app no longer locks it out.
 - **Live test, 2027-01-01:** all 7 browser journeys pass on the live site: scan, budgets, import, settings, account deletion, demo, analytics, exports.
-- **Open work:** none that can be done without the owner. Dependabot's pull requests 4 and 5 (library updates) are not tested yet.
+- **Library updates, 2027-01-01:** Dependabot's pull requests 4 and 5 merged (13 website packages, among them TypeScript 7 and the fonts; GitHub's
+  actions). Tested together before the merge, and all 7 browser journeys pass on the live site afterwards.
+- **Open work:** none that can be done without the owner.
 
 ## Finished
 Bill details · duplicate check · unusual purchases and patterns · analytics and insights · date and shop filters, Excel export · dashboard and
@@ -44,4 +46,4 @@ Live scan: median 14.15 s before, 10.66 s now (`live_latency-before`, `live_late
 `frontend/src/components/{DuplicateGuard,BillDetailsFields,Purchases,Columns}.tsx`, `experiments/{acceptance,anomaly_compare,pattern_alerts,turned_photos,skip_denoise}.py`
 
 ## Next
-1. Test Dependabot's pull requests 4 and 5. 2. Real bills for an honest accuracy figure. 3. Paise conversion, dry run first, on the owner's go-ahead.
+1. Real bills for an honest accuracy figure (`docs/REAL_RECEIPTS.md`). 2. Paise conversion, dry run first, on the owner's go-ahead.
