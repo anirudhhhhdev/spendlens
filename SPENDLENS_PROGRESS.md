@@ -10,9 +10,10 @@ New session: read this file, then `PROJECT_AUDIT.md`, then `git status` and `git
 - **Live test, 2027-01-01:** all 7 browser journeys pass on the live site: scan, budgets, import, settings, account deletion, demo, analytics, exports.
 - **Library updates, 2027-01-01:** Dependabot's pull requests 4 and 5 merged (13 website packages, among them TypeScript 7 and the fonts; GitHub's
   actions). Tested together before the merge, and all 7 browser journeys pass on the live site afterwards.
-- **Built, 2027-01-01, not merged yet:** password reset by email and recurring expenses. The reset was tried in a browser with a stand-in for
-  the email service; no real email has been sent yet.
-- **Open work:** merge, then the email service (`docs/DEPLOYMENT.md`, "Password reset emails"), then a real reset on the live site.
+- **Password reset by email and recurring expenses, 2027-01-01:** merged ([10](https://github.com/anirudhhhhdev/spendlens/pull/10)) and live since
+  11:35 UTC (`c7e9d72`). All 8 browser journeys pass on the live site. Password reset is switched off there until the email service is set;
+  it was tried in a browser with a stand-in for that service, and no real email has been sent yet.
+- **Open work:** the owner sets up the email service (`docs/DEPLOYMENT.md`, "Password reset emails"), then one real reset on the live site.
 
 ## Finished
 Bill details · duplicate check · unusual purchases and patterns · analytics and insights · date and shop filters, Excel export · dashboard and
