@@ -42,12 +42,24 @@ class Settings(BaseSettings):
     # Proxies in front of the API that append to X-Forwarded-For (Render = 1). None = 1 in production,
     # 0 (ignore forwarded headers) in development.
     trusted_proxy_hops: int | None = None
+    # password reset by email: off until both are set (docs/DEPLOYMENT.md, "Password reset emails")
+    brevo_api_key: str = ""
+    mail_from: str = ""                   # a sender address verified at Brevo
+    site_url: str = ""                    # the website, for links in emails; empty = the first CORS origin
+    reset_per_email_per_hour: int = 3
+    reset_per_ip_per_hour: int = 30       # generous: web traffic arrives from shared Vercel addresses
+    reset_emails_per_day: int = 120       # a reset can send two emails; Brevo's free plan allows 300 a day
     photo_quota_mb: int = 50              # receipt photos per account; scans still work when it is full
     demo_reset_hours: float = 12           # the shared demo account is rebuilt when older than this
     demo_writes_per_hour: int = 30        # new expenses + scans in the demo account, all visitors together
     demo_max_photos: int = 10             # uploaded photos kept in the demo account
     orphan_receipt_hours: int = 24        # unsaved scans older than this are deleted
     model_path: str = str(BACKEND_DIR / "ml" / "artifacts" / "category_model.joblib")
+
+    @property
+    def public_url(self) -> str:
+        """Never taken from the request: a forged Host header could put an attacker's site in the email."""
+        return (self.site_url or self.cors_origins.split(",")[0]).strip().rstrip("/")
 
     @property
     def proxy_hops(self) -> int:

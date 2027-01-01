@@ -14,7 +14,7 @@ from . import ratelimit
 from .db import get_db
 from .ratelimit import client_ip
 from .security import check_new_password, create_token, current_user, hash_password, verify_password
-from .services import account, demo
+from .services import account, demo, mail, password_reset
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -87,6 +87,54 @@ async def demo_login(request: Request, background: BackgroundTasks):
     ratelimit.enforce(ratelimit.demo_logins_per_ip, client_ip(request), "Too many demo sign-ins. Try again in a while.")
     u = await demo.enter(background)
     return {"token": create_token(u), "user": public_user(u)}
+
+
+# ---------- forgotten password ----------
+
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str
+
+    _pw = field_validator("new_password")(lambda v: check_new_password(v))
+
+
+@router.get("/options")
+async def options():
+    """What the sign-in page can offer."""
+    return {"password_reset": mail.configured()}
+
+
+@router.post("/forgot-password")
+async def forgot_password(body: ForgotIn, request: Request, background: BackgroundTasks):
+    """Emails a reset link. The answer is the same whether or not the account exists, so nobody can use it to
+    find out who has one; the link is made and sent after the response, so the time it takes tells nothing either."""
+    if not mail.configured():
+        raise HTTPException(503, "Password reset by email is not set up yet.")
+    email = body.email.lower()
+    ratelimit.enforce(ratelimit.reset_per_ip, client_ip(request), "Too many reset requests. Try again in an hour.")
+    ratelimit.enforce(ratelimit.reset_per_email, email,
+                      "Several links were already requested for this email. Check the spam folder, or try again in an hour.")
+    u = await get_db().users.find_one({"email": email})
+    if u and not u.get("is_demo") and not ratelimit.reset_emails.retry_after("all"):
+        ratelimit.reset_emails.hit("all")
+        background.add_task(password_reset.send_link, get_db(), u)
+    return {"ok": True, "valid_minutes": password_reset.VALID_MINUTES}
+
+
+@router.post("/reset-password")
+async def reset_password(body: ResetIn, request: Request, background: BackgroundTasks):
+    """Signs out every device. The user then signs in with the new password."""
+    ratelimit.enforce(ratelimit.reset_per_ip, client_ip(request), "Too many reset requests. Try again in an hour.")
+    u = await password_reset.use(get_db(), body.token, body.new_password)
+    if not u:
+        raise HTTPException(400, "This link has expired or was already used. Ask for a new one.")
+    ratelimit.login_backoff.reset(u["email"])  # wrong guesses before the reset must not delay the new password
+    background.add_task(password_reset.send_notice, u)
+    return {"ok": True}
 
 
 @router.get("/me")
