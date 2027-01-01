@@ -163,7 +163,7 @@ export default function Overview() {
                           <BudgetBar row={b} />
                           <div className="top" style={{ marginTop: 6, marginBottom: 0 }}>
                             <BudgetStatus status={b.status} />
-                            {current && b.status !== "ok" && <span className="small muted num" title="A straight line: spent so far, divided by the days gone, times the days in the month">at this pace {inr0(b.projected)}</span>}
+                            {current && b.status !== "ok" && b.projected > b.spent && <span className="small muted num" title="A straight line: spent so far, divided by the days gone, times the days in the month">at this pace {inr0(b.projected)}</span>}
                           </div>
                         </li>
                       ))}

@@ -11,6 +11,8 @@ from ..utils import current_month, days_in_month, month_bounds, today
 
 router = APIRouter(prefix="/api/budgets", tags=["budgets"])
 
+FORECAST_FROM_DAY = 5  # one shopping trip on the 1st, times 31, would warn about every budget
+
 
 def month_progress(month: str) -> tuple[int, int]:
     """(days elapsed, days in month). Past months are complete, future months have 0 elapsed."""
@@ -24,9 +26,10 @@ def month_progress(month: str) -> tuple[int, int]:
 
 
 def project(spent: float, elapsed: int, dim: int) -> float:
-    """Linear pace: if you keep spending at this month's daily average, where do you end up?"""
-    if elapsed <= 0:
-        return 0.0
+    """Linear pace: if you keep spending at this month's daily average, where do you end up?
+    The first days of a month say too little, so until day 5 this is only what was spent."""
+    if elapsed < FORECAST_FROM_DAY:
+        return spent
     return spent / elapsed * dim
 
 
