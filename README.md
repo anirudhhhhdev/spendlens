@@ -102,7 +102,7 @@ To put it online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ## Tests
 
-322 backend tests, 35 frontend tests, 7 browser journeys and 42 scenarios with expected and actual results
+331 backend tests, 36 frontend tests, 7 browser journeys and 43 scenarios with expected and actual results
 ([TESTING_REPORT.md](TESTING_REPORT.md)). CI runs the first two on every push, plus the linters, a dependency audit and a start of the
 production Docker image. Commands: [docs/SETUP.md](docs/SETUP.md#tests)
 

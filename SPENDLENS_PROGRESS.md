@@ -2,12 +2,14 @@
 
 New session: read this file, then `PROJECT_AUDIT.md`, then `git status` and `git log`, then continue at "Next".
 
-- **Stage:** 10 of 11 finished (roadmap in `PROJECT_AUDIT.md`). Stage 11, going live, waits for the owner.
-- **Merged:** pull requests [2](https://github.com/anirudhhhhdev/spendlens/pull/2) and [3](https://github.com/anirudhhhhdev/spendlens/pull/3) are in `main` since 2026-12-31, on the owner's word.
-- **Deployment:** Render runs the new code (`c961b98`), but `/api/health` says `degraded`: Atlas refuses the password. A new password worked twice on
-  2026-12-31 (20:22 and 20:53 UTC) and was refused again within the hour. Probable cause: the owner's other apps use the same database user, and each
-  new password for one of them locks out the rest. Remedy: a database user only for SpendLens (`docs/DEPLOYMENT.md`).
-- **Open branch:** `claude/keen-gates-abrugh`: a clear 503 when the database refuses the login. Merging needs the owner's go-ahead.
+- **Stage:** all 11 stages finished (roadmap in `PROJECT_AUDIT.md`). The app is live.
+- **Merged:** pull requests [2](https://github.com/anirudhhhhdev/spendlens/pull/2), [3](https://github.com/anirudhhhhdev/spendlens/pull/3) and
+  [6](https://github.com/anirudhhhhdev/spendlens/pull/6) are in `main`, on the owner's word.
+- **Deployment:** Render runs `46dfae8` since 2027-01-01 10:15 UTC and `/api/health` says `ok`. The app has its own Atlas user `spendlens-app`
+  (`readWrite` on the database `spendlens` only), so a new password for another app no longer locks it out.
+- **Live test, 2027-01-01:** receipt scan, budgets, import, settings, account deletion, demo, analytics, Excel and CSV export pass in a real browser. One
+  check failed: a cleared filter could come back. Fixed on the open branch.
+- **Open branch:** `claude/keen-gates-abrugh`: that filter fix, and budget forecasts from day 5. Merging needs the owner's go-ahead.
 
 ## Finished
 Bill details · duplicate check · unusual purchases and patterns · analytics and insights · date and shop filters, Excel export · dashboard and
@@ -16,13 +18,13 @@ analytics page · classifier comparison · turned photos · noise-removal measur
 ## Pending
 | what | needs |
 |---|---|
-| live API, live tests, live speed | owner: a database user only for SpendLens (`docs/DEPLOYMENT.md`) |
 | accuracy on real Indian bills | 30-50 photos from the owner (`docs/REAL_RECEIPTS.md`) |
 | converting live amounts to paise | owner's go-ahead, after the release |
 | password reset by email | owner chooses a provider |
 
-## Tests, 2026-12-30
-Backend 322 passed, frontend 35 passed, browser 7 passed, accessibility check 0 problems, scenarios 41 of 42 (`TESTING_REPORT.md`).
+## Tests, 2027-01-01
+Backend 331 passed, frontend 36 passed, browser 7 passed, scenarios 42 of 43 (`TESTING_REPORT.md`). Accessibility check 0 problems (2026-12-30).
+Live scan: median 14.15 s before, 10.66 s now (`live_latency-before`, `live_latency-after`).
 
 ## Known problems
 - One scenario fails: Tesseract misreads the date on one generated bill. The app leaves it open and says so.
@@ -43,5 +45,4 @@ Backend 322 passed, frontend 35 passed, browser 7 passed, accessibility check 0 
 `frontend/src/components/{DuplicateGuard,BillDetailsFields,Purchases,Columns}.tsx`, `experiments/{acceptance,anomaly_compare,pattern_alerts,turned_photos,skip_denoise}.py`
 
 ## Next
-1. Owner creates the database user `spendlens-app` and puts it into Render's `MONGO_URI`. 2. Check `/api/health`, demo, one scan, one import, analytics.
-3. `python -m experiments.live_latency --api https://spendlens-api-kcqz.onrender.com --label after`.
+1. Owner's go-ahead to merge the open branch. 2. Real bills for an honest accuracy figure. 3. Paise conversion, dry run first.
