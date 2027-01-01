@@ -22,8 +22,8 @@ jobs:
       MONGO_URI: mongodb://127.0.0.1:27017
       JWT_SECRET: ci-only-secret-that-is-long-enough-000000000000
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -41,7 +41,7 @@ jobs:
     # the same image Render builds; starts it without a database, which must report "degraded", not crash
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: docker build -t spendlens-api backend
       - name: Start it and check the health endpoint
         run: |
@@ -60,8 +60,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
