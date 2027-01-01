@@ -3,7 +3,8 @@
 The link holds a random token; the database only holds its SHA-256, so a leaked database opens no account.
 A link works once, for 30 minutes, and stops working as soon as the password changes in any other way
 (it remembers the user's token_version). It carries the token after "#", which browsers do not send to servers,
-so it is in no access log.
+so it is in no access log. The emails leave out the user's name: anyone can sign up with someone else's address
+and a "name" that is an advertisement or a bad link, and the app would deliver it.
 """
 from __future__ import annotations
 
@@ -29,8 +30,8 @@ async def send_link(db, user: dict) -> None:
         "_id": _digest(token), "user_id": user["_id"], "token_version": user.get("token_version", 0),
         "created_at": now, "expires_at": now + timedelta(minutes=VALID_MINUTES)})
     await mail.send(user["email"], "Reset your SpendLens password", (
-        f"Hello {user['name']},\n\n"
-        "someone asked to reset the password of your SpendLens account. To choose a new one, open this link:\n\n"
+        "Hello,\n\n"
+        "Someone asked to reset the password of your SpendLens account. To choose a new one, open this link:\n\n"
         f"{get_settings().public_url}/reset-password#token={token}\n\n"
         f"It works once, for {VALID_MINUTES} minutes. If this wasn't you, ignore this email. Your password stays as it is.\n"))
 
@@ -54,7 +55,7 @@ async def use(db, token: str, new_password: str) -> dict | None:
 
 async def send_notice(user: dict) -> None:
     await mail.send(user["email"], "Your SpendLens password was changed", (
-        f"Hello {user['name']},\n\n"
-        "the password of your SpendLens account was just changed with a link from a reset email, and all devices were "
+        "Hello,\n\n"
+        "The password of your SpendLens account was just changed with a link from a reset email, and all devices were "
         "signed out.\n\nIf this wasn't you, someone can read your email. Secure your mailbox first, then reset the "
         f"password again: {get_settings().public_url}/forgot-password\n"))

@@ -45,6 +45,7 @@ def _link(client, outbox, email):
 def test_reset_changes_the_password_once_and_signs_out(client, outbox):
     email, h = _signup(client)
     token = _link(client, outbox, email.upper())
+    assert "Asha" not in str(outbox)  # a name typed by a stranger must not reach the mailbox
     assert outbox[0]["to"] == [{"email": email}] and outbox[0]["sender"]["email"] == "app@example.com"
     assert client.post(RESET, json={"token": token, "new_password": "short"}).status_code == 422  # and the link survives
     assert client.post(RESET, json={"token": token, "new_password": "secondpass2"}).status_code == 200

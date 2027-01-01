@@ -9,7 +9,7 @@ from ..db import get_bucket
 from ..money import details_to_api, items_to_api, paise_of, to_rupees
 
 # collections whose documents carry a plain user_id; receipt photos live in GridFS (metadata.user_id)
-USER_COLLECTIONS = ("expenses", "budgets", "merchant_overrides", "category_feedback", "password_resets")
+USER_COLLECTIONS = ("expenses", "budgets", "merchant_overrides", "category_feedback", "recurring", "password_resets")
 
 
 async def delete_user_data(db, user_id) -> dict:
@@ -55,6 +55,7 @@ async def export_user_data(db, user: dict) -> dict:
         "user": {"name": user["name"], "email": user["email"], "created_at": user.get("created_at")},
         "expenses": await rows("expenses", "date"),
         "budgets": await rows("budgets"),
+        "recurring_expenses": await rows("recurring"),
         "merchant_overrides": await rows("merchant_overrides"),
         "category_corrections": await rows("category_feedback"),
         "receipts": [{"id": f["_id"], "bytes": f.get("length"), "uploaded_at": f["metadata"].get("uploaded_at"),

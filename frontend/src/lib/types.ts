@@ -31,12 +31,17 @@ export type Expense = {
   items: LineItem[];
   details?: BillDetails | null;
   notes: string;
-  source: "scan" | "manual" | "quick" | "sms" | "csv";
+  source: "scan" | "manual" | "quick" | "sms" | "csv" | "recurring";
   receipt_id: string | null;
   suggested_category: string | null;
   anomaly: Anomaly | null;
   demo?: boolean;
   created_at?: string | null;
+};
+
+export type RecurringRule = {
+  id: string; merchant: string; amount: number; category: Category; payment_mode: string; notes: string;
+  every: "week" | "month" | "year"; next_date: string; active: boolean;
 };
 
 export type ExpensePage = { items: Expense[]; total: number; sum: number; page: number; pages: number; limit: number };

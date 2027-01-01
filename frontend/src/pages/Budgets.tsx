@@ -36,7 +36,7 @@ export default function Budgets() {
           <h1>Budgets</h1>
           <p className="muted">
             A monthly limit per category. {current && data
-              ? `Projected is a straight line: what you spent so far, carried on at the same pace${data.days_elapsed < 5 ? ". It starts on day 5" : ""}. Day ${data.days_elapsed} of ${data.days_in_month}.`
+              ? `Projected is a straight line: what you spent so far, carried on at the same pace, with recurring expenses counted once${data.days_elapsed < 5 ? ". It starts on day 5" : ""}. Day ${data.days_elapsed} of ${data.days_in_month}.`
               : "Past months show the final spend."}
           </p>
         </div>
