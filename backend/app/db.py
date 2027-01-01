@@ -1,4 +1,5 @@
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase, AsyncIOMotorGridFSBucket
+from pymongo.errors import ConnectionFailure, OperationFailure
 
 from .config import get_settings
 
@@ -19,6 +20,16 @@ def get_db() -> AsyncIOMotorDatabase:
 def get_bucket() -> AsyncIOMotorGridFSBucket:
     """GridFS bucket holding the (resized) receipt images."""
     return AsyncIOMotorGridFSBucket(get_db(), bucket_name="receipts")
+
+
+def outage(e: BaseException) -> str | None:
+    """Why the database cannot be used at all, in words for the log; None for any other error."""
+    if isinstance(e, OperationFailure) and e.code in (18, 8000):  # 8000: Atlas' own code for a refused login
+        return "it refused the user name or password in MONGO_URI"
+    if isinstance(e, ConnectionFailure):
+        # one server of the cluster can report the refused login inside a timeout
+        return "it refused the user name or password in MONGO_URI" if "bad auth" in str(e) else "it cannot be reached"
+    return None
 
 
 async def close_client() -> None:

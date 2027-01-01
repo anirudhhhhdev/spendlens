@@ -17,6 +17,9 @@ Every push to `main` publishes the website, and the API when `backend/` changed.
 
 The password inside Render's `MONGO_URI` does not match the Atlas database user.
 
+**It worked and broke again soon after?** Then another app probably uses the same database user: a new password for that app locks
+SpendLens out. Give SpendLens its own user (next section) and leave the shared one alone.
+
 1. Open <https://cloud.mongodb.com>, choose the project, then **Database Access** (under *Security*).
 2. Next to the database user click **Edit → Edit Password → Autogenerate Secure Password → Copy**, then **Update User**.
    No user there? Create one as in the next section.

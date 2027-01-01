@@ -91,7 +91,7 @@ with a placeholder secret. Details and past findings: [docs/AUDIT.md](docs/AUDIT
 ## Speed
 
 Everything runs on a CPU. Reading takes most of the time: on 200 real receipts 2.15 s on average, three at a time on a 4-CPU machine. The free server has a tenth of
-one CPU and is slower; that has not been measured since the change. Photos are shrunk before upload, the second read happens
+one CPU and is much slower: the old version took 14 s per scan, the new one has not been measured there yet. Photos are shrunk before upload, the second read happens
 only when needed, and the category model loads once.
 
 ## Limits
