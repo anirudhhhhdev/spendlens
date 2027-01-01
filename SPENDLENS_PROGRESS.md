@@ -10,7 +10,9 @@ New session: read this file, then `PROJECT_AUDIT.md`, then `git status` and `git
 - **Live test, 2027-01-01:** all 7 browser journeys pass on the live site: scan, budgets, import, settings, account deletion, demo, analytics, exports.
 - **Library updates, 2027-01-01:** Dependabot's pull requests 4 and 5 merged (13 website packages, among them TypeScript 7 and the fonts; GitHub's
   actions). Tested together before the merge, and all 7 browser journeys pass on the live site afterwards.
-- **Open work:** none that can be done without the owner.
+- **Built, 2027-01-01, not merged yet:** password reset by email and recurring expenses. The reset was tried in a browser with a stand-in for
+  the email service; no real email has been sent yet.
+- **Open work:** merge, then the email service (`docs/DEPLOYMENT.md`, "Password reset emails"), then a real reset on the live site.
 
 ## Finished
 Bill details · duplicate check · unusual purchases and patterns · analytics and insights · date and shop filters, Excel export · dashboard and
@@ -21,10 +23,10 @@ analytics page · classifier comparison · turned photos · noise-removal measur
 |---|---|
 | accuracy on real Indian bills | 30-50 photos from the owner (`docs/REAL_RECEIPTS.md`) |
 | converting live amounts to paise | owner's go-ahead, after the release |
-| password reset by email | owner chooses a provider |
+| password reset emails | owner: a free Brevo account and its key in Render |
 
 ## Tests, 2027-01-01
-Backend 331 passed, frontend 36 passed, browser 7 passed, scenarios 42 of 43 (`TESTING_REPORT.md`). Accessibility check 0 problems (2026-12-30).
+Backend 367 passed, frontend 42 passed, browser 8 passed, scenarios 42 of 43 (`TESTING_REPORT.md`). Accessibility check 0 problems (2026-12-30).
 Live scan: median 14.15 s before, 10.66 s now (`live_latency-before`, `live_latency-after`).
 
 ## Known problems

@@ -21,6 +21,7 @@ expenses into a clear picture of the month.
 - **Sorts into categories**, shows why, and says "not sure" instead of guessing.
 - **Notices duplicates:** the same photo, bill number or amount is pointed out before it is saved twice.
 - **Shows the month and the year:** budgets, pace, charts by day, week, month, category and shop, regular payments.
+- **Adds rent and subscriptions by itself:** every week, month or year. The budget forecast counts them once instead of daily.
 - **Points out the unusual, for *you*:** a large purchase, the same payment twice, a category or shop that jumped. Each alert lists its
   purchases. Unusual does not mean wrong, and with too little history it says so.
 - **Your data stays yours:** export to CSV or Excel, download everything, stop storing photos, or delete the account.
@@ -89,7 +90,9 @@ To put it online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - Printed bills in **English** and amounts in **rupees** only. No Hindi or regional scripts, no handwriting.
 - Blurred photos fail: motion blur takes correct totals from 60% to 37% when mild and 0% when severe
   (30 real receipts, measured with parser 1.3).
-- There is **no password reset**: a forgotten password cannot be recovered. Sending email needs a provider.
+- **Password reset by email** is built but needs a free email service. Until its key is set, the sign-in page says that there is no reset
+  ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#password-reset-emails)).
+- Recurring expenses are added when you next use the app, with their real dates: the free server sleeps and has no timer.
 - Field confidence is a hand-made score, not a probability.
 - Free hosting: the server sleeps after about 15 minutes without visitors, and reading a bill is slow on a
   fraction of a CPU. Rate limits are kept in memory, so they restart with the server.
@@ -102,13 +105,13 @@ To put it online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ## Tests
 
-331 backend tests, 36 frontend tests, 7 browser journeys and 43 scenarios with expected and actual results
+367 backend tests, 42 frontend tests, 8 browser journeys and 43 scenarios with expected and actual results
 ([TESTING_REPORT.md](TESTING_REPORT.md)). CI runs the first two on every push, plus the linters, a dependency audit and a start of the
 production Docker image. Commands: [docs/SETUP.md](docs/SETUP.md#tests)
 
 ## Next
 
-Accuracy on 30–50 real Indian bills, password reset by email, Hindi and regional scripts, and a queue so that several scans can run at once.
+Accuracy on 30–50 real Indian bills, Hindi and regional scripts, and a queue so that several scans can run at once.
 
 ## More
 

@@ -63,6 +63,9 @@ Set in `backend/.env` locally and in the Render dashboard online. Every setting 
 | `TESSERACT_CMD` | empty | full path to `tesseract.exe` when it is not on PATH |
 | `OCR_TIMEOUT_S` | `30` | seconds allowed per Tesseract run |
 | `MAX_UPLOAD_MB` | `8` | largest upload |
+| `BREVO_API_KEY`, `MAIL_FROM` | empty | password reset emails; off until both are set |
+| `SITE_URL` | first of `CORS_ORIGINS` | the website's address, used in emails |
+| `RESET_PER_EMAIL_PER_HOUR`, `RESET_PER_IP_PER_HOUR`, `RESET_EMAILS_PER_DAY` | `3`, `30`, `120` | password reset links |
 | `PHOTO_QUOTA_MB` | `50` | stored photos per account |
 | `ORPHAN_RECEIPT_HOURS` | `24` | unsaved scans older than this are deleted |
 | `DEMO_RESET_HOURS`, `DEMO_WRITES_PER_HOUR`, `DEMO_MAX_PHOTOS` | `12`, `30`, `10` | the shared demo account |

@@ -143,6 +143,14 @@ caller typed. The app now uses only the entry added by the hosting provider.
 **32. What happens with a hostile upload?** Type by content, 8 MB, 40 megapixels, a time limit for reading, and photos are
 saved again as plain JPEG.
 
+**How does a password reset stay safe?** The email holds a random token; the database keeps only its SHA-256, for 30 minutes
+and one use. The answer on the page is the same whether or not the account exists. The token stands after `#` in the link, which
+browsers never send to a server, so it is in no log. A reset signs out every device.
+
+**How is rent added when the server sleeps?** On the next visit, with its real date. The earliest due date is stored on the user,
+which every request reads anyway, so it costs no extra query. Each added expense has an id computed from the rule and the date:
+if several requests arrive together, MongoDB refuses the second copy.
+
 ### Hosting and quality
 
 **33. What happens after 15 quiet minutes?** The free server sleeps. The site is separate and opens at once, wakes the
@@ -152,7 +160,7 @@ so nothing is stored twice.
 **34. How would it handle 10,000 users?** Move reading to a queue with separate workers, photos to file storage and limits to
 Redis. The API itself is mostly waiting for the database.
 
-**35. What do your tests cover?** 331 backend tests with a real MongoDB, 36 frontend tests and 7 browser journeys. CI also
+**35. What do your tests cover?** 367 backend tests with a real MongoDB, 42 frontend tests and 8 browser journeys. CI also
 builds the production image and starts it without a database.
 
 **36. Tell me about a change that made something worse.** Reader version 1.4 raised exact shop names from 23.5% to 45.5%, but the
@@ -167,6 +175,7 @@ Counters live in the server's memory, with a maximum size and an expiry.
 | wrong passwords, same email and address | 10 in 5 minutes |
 | wrong passwords, same email from anywhere | after 5, a delay of 1, 2, 4 … up to 60 seconds |
 | new accounts per address | 5 an hour |
+| password reset links | 3 an hour per email, 30 per address, 120 a day in total |
 | scans | 30 an hour per user, 60 per address |
 | suggestions and imports | 300 an hour per user |
 | demo account | 30 new expenses or scans an hour, all visitors together |

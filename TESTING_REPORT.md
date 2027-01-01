@@ -84,9 +84,8 @@ These scenarios run on a local server. What was tested on the live site is in [S
 
 | suite | tests | passed | failed | skipped |
 |---|---|---|---|---|
-| backend | 331 | 331 | 0 | 0 |
-| browser | 7 | 7 | 0 | 0 |
-| frontend | 36 | 36 | 0 | 0 |
+| backend | 367 | 367 | 0 | 0 |
+| frontend | 42 | 42 | 0 | 0 |
 
 Per file (every single test is listed in `results.json`):
 
@@ -99,12 +98,12 @@ Per file (every single test is listed in `results.json`):
 | backend | test_cors | 1 | 1 |
 | backend | test_csv_export | 7 | 7 |
 | backend | test_dates | 5 | 5 |
-| backend | test_demo | 12 | 12 |
+| backend | test_demo | 13 | 13 |
 | backend | test_details | 25 | 25 |
 | backend | test_duplicates_and_export | 13 | 13 |
 | backend | test_eval_metrics | 3 | 3 |
 | backend | test_evaluations | 2 | 2 |
-| backend | test_forecast | 5 | 5 |
+| backend | test_forecast | 8 | 8 |
 | backend | test_health | 12 | 12 |
 | backend | test_imports | 33 | 33 |
 | backend | test_insights | 21 | 21 |
@@ -112,13 +111,14 @@ Per file (every single test is listed in `results.json`):
 | backend | test_money | 13 | 13 |
 | backend | test_ocr_pipeline | 13 | 13 |
 | backend | test_parser | 29 | 29 |
+| backend | test_password_reset | 9 | 9 |
 | backend | test_passwords | 5 | 5 |
 | backend | test_quality_and_metrics | 31 | 31 |
 | backend | test_rate_limits | 13 | 13 |
+| backend | test_recurring | 23 | 23 |
 | backend | test_retrain | 6 | 6 |
 | backend | test_robustness | 18 | 18 |
 | backend | test_storage | 7 | 7 |
-| browser | test_e2e | 7 | 7 |
 | frontend | src/components/Checks.test.tsx | 3 | 3 |
 | frontend | src/components/Columns.test.tsx | 4 | 4 |
 | frontend | src/components/DuplicateGuard.test.tsx | 4 | 4 |
@@ -129,6 +129,8 @@ Per file (every single test is listed in `results.json`):
 | frontend | src/lib/format.test.ts | 4 | 4 |
 | frontend | src/lib/pick.test.ts | 4 | 4 |
 | frontend | src/pages/Expenses.test.tsx | 1 | 1 |
+| frontend | src/pages/PasswordReset.test.tsx | 4 | 4 |
+| frontend | src/pages/Recurring.test.tsx | 2 | 2 |
 
 ## Problems found while testing, and what was done (December 2026)
 
@@ -149,5 +151,5 @@ Per file (every single test is listed in `results.json`):
 | A filter came back after "Clear filters" when another filter was changed at once (found on the live site) | the router's copy of the address was old until the page had redrawn | changes start from the real address |
 | On the 1st of a month almost every budget warned "On pace to exceed" (found on the live site) | one day of spending was multiplied by 31 | the forecast starts on day 5 |
 
-**Open:** on the first bill Tesseract reads the date `27.12.26` as `27712.26`, so the "Date" scenario fails. It is not repaired,
+**Open:** on the first bill Tesseract reads the date `27.12.26` as `27712.26`, so the scenario "A date that Tesseract misreads" fails. It is not repaired,
 because the misread text looks exactly like an amount. The app leaves the date open, says so, and starts from today.

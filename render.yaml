@@ -20,5 +20,11 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false  # e.g. https://<your-frontend>.vercel.app
+      - key: BREVO_API_KEY
+        sync: false  # password reset emails (optional), see docs/DEPLOYMENT.md
+      - key: MAIL_FROM
+        sync: false  # a sender address confirmed at Brevo
+      - key: SITE_URL
+        sync: false  # the website, for links in emails
       - key: ADMIN_EMAILS
         sync: false  # Comma-separated emails that see the details of /api/health (optional)

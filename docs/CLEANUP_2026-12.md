@@ -45,7 +45,7 @@ run on the live database.
 | A18 | done | [HOW_IT_WORKS.md](HOW_IT_WORKS.md) with 36 questions | read against the code |
 | B1 | partly | Shop names 23.5% → 45.5% exact, tap a word to fill, other totals. **No real Indian test set**: [REAL_RECEIPTS.md](REAL_RECEIPTS.md) | `sroie_main_parser14-20261227` |
 | B2 | done | Suggestions for 34.3% → 70.3% of the synthetic test, 89.9% → 93.9% of them right; two best guesses when unsure | `category_b2-20261226` |
-| B3 | partly | Quick add, bank SMS, statement CSV, PDF bills. Recurring expenses (optional) not built | backend tests, browser journey |
+| B3 | partly | Quick add, bank SMS, statement CSV, PDF bills. Recurring expenses added 2027-01-01 | backend tests, browser journey |
 | B4 | done | Smaller stored photos, 50 MB per account, meter and switch, storage report | backend tests |
 | B5 | partly | Photo shrunk in the browser, second read only when unsure. **Live time not measured**: the API is down | `scan_speed-one-core`, `client_resize-sroie_train` |
 | B6 | done | Online retraining removed; offline script that refuses a worse model | `test_retrain.py` |
