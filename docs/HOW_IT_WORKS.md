@@ -152,7 +152,7 @@ so nothing is stored twice.
 **34. How would it handle 10,000 users?** Move reading to a queue with separate workers, photos to file storage and limits to
 Redis. The API itself is mostly waiting for the database.
 
-**35. What do your tests cover?** 322 backend tests with a real MongoDB, 35 frontend tests and 7 browser journeys. CI also
+**35. What do your tests cover?** 331 backend tests with a real MongoDB, 36 frontend tests and 7 browser journeys. CI also
 builds the production image and starts it without a database.
 
 **36. Tell me about a change that made something worse.** Reader version 1.4 raised exact shop names from 23.5% to 45.5%, but the

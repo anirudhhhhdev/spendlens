@@ -14,6 +14,8 @@
 | The "download everything" file listed CGST in paise under an internal name | bill details were not converted for that file | converted, with a test |
 | Sign-in said only "Something went wrong" when the database refused the login (seen live on 2026-12-31) | the 503 answer covered signed-in requests only | every request gets 503 with a reason, and the log names the cause |
 | Week and month buttons were cut off on phones | the heading did not wrap | it wraps; every page is checked at 375 px |
+| A filter came back after "Clear filters" when another filter was changed at once (found on the live site) | the router's copy of the address was old until the page had redrawn | changes start from the real address |
+| On the 1st of a month almost every budget warned "On pace to exceed" (found on the live site) | one day of spending was multiplied by 31 | the forecast starts on day 5 |
 
-**Open:** on the first bill Tesseract reads the date `27.12.26` as `27712.26`, so the "Date" scenario fails. It is not repaired,
+**Open:** on the first bill Tesseract reads the date `27.12.26` as `27712.26`, so the scenario "A date that Tesseract misreads" fails. It is not repaired,
 because the misread text looks exactly like an amount. The app leaves the date open, says so, and starts from today.

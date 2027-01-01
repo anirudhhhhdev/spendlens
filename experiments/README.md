@@ -74,4 +74,4 @@ Reports: `reports/summary.md` (generated tables), `reports/receipts.md` and `rep
 | `category_compare-20261230` | **synthetic** | Which classifier? | logistic regression, best on validation |
 | `anomaly-compare` | **simulated** users | Which rule for unusual purchases? | F1 0.156 → 0.762 |
 | `pattern-alerts` | **simulated** users | How noisy are the pattern alerts? | 0.34 a month for steady users |
-| `acceptance` | synthetic | Does every feature work? Writes `TESTING_REPORT.md` | 41 of 42 |
+| `acceptance` | synthetic | Does every feature work? Writes `TESTING_REPORT.md` | 42 of 43 |

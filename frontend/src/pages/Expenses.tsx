@@ -39,8 +39,9 @@ export default function Expenses() {
 
   /** Change filters; an empty value removes one. Any change goes back to page 1. */
   const change = useCallback((patch: Record<string, string>) => {
-    setParams((old) => {
-      const next = new URLSearchParams(old);
+    setParams(() => {
+      // the router's own copy is old until the page has redrawn: a second quick change would undo the first
+      const next = new URLSearchParams(window.location.search);
       for (const [k, v] of Object.entries({ page: "", ...patch })) { if (v) next.set(k, v); else next.delete(k); }
       return next;
     }, { replace: true });

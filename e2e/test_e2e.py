@@ -244,7 +244,7 @@ def test_import_and_quick_add(page: Page):
     expect(rows.first).to_contain_text("Probably saved already")
     expect(rows.first.get_by_role("checkbox")).not_to_be_checked()
     page.get_by_role("button", name="Save 1 expense").click()
-    expect(page.get_by_text("Saved 1 expense").last).to_be_visible()
+    expect(rows).to_have_count(0)  # the list empties once it is saved; the first "Saved" message may still be showing
 
     page.get_by_role("navigation").get_by_role("link", name="Expenses").click()
     expect(page.get_by_test_id("expense-row")).to_have_count(2)

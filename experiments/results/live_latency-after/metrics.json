@@ -1,0 +1,85 @@
+{
+  "at": "2027-01-01T10:20:46+00:00",
+  "api": "https://spendlens-api-kcqz.onrender.com",
+  "first_request_s": 0.8,
+  "server_was_asleep": false,
+  "runs": [
+    {
+      "file": "receipt_apollo_pharmacy.jpg",
+      "upload_kb": 317,
+      "total_s": 10.39,
+      "server_ocr_s": 6.5,
+      "timing_ms": {
+        "decode": 101.4,
+        "preprocess": 3295.0,
+        "ocr": 3102.8
+      },
+      "reads": 1
+    },
+    {
+      "file": "receipt_dmart.jpg",
+      "upload_kb": 330,
+      "total_s": 10.66,
+      "server_ocr_s": 6.39,
+      "timing_ms": {
+        "decode": 93.6,
+        "preprocess": 3200.7,
+        "ocr": 3100.6
+      },
+      "reads": 1
+    },
+    {
+      "file": "receipt_saravana_bhavan.jpg",
+      "upload_kb": 335,
+      "total_s": 10.86,
+      "server_ocr_s": 7.11,
+      "timing_ms": {
+        "decode": 8.9,
+        "preprocess": 3704.7,
+        "ocr": 3398.3
+      },
+      "reads": 1
+    },
+    {
+      "file": "receipt_apollo_pharmacy.jpg",
+      "upload_kb": 317,
+      "total_s": 10.28,
+      "server_ocr_s": 6.79,
+      "timing_ms": {
+        "decode": 92.4,
+        "preprocess": 3596.1,
+        "ocr": 3104.2
+      },
+      "reads": 1
+    },
+    {
+      "file": "receipt_dmart.jpg",
+      "upload_kb": 330,
+      "total_s": 10.35,
+      "server_ocr_s": 6.69,
+      "timing_ms": {
+        "decode": 92.7,
+        "preprocess": 3305.8,
+        "ocr": 3293.3
+      },
+      "reads": 1
+    },
+    {
+      "file": "receipt_saravana_bhavan.jpg",
+      "upload_kb": 335,
+      "total_s": 11.19,
+      "server_ocr_s": 7.48,
+      "timing_ms": {
+        "decode": 91.3,
+        "preprocess": 3889.8,
+        "ocr": 3496.7
+      },
+      "reads": 1
+    }
+  ],
+  "scan_total_s": {
+    "min": 10.28,
+    "median": 10.66,
+    "max": 11.19
+  }
+}

@@ -1,12 +1,12 @@
 # Session handoff
 
 PROJECT NAME: SpendLens
-CURRENT DEVELOPMENT PHASE: clean-up and the complete-app brief are both built; see SPENDLENS_PROGRESS.md; waiting for the owner
-LAST SUCCESSFULLY COMPLETED TASK: analytics, alerts, bill details, testing report (branch `claude/keen-gates-abrugh`, draft PR 3)
+CURRENT DEVELOPMENT PHASE: finished and live; see SPENDLENS_PROGRESS.md
+LAST SUCCESSFULLY COMPLETED TASK: live test on 2027-01-01, filter fix, budget forecast from day 5
 CURRENT TASK: none that can be done without the owner, see TASK_TRACKER.md
 LAST TEST RESULTS: TESTING_STATUS.md
-CURRENT ERRORS: live API down (`bad auth` from Atlas), not caused by this branch
-GITHUB STATUS: branch `cleanup-2026-12` pushed, draft PR https://github.com/anirudhhhhdev/spendlens/pull/2. Push to the old-name URL (`anirudhleetcode-max/spendlens`); the new name is refused by the session's git proxy
+CURRENT ERRORS: none on the live site except the cleared filter that can come back, fixed on the open branch
+GITHUB STATUS: work branch `claude/keen-gates-abrugh`. Push to the old-name URL (`anirudhleetcode-max/spendlens`); the new name is refused by the session's git proxy
 VERCEL / RENDER / DATABASE STATUS: DEPLOYMENT_STATUS.md
 BLOCKING ISSUES: BLOCKERS.md
 NEXT EXACT ACTION: first item of NEXT_ACTIONS.md
