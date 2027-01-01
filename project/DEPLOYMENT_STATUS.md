@@ -10,4 +10,4 @@
 Environment variable names on Render: `ENV`, `MONGO_URI`, `MONGO_DB`, `JWT_SECRET`, `CORS_ORIGINS`, `ADMIN_EMAILS`
 (optional), `OCR_TIMEOUT_S` (optional). The frontend needs none; `frontend/vercel.json` rewrites `/api` to Render.
 
-Last successful backend deploy: `46dfae8`, 2027-01-01 10:15 UTC.
+Last successful backend deploy: `5b85318`, 2027-01-01 10:30 UTC.

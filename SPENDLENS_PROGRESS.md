@@ -3,13 +3,12 @@
 New session: read this file, then `PROJECT_AUDIT.md`, then `git status` and `git log`, then continue at "Next".
 
 - **Stage:** all 11 stages finished (roadmap in `PROJECT_AUDIT.md`). The app is live.
-- **Merged:** pull requests [2](https://github.com/anirudhhhhdev/spendlens/pull/2), [3](https://github.com/anirudhhhhdev/spendlens/pull/3) and
-  [6](https://github.com/anirudhhhhdev/spendlens/pull/6) are in `main`, on the owner's word.
-- **Deployment:** Render runs `46dfae8` since 2027-01-01 10:15 UTC and `/api/health` says `ok`. The app has its own Atlas user `spendlens-app`
+- **Merged:** pull requests [2](https://github.com/anirudhhhhdev/spendlens/pull/2), [3](https://github.com/anirudhhhhdev/spendlens/pull/3),
+  [6](https://github.com/anirudhhhhdev/spendlens/pull/6) and [7](https://github.com/anirudhhhhdev/spendlens/pull/7) are in `main`, on the owner's word.
+- **Deployment:** Render runs `5b85318` since 2027-01-01 10:30 UTC and `/api/health` says `ok`. The app has its own Atlas user `spendlens-app`
   (`readWrite` on the database `spendlens` only), so a new password for another app no longer locks it out.
-- **Live test, 2027-01-01:** receipt scan, budgets, import, settings, account deletion, demo, analytics, Excel and CSV export pass in a real browser. One
-  check failed: a cleared filter could come back. Fixed on the open branch.
-- **Open branch:** `claude/keen-gates-abrugh`: that filter fix, and budget forecasts from day 5. Merging needs the owner's go-ahead.
+- **Live test, 2027-01-01:** all 7 browser journeys pass on the live site: scan, budgets, import, settings, account deletion, demo, analytics, exports.
+- **Open work:** none that can be done without the owner. Dependabot's pull requests 4 and 5 (library updates) are not tested yet.
 
 ## Finished
 Bill details · duplicate check · unusual purchases and patterns · analytics and insights · date and shop filters, Excel export · dashboard and
@@ -45,4 +44,4 @@ Live scan: median 14.15 s before, 10.66 s now (`live_latency-before`, `live_late
 `frontend/src/components/{DuplicateGuard,BillDetailsFields,Purchases,Columns}.tsx`, `experiments/{acceptance,anomaly_compare,pattern_alerts,turned_photos,skip_denoise}.py`
 
 ## Next
-1. Owner's go-ahead to merge the open branch. 2. Real bills for an honest accuracy figure. 3. Paise conversion, dry run first.
+1. Test Dependabot's pull requests 4 and 5. 2. Real bills for an honest accuracy figure. 3. Paise conversion, dry run first, on the owner's go-ahead.

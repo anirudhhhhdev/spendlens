@@ -5,7 +5,7 @@ CURRENT DEVELOPMENT PHASE: finished and live; see SPENDLENS_PROGRESS.md
 LAST SUCCESSFULLY COMPLETED TASK: live test on 2027-01-01, filter fix, budget forecast from day 5
 CURRENT TASK: none that can be done without the owner, see TASK_TRACKER.md
 LAST TEST RESULTS: TESTING_STATUS.md
-CURRENT ERRORS: none on the live site except the cleared filter that can come back, fixed on the open branch
+CURRENT ERRORS: none known on the live site
 GITHUB STATUS: work branch `claude/keen-gates-abrugh`. Push to the old-name URL (`anirudhleetcode-max/spendlens`); the new name is refused by the session's git proxy
 VERCEL / RENDER / DATABASE STATUS: DEPLOYMENT_STATUS.md
 BLOCKING ISSUES: BLOCKERS.md
