@@ -16,7 +16,7 @@ import random
 import sys
 import uuid
 import xml.etree.ElementTree as ET
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from . import ROOT
@@ -144,6 +144,14 @@ def main() -> None:
                 return f["total"]["value"] is None and f["date"]["value"] is None and len(warnings(r)) >= 2, \
                     f"total {f['total']['value']}, date {f['date']['value']}; told: {' '.join(warnings(r))}"
             check(A, "Missing date and total", "left empty and pointed out, never invented", missing)
+
+            def hard_date():
+                # the other bill moves with today's date, and some dates are easier to read than others
+                r2 = random.Random(77)
+                drawn, t2 = make_receipt(r2, SHOPS[0], on=date(2026, 12, 27))
+                got = scan(jpeg(render(drawn, r2).convert("RGB"))).json()["fields"]["date"]["value"]
+                return got == t2.date, f"{got}"
+            check(A, "A date that Tesseract misreads (27.12.26)", "2026-12-27", hard_date)
 
             # ---------- extraction ----------
             A = "Extraction"
@@ -356,7 +364,7 @@ Written by `python -m experiments.acceptance` on {out['run_at'][:10]}; do not ed
 
 **{passed} of {len(rows)} scenarios passed.** The bills here are **computer-generated**: these scenarios show that each feature
 works, not how accurate it is on real bills. For that see [MODEL_EVALUATION.md](MODEL_EVALUATION.md).
-The live site is not covered: its API cannot sign in to its database until a new password is set.
+These scenarios run on a local server. What was tested on the live site is in [SPENDLENS_PROGRESS.md](SPENDLENS_PROGRESS.md).
 """]
     for area in dict.fromkeys(r["area"] for r in rows):
         text.append(f"## {area}\n\n| test | expected | actual | result |\n|---|---|---|---|")

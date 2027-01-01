@@ -1,33 +1,33 @@
 {
- "run_at": "2026-12-30T14:33+00:00",
+ "run_at": "2027-01-01T10:26+00:00",
  "python": "3.13.18",
  "scenarios": [
   {
    "area": "Image processing",
    "test": "Clear photo",
    "expected": "total 378.0",
-   "actual": "total 378.0, OCR confidence 91",
+   "actual": "total 378.0, OCR confidence 92",
    "result": "PASS"
   },
   {
    "area": "Image processing",
    "test": "Tilted by 8°",
    "expected": "total 378.0",
-   "actual": "total 378.0, OCR confidence 90",
+   "actual": "total 378.0, OCR confidence 89",
    "result": "PASS"
   },
   {
    "area": "Image processing",
    "test": "Taken sideways (90°)",
    "expected": "total 378.0",
-   "actual": "total 378.0, OCR confidence 92",
+   "actual": "total 378.0, OCR confidence 93",
    "result": "PASS"
   },
   {
    "area": "Image processing",
    "test": "Upside down (180°)",
    "expected": "total 378.0",
-   "actual": "total 378.0, OCR confidence 91",
+   "actual": "total 378.0, OCR confidence 92",
    "result": "PASS"
   },
   {
@@ -48,7 +48,7 @@
    "area": "Image processing",
    "test": "Small photo (half size)",
    "expected": "total 378.0",
-   "actual": "total 378.0, OCR confidence 91",
+   "actual": "total 378.0, OCR confidence 92",
    "result": "PASS"
   },
   {
@@ -108,6 +108,13 @@
    "result": "PASS"
   },
   {
+   "area": "OCR",
+   "test": "A date that Tesseract misreads (27.12.26)",
+   "expected": "2026-12-27",
+   "actual": "None",
+   "result": "FAIL"
+  },
+  {
    "area": "Extraction",
    "test": "Merchant",
    "expected": "DMart",
@@ -117,9 +124,9 @@
   {
    "area": "Extraction",
    "test": "Date",
-   "expected": "2026-12-27",
-   "actual": "None",
-   "result": "FAIL"
+   "expected": "2026-12-29",
+   "actual": "2026-12-29",
+   "result": "PASS"
   },
   {
    "area": "Extraction",
@@ -237,7 +244,7 @@
    "area": "Unusual spending",
    "test": "Sudden increase in one category",
    "expected": "an alert for that category",
-   "actual": "['Food & Dining spending is up in December']",
+   "actual": "['Food & Dining spending is up in January']",
    "result": "PASS"
   },
   {
@@ -830,6 +837,31 @@
     "result": "PASS"
    },
    {
+    "group": "test_forecast",
+    "test": "test_forecast_starts_on_day_five[0-74300]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_forecast_starts_on_day_five[1-74300]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_forecast_starts_on_day_five[4-74300]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_forecast_starts_on_day_five[5-460660]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_forecast",
+    "test": "test_forecast_starts_on_day_five[31-74300]",
+    "result": "PASS"
+   },
+   {
     "group": "test_health",
     "test": "test_public_health_says_only_status",
     "result": "PASS"
@@ -847,6 +879,26 @@
    {
     "group": "test_health",
     "test": "test_database_outage_is_503_not_401",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_sign_in_says_when_the_database_is_away[error0-503-refused the user name or password]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_sign_in_says_when_the_database_is_away[error1-503-cannot be reached]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_sign_in_says_when_the_database_is_away[error2-503-refused the user name or password]",
+    "result": "PASS"
+   },
+   {
+    "group": "test_health",
+    "test": "test_sign_in_says_when_the_database_is_away[error3-500-unhandled error]",
     "result": "PASS"
    },
    {
@@ -2121,6 +2173,11 @@
    {
     "group": "src/lib/pick.test.ts",
     "test": "photo size before upload > limits big photos, keeps small ones and long narrow bills readable",
+    "result": "PASS"
+   },
+   {
+    "group": "src/pages/Expenses.test.tsx",
+    "test": "two quick filter changes both count, even before the page has drawn the first",
     "result": "PASS"
    }
   ]
